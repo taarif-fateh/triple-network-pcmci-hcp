@@ -1,0 +1,40 @@
+# ============================================================
+# Raw neuroimaging data - NEVER commit (HCP Data Use Terms)
+# ============================================================
+*.nii
+*.nii.gz
+*.dtseries.nii
+*.ptseries.nii
+*.dlabel.nii
+*.dscalar.nii
+
+# ============================================================
+# Generated pipeline outputs - large, regenerable, not source.
+# Reproducibility comes from the frozen code + checksums, not
+# from committing per-subject result arrays.
+# ============================================================
+*.npy
+*.mat
+*.csv
+!mapping/*.csv
+reconstruct/
+actual_installed_rshrf/
+actual_vs_independent/
+rsHRF_Schaefer300_TR072*/
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ============================================================
+# OS / Editor
+# ============================================================
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
