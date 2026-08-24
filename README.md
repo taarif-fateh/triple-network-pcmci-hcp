@@ -48,7 +48,9 @@ HCP subject 100307 — exact agreement (correlation = 1.0, RMSE = 0.0,
 
 ## Pre-registration
 
-OSF pre-registration: _to be added upon submission_
+Fateh, T. (2026, August 21). *Triple-Network Directed Connectivity and the Specificity of Cognitive Flexibility.* Retrieved from [osf.io/fz42w](https://osf.io/fz42w)
+
+Status: submitted and locked. No hypothesis-relevant (multi-subject or outcome) analysis had been conducted prior to submission — see the registration's Existing Data Disclosure and Knowledge of Data sections for full detail.
 
 ## License
 

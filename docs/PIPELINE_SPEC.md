@@ -3,6 +3,7 @@
 **Status:** FROZEN
 **Freeze date:** 2026-08-19
 **Validated on:** HCP subject 100307 (all 4 REST runs)
+**Pre-registration:** Fateh, T. (2026, August 21). *Triple-Network Directed Connectivity and the Specificity of Cognitive Flexibility.* [osf.io/fz42w](https://osf.io/fz42w) — submitted after this freeze, before any multi-subject or outcome data access.
 
 This document is the authoritative record of the preprocessing pipeline as
 of the freeze date above. Any modification to any file listed in
