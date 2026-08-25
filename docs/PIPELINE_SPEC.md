@@ -129,21 +129,104 @@ Full listing: `docs/FROZEN_CHECKSUMS.txt`
 To re-verify at any point:
 
 ```
-py -c "import hashlib,glob; [print(hashlib.sha256(open(f,'rb').read()).hexdigest(), f) for f in sorted(glob.glob(r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\*.py') + glob.glob(r'E:\Projects\hcp-rshrf-network-dynamics\mapping\*.csv'))]"
+py -c "
+import hashlib
+files = [
+    r'E:\Projects\hcp-rshrf-network-dynamics\mapping\schaefer300_17network_mapping.csv',
+    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\build_network_mapping.py',
+    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\inspect_rshrf_outputs.py',
+    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\reconstruct_independent.py',
+    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_rshrf_pipeline.py',
+    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\validate_actual_vs_independent.py',
+]
+for f in sorted(files):
+    print(hashlib.sha256(open(f,'rb').read()).hexdigest(), f)
+"
 ```
 
-If any hash differs from Section 5, the pipeline has changed since this
-freeze and must be re-validated before further use.
+Deliberately an explicit file list, not a folder glob — `pipeline/` now also
+contains post-registration code (Section 8) that must NOT be checked against
+this list; a glob would incorrectly flag it as having "changed since freeze."
 
-## 6. Known Limitations / Open Items
+If any hash differs from Section 5, the original frozen pipeline has changed
+since 2026-08-19 and must be re-validated before further use.
 
-- Single-subject only (100307). Multi-subject reliability is untested —
-  this is the explicit purpose of the upcoming pilot phase, not this freeze.
-- `run_rshrf_pipeline.py` reads `SUBJECT_ID`/`HCP_ROOT` from `sys.argv`;
-  no config file or batch-runner exists yet. A batch wrapper for the
-  pilot's 5-10 subjects is a separate, not-yet-built task.
-- Network mapping was derived from one subject's ptseries file. Since the
-  Schaefer atlas is subject-invariant (same dlabel.nii applied to every
-  subject via identical `-cifti-parcellate` call), parcel order is expected
-  to be identical across subjects — but this has not been explicitly
-  re-verified on a second subject.
+## 6. Known Limitations / Open Items (as of the original freeze)
+
+- ~~Batch/multi-subject wrapper for `run_rshrf_pipeline.py` does not exist yet...~~
+  **RESOLVED 2026-08-25**: `pipeline/run_pilot_batch.py` implemented and
+  tested against synthetic success/failure scenarios at all 3 pipeline
+  stages. This is post-registration code — see Section 8, not part of the
+  original frozen specification.
+- ~~PCMCI runner does not exist yet...~~
+  **RESOLVED 2026-08-25**: `pipeline/run_pcmci.py` has been implemented and
+  successfully executed on HCP subject 100307 using the network-averaged
+  SN/FPCN/DMN time series. The run produced the full PCMCI value and p-value
+  matrices and the six directed-pair summary. This is pipeline validation
+  only; no multi-subject or outcome analysis has been conducted. Also
+  post-registration code — see Section 8.
+- ~~Network mapping was derived from one subject's ptseries file...~~
+  **RESOLVED 2026-08-21**: `average_networks.py` re-derives parcel names from
+  each subject's own ptseries file at runtime (name-based lookup, not
+  position-based), so this is no longer an assumption — it's verified per
+  subject, every run. Confirmed exact match (SN=39, FPCN=48, DMN=58) for
+  subject 100307.
+
+## 7. Post-Registration Addendum (dated, transparent)
+
+**Date:** 2026-08-25 — after pre-registration submission (osf.io/fz42w), before any
+multi-subject or outcome data access. Documented here for the same reason
+everything else in this file is: an auditable record of decisions and when
+they were made.
+
+**Gap identified:** the pre-registration's H1/H3/H4 refer to "the FPCN→DMN
+coefficient" (etc.) as a single scalar per participant, but PCMCI with
+τ_min=1, τ_max=5 tests each directed pair across 5 separate lags and does not
+itself collapse this to one number. No aggregation rule was specified in the
+locked registration text.
+
+**Rule adopted:** for each of the 6 directed pairs, take the MCI-test
+coefficient at whichever lag (τ=1–5) has the smallest p-value. If that
+minimum p-value is not < 0.01, record the path coefficient as **0** (i.e.,
+"no reliable directed effect detected" — consistent with non-significance
+under the pre-registered α=0.01 threshold), rather than 0/none tested. No
+weighting or summation across multiple significant lags is used.
+
+**PC1 condition-selection alpha (`pc_alpha`):** also unspecified in the
+registration. Set to `None`, letting PCMCI select automatically via its
+built-in model-selection criterion across candidate values — tigramite's own
+recommended default, not a hand-picked value.
+
+Both decisions were made before any multi-subject imaging data, behavioral
+data, or PCMCI results of any kind had been accessed.
+
+## 8. Post-Registration Pipeline Code (SHA-256, separate from Section 5)
+
+The following files were written and validated **after** pre-registration
+submission (osf.io/fz42w, 2026-08-21). They extend the pipeline but are not
+part of the original 2026-08-19 freeze referenced in the registration's
+Existing Data Disclosure, and are deliberately checksummed in a **separate**
+file rather than folded into Section 5 / `FROZEN_CHECKSUMS.txt`, so the
+original freeze's record stays exactly what it was at submission time.
+
+| File | Added | Validated |
+|---|---|---|
+| `pipeline/average_networks.py` | 2026-08-21 | Tested against synthetic shuffled-column-order case; exact match on subject 100307 (SN=39, FPCN=48, DMN=58) |
+| `pipeline/run_pcmci.py` | 2026-08-25 | Tested against synthetic ground-truth causal link (known lag/coefficient recovered exactly) before running on subject 100307 |
+| `pipeline/run_pilot_batch.py` | 2026-08-25 | Tested against synthetic success/failure at all 3 pipeline stages |
+
+Checksums: `docs/POST_REGISTRATION_CHECKSUMS.txt`. Re-verify with:
+
+```
+py -c "
+import hashlib
+files = [
+    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\average_networks.py',
+    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_pcmci.py',
+    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_pilot_batch.py',
+]
+for f in sorted(files):
+    print(hashlib.sha256(open(f,'rb').read()).hexdigest(), f)
+"
+```
+
