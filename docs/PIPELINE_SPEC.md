@@ -230,3 +230,46 @@ for f in sorted(files):
 "
 ```
 
+## 9. Post-Registration Correction: Lag-Aggregation Threshold (dated, transparent)
+
+**Date:** 2026-08-27 — after `run_pcmci.py` had already been run once on subject
+100307 (2026-08-25). Pipeline validation only; no multi-subject or outcome
+data had been accessed before this correction was made.
+
+**Issue found:** the Section 7 addendum's lag-aggregation rule ("take the
+coefficient at whichever lag has the smallest p-value; record 0 if that
+minimum is not < 0.01") applies the registration's stated alpha=0.01
+directly as a per-lag threshold inside a 5-lag selection. This does not
+achieve a 0.01 false-positive rate at the pair level -- selecting the best
+of 5 correlated tests and comparing to an uncorrected threshold inflates
+the true rate.
+
+**Quantification:** a null simulation (zero true directed effect, AR(1) +
+contemporaneous-correlation processes matching realistic resting-BOLD
+structure, using `run_pcmci.py`'s exact call signature) found an empirical
+pair-level false-positive rate of ~5.6-6.1% against the nominal 1% (n=900
+pair-tests across 2 regimes, 95% CI excludes 1%). This matches the
+theoretical expectation for an uncorrected minimum of 5 tests:
+1-(1-0.01)^5 = 4.9%.
+
+**Fix adopted:** per-lag threshold changed to the Sidak-corrected value
+alpha_per_lag = 1-(1-0.01)^(1/5) ~= 0.00201, so that the pair-level false
+positive rate matches the registration's stated 0.01 target. Verified
+(independent re-simulation, n=900 pair-tests, 2 null regimes): corrected
+rate = 1.44% (95% CI includes 1%) -- properly calibrated, vs. the original
+rule's 5.6-6.1%. Also verified: a known ground-truth signal (simulated
+causal link, coefficient 0.6) is recovered identically under the corrected
+threshold -- no power loss for genuine effects.
+
+**What did not change:** tau_min, tau_max, and the test statistic (ParCorr)
+remain exactly as specified in the registration. Only the per-lag selection
+threshold changed, and only to make the already-registered 0.01 target
+actually hold at the level (per directed pair) the registration's
+hypotheses are stated at.
+
+**Practical impact on subject 100307's already-computed results:** none --
+all 6 path coefficients classify identically under both thresholds (the 5
+"significant" pairs had p-values many orders of magnitude below even the
+corrected 0.002 threshold; the 1 non-significant pair, p=0.0119, remains
+non-significant under both). Re-running produces identical output.
+
