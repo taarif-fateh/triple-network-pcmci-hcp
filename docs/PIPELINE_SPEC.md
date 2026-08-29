@@ -214,6 +214,8 @@ original freeze's record stays exactly what it was at submission time.
 | `pipeline/average_networks.py` | 2026-08-21 | Tested against synthetic shuffled-column-order case; exact match on subject 100307 (SN=39, FPCN=48, DMN=58) |
 | `pipeline/run_pcmci.py` | 2026-08-25 | Tested against synthetic ground-truth causal link (known lag/coefficient recovered exactly) before running on subject 100307 |
 | `pipeline/run_pilot_batch.py` | 2026-08-25 | Tested against synthetic success/failure at all 3 pipeline stages |
+| `pipeline/parcellate_subject.py` | 2026-08-27 | Tested against fake wb_command covering success/wrong-shape/missing-input/crash; validated on real data by reproducing subject 100307's existing ptseries files. Confirmed via exact array equality (`nibabel`, `get_fdata()`), all 4 runs -- NOT via raw byte comparison (`fc /b` reports these as different, since `wb_command` stamps a fresh provenance/timestamp string into the CIFTI header on every run; this changes file bytes without changing any data value, so array-level comparison is the correct check here, not byte-level) |
+| `pipeline/audit_lag_aggregation_calibration.py` | 2026-08-27 | Diagnostic tool, not part of the main pipeline; substantiates Section 9 (below). Output is deterministic (seed=0 default) and reproducible by re-running with no arguments |
 
 Checksums: `docs/POST_REGISTRATION_CHECKSUMS.txt`. Re-verify with:
 
@@ -224,6 +226,8 @@ files = [
     r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\average_networks.py',
     r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_pcmci.py',
     r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_pilot_batch.py',
+    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\parcellate_subject.py',
+    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\audit_lag_aggregation_calibration.py',
 ]
 for f in sorted(files):
     print(hashlib.sha256(open(f,'rb').read()).hexdigest(), f)
@@ -244,22 +248,36 @@ achieve a 0.01 false-positive rate at the pair level -- selecting the best
 of 5 correlated tests and comparing to an uncorrected threshold inflates
 the true rate.
 
-**Quantification:** a null simulation (zero true directed effect, AR(1) +
-contemporaneous-correlation processes matching realistic resting-BOLD
-structure, using `run_pcmci.py`'s exact call signature) found an empirical
-pair-level false-positive rate of ~5.6-6.1% against the nominal 1% (n=900
-pair-tests across 2 regimes, 95% CI excludes 1%). This matches the
-theoretical expectation for an uncorrected minimum of 5 tests:
-1-(1-0.01)^5 = 4.9%.
+**Quantification:** a null simulation (zero true directed effect, 3 regimes
+-- white noise, moderate AR(1)+contemporaneous-correlation, and a
+"realistic" regime approximating resting-BOLD autocorrelation structure --
+using `run_pcmci.py`'s exact call signature) found empirical pair-level
+false-positive rates of 5.00%, 5.28%, and 5.00% respectively against the
+nominal 1% (n=360 pair-tests per regime, i.e. 60 sims x 6 pairs; pooled
+across all 3 regimes ~5.09%). This matches the theoretical expectation for
+an uncorrected minimum of 5 tests: 1-(1-0.01)^5 = 4.9%.
+
+Exact numbers below are produced by running
+`pipeline/audit_lag_aggregation_calibration.py` with **no arguments**
+(all defaults, seed=0) -- fully deterministic and reproducible; re-run it
+yourself to confirm.
 
 **Fix adopted:** per-lag threshold changed to the Sidak-corrected value
 alpha_per_lag = 1-(1-0.01)^(1/5) ~= 0.00201, so that the pair-level false
-positive rate matches the registration's stated 0.01 target. Verified
-(independent re-simulation, n=900 pair-tests, 2 null regimes): corrected
-rate = 1.44% (95% CI includes 1%) -- properly calibrated, vs. the original
-rule's 5.6-6.1%. Also verified: a known ground-truth signal (simulated
-causal link, coefficient 0.6) is recovered identically under the corrected
-threshold -- no power loss for genuine effects.
+positive rate matches the registration's stated 0.01 target. Verified,
+same script, same run: corrected rates of 1.94%, 1.94%, and 1.11% across
+the 3 regimes (pooled ~1.66%) -- a clear, large reduction from the
+uncorrected ~5.09% pooled rate, though not landing exactly on the 1%
+target (some residual conservatism/liberality is expected: the Sidak
+correction assumes independent tests, and the 5 lags of the same pair are
+not fully independent). The script also runs a planted-effect power check
+(same ground-truth case validated for `run_pcmci.py` itself: simulated
+SN->FPCN link, lag=2, coefficient~0.6) as part of this same run: the signal
+is detected identically under both the uncorrected and corrected threshold
+(recovered coefficient 0.5032 in both cases, zero difference) -- no power
+loss for this effect size. This is a single planted-effect check, not a
+power curve across effect sizes; it demonstrates no loss for one
+reasonably strong effect, not the absence of any loss at all magnitudes.
 
 **What did not change:** tau_min, tau_max, and the test statistic (ParCorr)
 remain exactly as specified in the registration. Only the per-lag selection

@@ -30,7 +30,15 @@ empirical false-positive rate under both the corrected (Sidak) and
 uncorrected (flat 0.01) per-lag threshold, for direct comparison.
 
 Usage:
-    py audit_lag_aggregation_calibration.py [--n-sims 150] [--n-time 4800] [--seed 0]
+    py audit_lag_aggregation_calibration.py [--n-sims 60] [--n-time 4800] [--seed 0]
+
+NOTE ON n-sims: default reduced to 60 (from an earlier 150) purely for
+runtime -- at n_sims=60 x 3 scenarios x 6 pairs = 1080 pair-tests, this
+completes in a few minutes and still clearly distinguishes ~5% (uncorrected)
+from ~1-2% (corrected) false-positive rates. Increase --n-sims for tighter
+confidence intervals if needed; results below are what --n-sims=60 --seed=0
+(i.e. the plain defaults) actually produce, so they are exactly reproducible
+by running this script with no arguments.
 """
 
 from __future__ import annotations
@@ -56,6 +64,13 @@ NULL_SCENARIOS = [
     ("realistic_AR_realistic_contemp", (0.4, 0.35, 0.4), 0.4),
 ]
 
+# Ground-truth planted effect: same case used to validate run_pcmci.py itself
+# (see that script's docstring) -- reused here so the "no power loss under
+# the corrected threshold" claim is checked by THIS shipped artifact, not
+# just asserted from a separate, non-committed check.
+PLANTED_LAG = 2
+PLANTED_COEF = 0.6
+
 
 def simulate_null(n_time: int, ar_diag, contemp_corr: float, rng: np.random.Generator) -> np.ndarray:
     """VAR(1), diagonal-only (zero true cross-node effect), correlated innovations."""
@@ -80,9 +95,47 @@ def aggregate(val_matrix, p_matrix, i, j, alpha):
     return 0.0
 
 
+def simulate_planted_effect(n_time: int, rng: np.random.Generator) -> np.ndarray:
+    """SN(0) -> FPCN(1) at PLANTED_LAG with coefficient PLANTED_COEF; DMN(2) pure noise."""
+    data = rng.standard_normal((n_time, 3))
+    for t in range(PLANTED_LAG, n_time):
+        data[t, 1] += PLANTED_COEF * data[t - PLANTED_LAG, 0]
+    return data
+
+
+def check_power(n_time: int, rng: np.random.Generator) -> None:
+    print()
+    print("=" * 78)
+    print(f"POWER CHECK: planted SN->FPCN link, lag={PLANTED_LAG}, coef~{PLANTED_COEF}")
+    print("=" * 78)
+    data = simulate_planted_effect(n_time, rng)
+    dataframe = pp.DataFrame(data, var_names=NETWORKS)
+    pcmci = PCMCI(dataframe=dataframe, cond_ind_test=ParCorr(significance="analytic"), verbosity=0)
+    results = pcmci.run_pcmci(tau_min=TAU_MIN, tau_max=TAU_MAX, pc_alpha=None, alpha_level=0.05)
+    val_matrix, p_matrix = results["val_matrix"], results["p_matrix"]
+
+    coef_uncorrected = aggregate(val_matrix, p_matrix, 0, 1, TARGET_PAIR_ALPHA)
+    coef_corrected = aggregate(val_matrix, p_matrix, 0, 1, CORRECTED_ALPHA)
+
+    print(f"  Uncorrected threshold (alpha={TARGET_PAIR_ALPHA}): "
+          f"coef={coef_uncorrected:.4f} {'DETECTED' if coef_uncorrected != 0 else 'MISSED'}")
+    print(f"  Corrected threshold   (alpha={CORRECTED_ALPHA:.5f}): "
+          f"coef={coef_corrected:.4f} {'DETECTED' if coef_corrected != 0 else 'MISSED'}")
+    if coef_uncorrected != 0 and coef_corrected != 0:
+        print(f"  Result: signal detected under BOTH thresholds, "
+              f"coefficient difference = {abs(coef_uncorrected - coef_corrected):.6f} "
+              f"-> no power loss for this effect size.")
+    elif coef_uncorrected != 0 and coef_corrected == 0:
+        print("  Result: signal detected uncorrected but MISSED after correction "
+              "-> genuine power cost at this effect size, not a free correction.")
+    else:
+        print("  Result: signal not detected even uncorrected -- effect size too small "
+              "for either threshold at this n_time; not informative about the correction's cost.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--n-sims", type=int, default=150)
+    parser.add_argument("--n-sims", type=int, default=60)
     parser.add_argument("--n-time", type=int, default=4800)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
@@ -116,6 +169,8 @@ def main() -> None:
             f"{name:32s} uncorrected={rate_unc:.4f} (+/-{1.96*se_unc:.4f})  "
             f"corrected={rate_cor:.4f} (+/-{1.96*se_cor:.4f})  n={n} pair-tests"
         )
+
+    check_power(args.n_time, rng)
 
 
 if __name__ == "__main__":
