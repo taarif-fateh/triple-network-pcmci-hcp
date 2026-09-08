@@ -291,3 +291,123 @@ all 6 path coefficients classify identically under both thresholds (the 5
 corrected 0.002 threshold; the 1 non-significant pair, p=0.0119, remains
 non-significant under both). Re-running produces identical output.
 
+## 10. Correction: dataset release, benchmark citation, split-half design, age covariate
+
+Dated 2026-09-02. Found while prepping the full-cohort scale-up, before any
+outcome/behavioral (H1-H6) analysis. First time working with HCP/fMRI data —
+some of this is me catching my own beginner mistakes, not a pipeline bug.
+
+### 10.1 Dataset is HCP-YA 2025 Release, not S1200
+
+I wrote the Data Description section the way older HCP papers describe their
+data — S1200, "ICA-FIX and MSMAll-denoised." I didn't check that against what
+I was actually downloading. I've been on BALSA (ConnectomeDB powered by
+BALSA) from the start, and the only Young Adult dataset offered there is
+"HCP-Young Adult 2025." Applies to every subject in this project, including
+100307, downloaded before the pre-registration existed.
+
+Confirmed in the filenames: every dtseries file has `_rclean` and `_tclean`
+suffixes (`rfMRI_REST1_LR_Atlas_MSMAll_hp2000_clean_rclean_tclean.dtseries.nii`).
+Per HCP's 2025 release notes, Reclean and Temporal ICA are new in 2025 and
+don't exist in S1200, which stops at `_clean`.
+
+Other 2025 changes per HCP's notes: SEBASED bias field correction, no more
+movement-regressor regression as a cleaning step, new platform. Non-imaging
+data (behavioral, motion files) is stated as unchanged between releases.
+
+**Fix:** Data Description and the 100307 disclosure corrected to say 2025
+Release. Filed as an OSF update, not edited into the locked text.
+
+**Unchanged:** TR, run structure, frame count, the three EF outcomes.
+Nothing needs re-running — deconvolution/PCMCI were validated as methods,
+not as release-specific.
+
+### 10.2 Qu et al. (2025) benchmark was cited less precisely than it is
+
+I wrote "r≈0.15-0.20." The actual number for DCCS, resting-state (Table 2):
+r=0.14-0.15, p<0.05 — not p<0.001 like their 2-back numbers. The 0.20 end of
+my range came from their 2-back task-fMRI results, not resting-state DCCS.
+They also used the Schaefer-300 7-network atlas; I use 17-network — different
+parcels, not just a different label.
+
+**Fix:** H2 now says r≈0.14-0.15 (DCCS, rest, p<0.05) and flags the atlas
+mismatch. Doesn't change the H2 test, just what "matching the benchmark"
+means.
+
+### 10.3 No family/twin data — split-half can't be family-stratified
+
+H3/H6(d) call for a family-stratified split. Restricted access (which has
+family/zygosity info) was requested and denied — no PI/institutional
+affiliation. The open-access export (1206 subjects) has no family/twin field
+at all.
+
+Checked for a workaround: ConnectomeDB's "unrelated subjects" presets don't
+need restricted access, but every version I found caps at 100 subjects.
+Target N is ~881 — not usable at that size.
+
+**Fix:** Split-Half A/B will be plain random 50/50, stratified by sex only,
+no family constraint. Real cost: any related pairs split across halves means
+those two halves aren't fully independent for those people, which could make
+replication look cleaner than it is. Can't size that effect without family
+data.
+
+### 10.4 Age is only available in 5-year bands
+
+Pre-registration says continuous age in years. Open-access data only has 4
+bands (22-25, 26-30, 31-35, 36+) — exact age is restricted-access only.
+
+**Fix:** age enters as a 4-level categorical covariate instead of continuous.
+
+### 10.5 QC_Issue codes — decoded, not a correction
+
+Dated 2026-09-07.
+
+The open-access CSV has a QC_Issue column I hadn't looked into yet — blank
+for most subjects, or one or more letters A through E. Looked up HCP's own
+documentation for what these mean:
+
+- A = anatomical anomaly (T1w/T2w), usually a benign/normal variant
+- B = FreeSurfer segmentation or cortical-surface error
+- C = head-coil instability during acquisition
+- D = rfMRI artifact in the raw data
+- E = manual reclassification of an ICA-FIX component
+
+For C, D, and E, HCP's own guidance is that the FIX-cleaned rfMRI is fine to
+use once cleaned. My data goes through FIX, then Reclean and Temporal ICA on
+top of that, so I'm not treating C/D/E as exclusion-worthy on their own.
+
+A and B are a different kind of issue — anatomy and cortical-surface
+geometry, not something FIX cleaning touches. My pipeline parcellates on the
+cortical surface (`wb_command -cifti-parcellate`), so a surface error is
+closer to something that could actually change my output than an fMRI
+artifact HCP already says is handled.
+
+**Decision:** no QC_Issue code becomes a primary exclusion rule. My
+pre-registration's exclusion criterion (d) — "fMRI flagged for acquisition
+defects by the HCP team" — never specified which codes that covers, so this
+is me filling that gap, not correcting something the registration got wrong.
+Same category as the lag-aggregation and pc_alpha decisions in Section 7,
+not the same category as 10.1-10.4 above. Instead, "exclude QC_Issue A/B
+subjects" becomes one more arm of the Reliability and Robustness Testing
+battery already pre-registered (I already run with/without statistical
+outliers — this is the same idea, one more split, reported either way, not
+resolved by picking whichever looks better).
+
+**Numbers**, from the 989-subject pool (complete 4-run resting-state,
+complete DCCS/Flanker/2-back/PMAT24_A_CR): 850 have no QC_Issue flag, 60 have
+A and/or B, 79 have only C/D/E flags.
+
+### Summary
+
+| Item | Registered as | Actually | Fix |
+|---|---|---|---|
+| Dataset | HCP-YA S1200 | HCP-YA 2025 Release | OSF update |
+| H2/H3 benchmark | r≈0.15-0.20 | r≈0.14-0.15, different atlas | Corrected here |
+| Split-half | Family-stratified | Random, sex-stratified only | OSF update |
+| Age | Continuous | 4-level categorical | Corrected here |
+
+10.5 isn't in this table on purpose — it's not the registration saying
+something wrong, it's me deciding what an already-vague criterion means.
+
+All four table items found before any H1-H6 analysis, using only validation
+subjects and open-access phenotypic data already in hand.
