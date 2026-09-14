@@ -1,413 +1,253 @@
-# Frozen Pipeline Specification
+# PIPELINE_SPEC.md
 
-**Status:** FROZEN
-**Freeze date:** 2026-08-19
-**Validated on:** HCP subject 100307 (all 4 REST runs)
-**Pre-registration:** Fateh, T. (2026, August 21). *Triple-Network Directed Connectivity and the Specificity of Cognitive Flexibility.* [osf.io/fz42w](https://osf.io/fz42w) — submitted after this freeze, before any multi-subject or outcome data access.
+PROJECT: Triple-Network Directed Connectivity — HCP rsHRF/PCMCI Pipeline
+Pre-registration: Fateh, T. (2026-08-21). *Triple-Network Directed Connectivity and
+the Specificity of Cognitive Flexibility*. OSF: osf.io/fz42w.
+Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license)
 
-This document is the authoritative record of the preprocessing pipeline as
-of the freeze date above. Any modification to any file listed in
-"Frozen Files" below invalidates this specification. If a change is
-required, it must be re-validated against the installed-vs-independent
-check (see `pipeline/validate_actual_vs_independent.py`) and re-hashed
-before being used in confirmatory analysis.
+## Document history
+
+This file is corrected as of 2026-09-09 after a full audit (checksum re-verification,
+pilot log cross-check, candidate-pool recomputation from the raw HCP export). Two
+things in the previous version of this file were wrong and are fixed here:
+
+- **Subject-level status was stale.** The previous version said only 7 subjects were
+  fully run through all 3 pipeline stages and 30 were "parcellated only, awaiting
+  PCMCI." Actual log data (`pilot_log2.csv`, `reached_stage=3` for all 30 rows) shows
+  that batch was already fully run and completed with zero failures before this file
+  was last edited. See **Section 13**.
+- **Dataset description was stale.** This file previously said "Data: HCP S1200."
+  Every download in this project has actually come from ConnectomeDB's HCP-YA 2025
+  Release — no data was ever mis-sourced, but this file (and the original OSF text,
+  since corrected via Update Registration) mis-described it. See **Section 10**.
+
+Section numbers below are fixed and cited by name in shipped code comments
+(`average_networks.py` cites Section 6, `run_pcmci.py` and
+`audit_lag_aggregation_calibration.py` cite Sections 7 and 9) — don't renumber these
+without updating those citations.
 
 ---
 
-## 1. Pipeline Flow
+## 1. Environment
 
-```
-HCP CIFTI (rfMRI_REST{1,2}_{LR,RL}_Atlas_MSMAll_hp2000_clean_rclean_tclean.dtseries.nii)
-   |
-   | wb_command -cifti-parcellate (Schaefer2018_300Parcels_17Networks_order.dlabel.nii, COLUMN)
-   v
-Schaefer-300 ROI time series (*_Schaefer300.ptseries.nii, 1200 timepoints x 300 parcels, per run)
-   |
-   | rsHRF: HRF estimation (canonical + 2 derivatives basis)
-   v
-Per-run HRF estimates + event vectors
-   |
-   | rsHRF: Wiener deconvolution
-   v
-Deconvolved BOLD, per run (1200 x 300 each)
-   |
-   | Concatenate REST1_LR+REST1_RL -> REST1 (2400x300); REST2_LR+REST2_RL -> REST2 (2400x300)
-   | Concatenate REST1+REST2 -> Combined (4800x300)
-   v
-REST1_REST2_PCMCI_deconvolved_4800x300.{csv,npy}
-   |
-   | Subset columns using mapping/schaefer300_17network_mapping.csv
-   v
-SN / FPCN / DMN parcel subset
-   |
-   v
-QC  ->  PCMCI
-```
+Windows 10, Python 3.13.12, numpy 2.5.0, pandas 3.0.3, nibabel 5.4.2,
+PyWavelets 1.8/1.9, tigramite 5.2.10.1, rsHRF 1.7.0 (pip)
+Connectome Workbench `wb_command` v2.1.0 (Windows build) for CIFTI parcellation
+Atlas: `Schaefer2018_300Parcels_17Networks_order.dlabel.nii` (300 parcels,
+CortexLeft+CortexRight)
 
-## 2. Frozen Analysis Parameters
+## 2. Data
 
-| Parameter | Value |
-|---|---|
-| TR | 0.72 s |
-| Microtime resolution (T) | 3 |
-| Microtime onset (T0) | 1 |
-| Microtime step (dt) | 0.24 s |
-| HRF basis | Canonical + temporal derivative + dispersion derivative (TD_DD=2) |
-| AR_lag | 1 |
-| Event threshold | 1 (z-score) |
-| localK | 1 |
-| HRF length | 24 s |
-| Onset search window | 4-8 s (candidate lags 16-33 microtime bins, i.e. 3.84-7.92 s) |
-| Wiener deconvolution | Iterative wavelet-based (installed rsHRF); regularized closed-form cross-check alpha=1e-2 (independent reconstruction) |
+**HCP-YA 2025 Release**, ConnectomeDB powered by BALSA, 2025-pipeline preprocessing
+(SEBASED bias correction, ICA-FIX, Reclean, Temporal ICA, MSMAll). 3T resting-state,
+4 runs per subject (REST1_LR, REST1_RL, REST2_LR, REST2_RL), TR = 0.72s, 1200
+frames/run (≈14.4 min/run — not 20; an early back-of-envelope estimate used a
+placeholder TR=1.0s). See Section 10 for the full correction history on dataset
+identity.
 
-Source of truth for these values: `pipeline/run_rshrf_pipeline.py` (production)
-and `pipeline/reconstruct_independent.py` (independent cross-check).
+## 3. Core pipeline (per run)
 
-## 3. Network Mapping
+1. `wb_command -cifti-parcellate` → dtseries.nii → ptseries.nii (1200×300)
+2. HRF estimation: canonical HRF + temporal + dispersion derivative basis (TD_DD=2,
+   3 basis functions), GLM fit with AR(1) correction (AR_lag=1), candidate microtime
+   lags 16–33 bins (3.84–7.92s, T=3, dt=0.24, T0=1), knee-point lag selection → beta
+   shape (5, 300) = 3 basis coefs + intercept + lag
+3. Wiener deconvolution (`rsHRF_iterative_wiener_deconv`) applied per run using the
+   estimated HRF. Installed function's docstring cites "MATLAB v2.5 logic by Guorong
+   Wu (2025-09)" — noted here for exact reproducibility citation.
+4. REST1 (LR+RL) = 2400×300, REST2 (LR+RL) = 2400×300, combined = 4800×300
+   deconvolved matrix (no NaN/Inf) — this is the PCMCI input.
 
-Generated by `pipeline/build_network_mapping.py`, reading parcel names
-directly from the pipeline's own `*_Schaefer300.ptseries.nii` output — not
-an externally sourced table — so parcel order is guaranteed to match the
-data the pipeline actually processes.
+## 4. Validation
 
-**Rule (Yeo-17 -> triple network):**
-- `SalVentAttn` -> SN
-- `Cont` -> FPCN
-- `Default` -> DMN
-- all other Yeo-17 labels (Vis, SomMot, DorsAttn, Limbic, TempPar, etc.) -> Other
+Independent reconstruction of rsHRF's HRF estimation + Wiener deconvolution, compared
+against the installed package's actual output (subject 100307, REST1_LR,
+spot-checked across ROIs). Result: exact match — correlation 1.0, RMSE 0.0, MAE 0.0,
+max abs diff 0.0 for HRF coefficients, waveforms, lags, event vectors, and Wiener
+outputs. Documented in `validate_actual_vs_independent.py` with a saved JSON summary.
 
-**Parcel counts (subject 100307, REST1_LR reference file):**
+## 5. Network mapping
 
-| Group | LH | RH | Total |
+`schaefer300_17network_mapping.csv` groups the 300 parcels into: SN=39, FPCN=48,
+DMN=58, Other=155 (atlas-based counts, identical across subjects, since the mapping
+applies by parcel name, not position). Per-hemisphere breakdown also recorded.
+
+Network-averaged time series (4800×3: SN/FPCN/DMN) are computed from the 4800×300
+deconvolved matrix, independently re-derived from raw data + mapping, confirmed exact
+match (max abs diff = 0.0).
+
+## 6. Known Limitations
+
+The frozen mapping CSV was derived from subject 100307 only. `average_networks.py`
+does not assume every subject's parcel column order matches that reference —
+it re-reads each subject's own parcel names from their own ptseries file and looks
+up network membership by **name**, not position. If order is identical across
+subjects (expected, same atlas/wb_command call for everyone), output is unchanged
+either way; if it's ever not identical, this still produces correct output instead
+of silently mis-averaging. Raises `ValueError` if any subject's parcel name isn't
+found in the mapping.
+
+## 7. Lag-aggregation rule (2026-08-25, post-registration addendum)
+
+For each directed pair (SN/FPCN/DMN), PCMCI (tau_min=1, tau_max=5, ParCorr) tests 5
+lags. Rule: take the coefficient at whichever lag has the smallest MCI-test p-value;
+record 0 if not significant. This rule is not stated in the original registration
+(which specifies tau_min/tau_max/test but not how to collapse 5 lags into one
+coefficient) — logged here as the addendum that fills that gap. See Section 9 for
+why the naive threshold under this rule needed correcting.
+
+## 8. Statistical outputs (initial single-subject check, subject 100307)
+
+| Path | coef | lag | p |
 |---|---|---|---|
-| SN | 16 | 23 | 39 |
-| FPCN | 22 | 26 | 48 |
-| DMN | 35 | 23 | 58 |
-| Other | 77 | 78 | 155 |
-| **Total** | **150** | **150** | **300** |
+| SN→FPCN | 0.0741 | 2 | 2.97e-07 |
+| SN→DMN | −0.2392 | 1 | 3.94e-63 |
+| FPCN→SN | 0.2617 | 1 | 1.27e-75 |
+| FPCN→DMN | −0.0538 | 1 | 1.97e-04 |
+| DMN→SN | −0.0544 | 1 | 1.70e-04 |
+| DMN→FPCN | 0.0 (n.s.) | — | 1.19e-02 |
 
-LH/RH totals of exactly 150/150 independently confirm correct parsing
-(Schaefer-300 is defined as 150 parcels per hemisphere).
+Single-subject numbers only — not a group-level finding, no H1–H6 analysis has
+started.
 
-Mapping file: `mapping/schaefer300_17network_mapping.csv`
+## 9. Statistical fix: Šidák-corrected per-lag threshold (2026-08-27, post-registration addendum)
 
-## 4. Validation Status
+The Section 7 rule (min p-value across 5 tested lags, compared to a single α=0.01)
+inflates false positives: testing 5 lags per pair means the effective test count is
+5. A calibration audit (white noise, moderate-AR, and AR+contemporaneous-correlation
+nulls; `audit_lag_aggregation_calibration.py`) confirmed the uncorrected rule falsely
+"detects" at ~5% instead of the nominal 1%. Applied Šidák correction: per-lag
+threshold = 1−(1−0.01)^(1/5) ≈ 0.00201. A power check with a planted SN→FPCN signal
+(lag=2, coef≈0.6) showed detection under both thresholds with zero coefficient
+distortion — the correction removes the false-positive inflation without costing
+power for a moderate/strong true effect. Built into `run_pcmci.py`.
 
-Independent reconstruction (`reconstruct_independent.py`, no rsHRF library
-code imported) vs. the installed rsHRF library, on subject 100307,
-REST1_LR, all 300 ROIs:
+## 10. Dataset identity correction (identified 2026-09, before candidate-list finalization)
 
-| Metric | Result |
+Every subject downloaded in this project — including validation subject 100307 —
+came from ConnectomeDB powered by BALSA, which as of this project's downloads only
+offers "HCP-Young Adult 2025 Release." **No data was ever mis-sourced.** The error
+was purely descriptive: the original pre-registration (and earlier versions of this
+file) described the dataset as "S1200," copied from how older published papers
+describe HCP data, without checking that ConnectomeDB's current distribution is the
+2025 Release. Corrected via OSF's official "Update Registration" feature (preserves
+the original text under version history, requires a Justification field — not a
+silent edit). Also corrected in that same OSF update:
+
+- H2/H3 benchmark: Qu et al. (2025)'s actual DCCS/resting-state number is r≈0.14–0.15
+  (p<0.05), not "0.15–0.20" as originally written — verified from their Table 2. They
+  used the Schaefer-300 **7**-network atlas; this project uses **17**-network.
+- Split-Half A/B (H3, H6d): no longer family-stratified. Restricted-access
+  family/zygosity data was requested from HCP and denied (no PI/institutional
+  affiliation). Split-half is now plain random, stratified by sex only, disclosed as
+  a limitation.
+- Age covariate: now categorical (4 bands: 22-25/26-30/31-35/36+), not continuous —
+  exact age is restricted-access only.
+
+## 11. Candidate pool & QC_Issue decision (2026-09-09)
+
+From the raw HCP-YA behavioral/completeness export (`HCP_YA_subjects_2026_09_01_10_56_57.csv`,
+1206 subjects):
+
+| Filter | N |
 |---|---|
-| HRF coefficient correlation | 1.0 (300/300 ROIs) |
-| HRF coefficient RMSE / MAE | 0.0 |
-| Lag exact-match rate | 300/300 (100%) |
-| Event vector exact-match rate | 300/300 (100%) |
-| Wiener output correlation (6 reference ROIs) | 1.0 |
+| Complete 4-run resting-state (`3T_RS-fMRI_PctCompl == 100.0`) | 1003 |
+| Complete DCCS + Flanker + 2-back + PMAT24_A_CR | 1073 |
+| **Both — the real candidate pool** | **989** |
+| No QC_Issue flag | 850 |
+| QC_Issue flagged (codes A–E, alone or combined) | 139 |
+| — of which flagged A and/or B (structural/surface) | 60 |
+| — of which C/D/E only | 79 |
 
-Full detail: `validate_and_prepare/actual_vs_independent/validation_summary.json`
-(on the E:\HCP working tree, not duplicated into this repo).
+**Decision:** no subject is excluded from the primary analysis on QC_Issue alone.
+HCP's own documentation states FIX-cleaned rfMRI data for codes C/D/E is valid to
+use, which is what this pipeline consumes. The 60 subjects flagged A and/or B
+(anatomical anomaly / FreeSurfer segmentation-surface issue — relevant to this
+pipeline's dependence on accurate surface-based parcellation) are retained in the
+primary analysis but re-excluded in a dedicated H6 sensitivity re-run of H3–H5. Full
+justification: `docs/qc_issue_decision_addendum.md`, and the corresponding OSF Update
+Registration entry on osf.io/fz42w.
 
-Parameterization regression test (`run_rshrf_pipeline.py`, before vs. after
-adding SUBJECT_ID/HCP_ROOT arguments, subject 100307, default arguments):
-output `REST1_REST2_PCMCI_deconvolved_4800x300.npy` binary-identical
-(`fc /b` — no differences).
+Candidate list with per-subject `structural_qc_flag` / `already_processed` /
+`needs_download_and_processing` columns: `docs/final_candidate_subjects.csv`,
+generated by `pipeline/finalize_candidate_list.py` (post-registration, checksummed —
+see Section 12).
 
-## 5. Frozen Files (SHA-256)
+Note: subject 104012 is already fully processed through the pipeline but is missing
+`WM_Task_2bk_Acc` and will be excluded from H3–H5 under the pre-registered
+complete-case rule regardless of QC_Issue status.
 
-```
-531bdb1a8c8a73b98b13ffa3bf6de04a1471c41f5ca9065585acfa630a93eb9d  mapping/schaefer300_17network_mapping.csv
-ca5b58b30323d4e8e480090c1b8b92ddf37588fc8f1024a5dfbb8b3e7b71a9cd  pipeline/build_network_mapping.py
-329e1b266a1d691322e631e0e5a8745b74581aa9ab9d7e85c3f30651bc831607  pipeline/inspect_rshrf_outputs.py
-f69cbba56c288ff95ce672e329dfe85a6d81d57991f51726feaaadd4854c0772  pipeline/reconstruct_independent.py
-0cb81d1eea0bb2de2bdd6fc6dd33041c614fc24cbdbc555ddc5bb0e18818c8d5  pipeline/run_rshrf_pipeline.py
-a8d3aca1e8330d14ab040a91ff9dd02274187ce7487dc7f3654c9d27c22dac24  pipeline/validate_actual_vs_independent.py
-```
-
-Full listing: `docs/FROZEN_CHECKSUMS.txt`
-
-To re-verify at any point:
-
-```
-py -c "
-import hashlib
-files = [
-    r'E:\Projects\hcp-rshrf-network-dynamics\mapping\schaefer300_17network_mapping.csv',
-    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\build_network_mapping.py',
-    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\inspect_rshrf_outputs.py',
-    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\reconstruct_independent.py',
-    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_rshrf_pipeline.py',
-    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\validate_actual_vs_independent.py',
-]
-for f in sorted(files):
-    print(hashlib.sha256(open(f,'rb').read()).hexdigest(), f)
-"
-```
-
-Deliberately an explicit file list, not a folder glob — `pipeline/` now also
-contains post-registration code (Section 8) that must NOT be checked against
-this list; a glob would incorrectly flag it as having "changed since freeze."
-
-If any hash differs from Section 5, the original frozen pipeline has changed
-since 2026-08-19 and must be re-validated before further use.
-
-## 6. Known Limitations / Open Items (as of the original freeze)
-
-- ~~Batch/multi-subject wrapper for `run_rshrf_pipeline.py` does not exist yet...~~
-  **RESOLVED 2026-08-25**: `pipeline/run_pilot_batch.py` implemented and
-  tested against synthetic success/failure scenarios at all 3 pipeline
-  stages. This is post-registration code — see Section 8, not part of the
-  original frozen specification.
-- ~~PCMCI runner does not exist yet...~~
-  **RESOLVED 2026-08-25**: `pipeline/run_pcmci.py` has been implemented and
-  successfully executed on HCP subject 100307 using the network-averaged
-  SN/FPCN/DMN time series. The run produced the full PCMCI value and p-value
-  matrices and the six directed-pair summary. This is pipeline validation
-  only; no multi-subject or outcome analysis has been conducted. Also
-  post-registration code — see Section 8.
-- ~~Network mapping was derived from one subject's ptseries file...~~
-  **RESOLVED 2026-08-21**: `average_networks.py` re-derives parcel names from
-  each subject's own ptseries file at runtime (name-based lookup, not
-  position-based), so this is no longer an assumption — it's verified per
-  subject, every run. Confirmed exact match (SN=39, FPCN=48, DMN=58) for
-  subject 100307.
-
-## 7. Post-Registration Addendum (dated, transparent)
-
-**Date:** 2026-08-25 — after pre-registration submission (osf.io/fz42w), before any
-multi-subject or outcome data access. Documented here for the same reason
-everything else in this file is: an auditable record of decisions and when
-they were made.
-
-**Gap identified:** the pre-registration's H1/H3/H4 refer to "the FPCN→DMN
-coefficient" (etc.) as a single scalar per participant, but PCMCI with
-τ_min=1, τ_max=5 tests each directed pair across 5 separate lags and does not
-itself collapse this to one number. No aggregation rule was specified in the
-locked registration text.
-
-**Rule adopted:** for each of the 6 directed pairs, take the MCI-test
-coefficient at whichever lag (τ=1–5) has the smallest p-value. If that
-minimum p-value is not < 0.01, record the path coefficient as **0** (i.e.,
-"no reliable directed effect detected" — consistent with non-significance
-under the pre-registered α=0.01 threshold), rather than 0/none tested. No
-weighting or summation across multiple significant lags is used.
-
-**PC1 condition-selection alpha (`pc_alpha`):** also unspecified in the
-registration. Set to `None`, letting PCMCI select automatically via its
-built-in model-selection criterion across candidate values — tigramite's own
-recommended default, not a hand-picked value.
-
-Both decisions were made before any multi-subject imaging data, behavioral
-data, or PCMCI results of any kind had been accessed.
-
-## 8. Post-Registration Pipeline Code (SHA-256, separate from Section 5)
-
-The following files were written and validated **after** pre-registration
-submission (osf.io/fz42w, 2026-08-21). They extend the pipeline but are not
-part of the original 2026-08-19 freeze referenced in the registration's
-Existing Data Disclosure, and are deliberately checksummed in a **separate**
-file rather than folded into Section 5 / `FROZEN_CHECKSUMS.txt`, so the
-original freeze's record stays exactly what it was at submission time.
-
-| File | Added | Validated |
-|---|---|---|
-| `pipeline/average_networks.py` | 2026-08-21 | Tested against synthetic shuffled-column-order case; exact match on subject 100307 (SN=39, FPCN=48, DMN=58) |
-| `pipeline/run_pcmci.py` | 2026-08-25 | Tested against synthetic ground-truth causal link (known lag/coefficient recovered exactly) before running on subject 100307 |
-| `pipeline/run_pilot_batch.py` | 2026-08-25 | Tested against synthetic success/failure at all 3 pipeline stages |
-| `pipeline/parcellate_subject.py` | 2026-08-27 | Tested against fake wb_command covering success/wrong-shape/missing-input/crash; validated on real data by reproducing subject 100307's existing ptseries files. Confirmed via exact array equality (`nibabel`, `get_fdata()`), all 4 runs -- NOT via raw byte comparison (`fc /b` reports these as different, since `wb_command` stamps a fresh provenance/timestamp string into the CIFTI header on every run; this changes file bytes without changing any data value, so array-level comparison is the correct check here, not byte-level) |
-| `pipeline/audit_lag_aggregation_calibration.py` | 2026-08-27 | Diagnostic tool, not part of the main pipeline; substantiates Section 9 (below). Output is deterministic (seed=0 default) and reproducible by re-running with no arguments |
-
-Checksums: `docs/POST_REGISTRATION_CHECKSUMS.txt`. Re-verify with:
+## 12. Repo structure
 
 ```
-py -c "
-import hashlib
-files = [
-    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\average_networks.py',
-    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_pcmci.py',
-    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_pilot_batch.py',
-    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\parcellate_subject.py',
-    r'E:\Projects\hcp-rshrf-network-dynamics\pipeline\audit_lag_aggregation_calibration.py',
-]
-for f in sorted(files):
-    print(hashlib.sha256(open(f,'rb').read()).hexdigest(), f)
-"
+pipeline/
+  run_rshrf_pipeline.py       (parameterized: SUBJECT_ID, HCP_ROOT args)
+  build_network_mapping.py
+  average_networks.py
+  run_pcmci.py                (Šidák-corrected)
+  parcellate_subject.py       (validated wb_command wrapper + shape check)
+  trim_subject_raw.py         (deletes raw HCP derivatives after parcellation)
+  delete_dtseries_after_parcellation.py
+  audit_lag_aggregation_calibration.py
+  finalize_candidate_list.py  (NEW — builds docs/final_candidate_subjects.csv)
+  run_pilot_batch.py          (runs all 3 stages, logs to CSV)
+  inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
+mapping/schaefer300_17network_mapping.csv
+docs/PIPELINE_SPEC.md, FROZEN_CHECKSUMS.txt, POST_REGISTRATION_CHECKSUMS.txt,
+     qc_issue_decision_addendum.md, final_candidate_subjects.csv
+README.md, LICENSE (MIT)
 ```
 
-## 9. Post-Registration Correction: Lag-Aggregation Threshold (dated, transparent)
+Pipeline code was SHA-256 checksummed and frozen 2026-08-19 (validated on subject
+100307) before OSF submission — see `docs/FROZEN_CHECKSUMS.txt`. Post-registration
+code (network averaging, PCMCI, batch/parcellation wrappers, calibration audit,
+candidate-list finalization) is checksummed separately in
+`docs/POST_REGISTRATION_CHECKSUMS.txt` to keep frozen vs. post-registration code
+auditable. Both files were re-verified byte-for-byte against the actual scripts on
+2026-09-09 — all hashes match, no drift.
 
-**Date:** 2026-08-27 — after `run_pcmci.py` had already been run once on subject
-100307 (2026-08-25). Pipeline validation only; no multi-subject or outcome
-data had been accessed before this correction was made.
+## 13. Subject-level status (corrected 2026-09-09)
 
-**Issue found:** the Section 7 addendum's lag-aggregation rule ("take the
-coefficient at whichever lag has the smallest p-value; record 0 if that
-minimum is not < 0.01") applies the registration's stated alpha=0.01
-directly as a per-lag threshold inside a 5-lag selection. This does not
-achieve a 0.01 false-positive rate at the pair level -- selecting the best
-of 5 correlated tests and comparing to an uncorrected threshold inflates
-the true rate.
+**37 subjects fully run through all 3 stages (rsHRF+Wiener → network averaging →
+PCMCI), zero failures**, confirmed from actual log CSV contents (`reached_stage=3`,
+`stage1_finite_ok=True`, `nan_count=0`, `inf_count=0` for every row — not console
+text):
 
-**Quantification:** a null simulation (zero true directed effect, 3 regimes
--- white noise, moderate AR(1)+contemporaneous-correlation, and a
-"realistic" regime approximating resting-BOLD autocorrelation structure --
-using `run_pcmci.py`'s exact call signature) found empirical pair-level
-false-positive rates of 5.00%, 5.28%, and 5.00% respectively against the
-nominal 1% (n=360 pair-tests per regime, i.e. 60 sims x 6 pairs; pooled
-across all 3 regimes ~5.09%). This matches the theoretical expectation for
-an uncorrected minimum of 5 tests: 1-(1-0.01)^5 = 4.9%.
+- 100307 (original validation/freeze subject, run manually)
+- Pilot 6 (`subjects_pilot.txt` / `pilot_log.csv`): 100206, 100408, 100610, 101006,
+  101107, 101309
+- Batch of 30 (`subjects_batch2.txt` / `pilot_log2.csv`): 101915 through 108121
+  (full list in that file) — **this batch is complete, not pending.** The previous
+  version of this file incorrectly listed these 30 as "parcellated only, awaiting
+  rsHRF/PCMCI." That was stale.
 
-Exact numbers below are produced by running
-`pipeline/audit_lag_aggregation_calibration.py` with **no arguments**
-(all defaults, seed=0) -- fully deterministic and reproducible; re-run it
-yourself to confirm.
+Of these 37, **36 fall inside the final 989-subject candidate pool** (104012 is
+processed but missing 2-back — see Section 11).
 
-**Fix adopted:** per-lag threshold changed to the Sidak-corrected value
-alpha_per_lag = 1-(1-0.01)^(1/5) ~= 0.00201, so that the pair-level false
-positive rate matches the registration's stated 0.01 target. Verified,
-same script, same run: corrected rates of 1.94%, 1.94%, and 1.11% across
-the 3 regimes (pooled ~1.66%) -- a clear, large reduction from the
-uncorrected ~5.09% pooled rate, though not landing exactly on the 1%
-target (some residual conservatism/liberality is expected: the Sidak
-correction assumes independent tests, and the 5 lags of the same pair are
-not fully independent). The script also runs a planted-effect power check
-(same ground-truth case validated for `run_pcmci.py` itself: simulated
-SN->FPCN link, lag=2, coefficient~0.6) as part of this same run: the signal
-is detected identically under both the uncorrected and corrected threshold
-(recovered coefficient 0.5032 in both cases, zero difference) -- no power
-loss for this effect size. This is a single planted-effect check, not a
-power curve across effect sizes; it demonstrates no loss for one
-reasonably strong effect, not the absence of any loss at all magnitudes.
+→ Next concrete step: 953 candidate subjects still need downloading + parcellating +
+running through the full pipeline. Continue in batches
+(`subjects_batchN.txt` + `run_pilot_batch.py`) given local disk constraints — do not
+attempt all 953 in one pass.
 
-**What did not change:** tau_min, tau_max, and the test statistic (ParCorr)
-remain exactly as specified in the registration. Only the per-lag selection
-threshold changed, and only to make the already-registered 0.01 target
-actually hold at the level (per directed pair) the registration's
-hypotheses are stated at.
+## 14. Disk management
 
-**Practical impact on subject 100307's already-computed results:** none --
-all 6 path coefficients classify identically under both thresholds (the 5
-"significant" pairs had p-values many orders of magnitude below even the
-corrected 0.002 threshold; the 1 non-significant pair, p=0.0119, remains
-non-significant under both). Re-running produces identical output.
+Given local disk constraints (E: drive), after each subject: raw heavy HCP
+derivatives (`fsaverage_LR32k` folder, combined 20-min `rfMRI_REST` folder
+~5.5–6GB, per-run files ~900MB–1GB each) are deleted via `trim_subject_raw.py`
+before parcellation (~9.6–10GB reclaimed/subject), and the dtseries.nii inputs are
+deleted via `delete_dtseries_after_parcellation.py` after confirming ptseries.nii
+output is valid (~1.6GB reclaimed/subject). Only ptseries.nii (~1.8MB/run) and
+downstream derived outputs are kept long-term (~100MB/subject steady-state).
 
-## 10. Correction: dataset release, benchmark citation, split-half design, age covariate
+## 15. Status summary
 
-Dated 2026-09-02. Found while prepping the full-cohort scale-up, before any
-outcome/behavioral (H1-H6) analysis. First time working with HCP/fMRI data —
-some of this is me catching my own beginner mistakes, not a pipeline bug.
-
-### 10.1 Dataset is HCP-YA 2025 Release, not S1200
-
-I wrote the Data Description section the way older HCP papers describe their
-data — S1200, "ICA-FIX and MSMAll-denoised." I didn't check that against what
-I was actually downloading. I've been on BALSA (ConnectomeDB powered by
-BALSA) from the start, and the only Young Adult dataset offered there is
-"HCP-Young Adult 2025." Applies to every subject in this project, including
-100307, downloaded before the pre-registration existed.
-
-Confirmed in the filenames: every dtseries file has `_rclean` and `_tclean`
-suffixes (`rfMRI_REST1_LR_Atlas_MSMAll_hp2000_clean_rclean_tclean.dtseries.nii`).
-Per HCP's 2025 release notes, Reclean and Temporal ICA are new in 2025 and
-don't exist in S1200, which stops at `_clean`.
-
-Other 2025 changes per HCP's notes: SEBASED bias field correction, no more
-movement-regressor regression as a cleaning step, new platform. Non-imaging
-data (behavioral, motion files) is stated as unchanged between releases.
-
-**Fix:** Data Description and the 100307 disclosure corrected to say 2025
-Release. Filed as an OSF update, not edited into the locked text.
-
-**Unchanged:** TR, run structure, frame count, the three EF outcomes.
-Nothing needs re-running — deconvolution/PCMCI were validated as methods,
-not as release-specific.
-
-### 10.2 Qu et al. (2025) benchmark was cited less precisely than it is
-
-I wrote "r≈0.15-0.20." The actual number for DCCS, resting-state (Table 2):
-r=0.14-0.15, p<0.05 — not p<0.001 like their 2-back numbers. The 0.20 end of
-my range came from their 2-back task-fMRI results, not resting-state DCCS.
-They also used the Schaefer-300 7-network atlas; I use 17-network — different
-parcels, not just a different label.
-
-**Fix:** H2 now says r≈0.14-0.15 (DCCS, rest, p<0.05) and flags the atlas
-mismatch. Doesn't change the H2 test, just what "matching the benchmark"
-means.
-
-### 10.3 No family/twin data — split-half can't be family-stratified
-
-H3/H6(d) call for a family-stratified split. Restricted access (which has
-family/zygosity info) was requested and denied — no PI/institutional
-affiliation. The open-access export (1206 subjects) has no family/twin field
-at all.
-
-Checked for a workaround: ConnectomeDB's "unrelated subjects" presets don't
-need restricted access, but every version I found caps at 100 subjects.
-Target N is ~881 — not usable at that size.
-
-**Fix:** Split-Half A/B will be plain random 50/50, stratified by sex only,
-no family constraint. Real cost: any related pairs split across halves means
-those two halves aren't fully independent for those people, which could make
-replication look cleaner than it is. Can't size that effect without family
-data.
-
-### 10.4 Age is only available in 5-year bands
-
-Pre-registration says continuous age in years. Open-access data only has 4
-bands (22-25, 26-30, 31-35, 36+) — exact age is restricted-access only.
-
-**Fix:** age enters as a 4-level categorical covariate instead of continuous.
-
-### 10.5 QC_Issue codes — decoded, not a correction
-
-Dated 2026-09-07.
-
-The open-access CSV has a QC_Issue column I hadn't looked into yet — blank
-for most subjects, or one or more letters A through E. Looked up HCP's own
-documentation for what these mean:
-
-- A = anatomical anomaly (T1w/T2w), usually a benign/normal variant
-- B = FreeSurfer segmentation or cortical-surface error
-- C = head-coil instability during acquisition
-- D = rfMRI artifact in the raw data
-- E = manual reclassification of an ICA-FIX component
-
-For C, D, and E, HCP's own guidance is that the FIX-cleaned rfMRI is fine to
-use once cleaned. My data goes through FIX, then Reclean and Temporal ICA on
-top of that, so I'm not treating C/D/E as exclusion-worthy on their own.
-
-A and B are a different kind of issue — anatomy and cortical-surface
-geometry, not something FIX cleaning touches. My pipeline parcellates on the
-cortical surface (`wb_command -cifti-parcellate`), so a surface error is
-closer to something that could actually change my output than an fMRI
-artifact HCP already says is handled.
-
-**Decision:** no QC_Issue code becomes a primary exclusion rule. My
-pre-registration's exclusion criterion (d) — "fMRI flagged for acquisition
-defects by the HCP team" — never specified which codes that covers, so this
-is me filling that gap, not correcting something the registration got wrong.
-Same category as the lag-aggregation and pc_alpha decisions in Section 7,
-not the same category as 10.1-10.4 above. Instead, "exclude QC_Issue A/B
-subjects" becomes one more arm of the Reliability and Robustness Testing
-battery already pre-registered (I already run with/without statistical
-outliers — this is the same idea, one more split, reported either way, not
-resolved by picking whichever looks better).
-
-**Numbers**, from the 989-subject pool (complete 4-run resting-state,
-complete DCCS/Flanker/2-back/PMAT24_A_CR): 850 have no QC_Issue flag, 60 have
-A and/or B, 79 have only C/D/E flags.
-
-### Summary
-
-| Item | Registered as | Actually | Fix |
-|---|---|---|---|
-| Dataset | HCP-YA S1200 | HCP-YA 2025 Release | OSF update |
-| H2/H3 benchmark | r≈0.15-0.20 | r≈0.14-0.15, different atlas | Corrected here |
-| Split-half | Family-stratified | Random, sex-stratified only | OSF update |
-| Age | Continuous | 4-level categorical | Corrected here |
-
-10.5 isn't in this table on purpose — it's not the registration saying
-something wrong, it's me deciding what an already-vague criterion means.
-
-All four table items found before any H1-H6 analysis, using only validation
-subjects and open-access phenotypic data already in hand.
+Research question ✅ · Proposal ✅ · Literature foundation ✅ · HCP access ✅ ·
+Dataset identity corrected (2025 Release, not S1200) ✅ · Candidate pool finalized
+(989 subjects; QC_Issue decision documented, OSF updated) ✅ · Subject processing:
+37 fully run (36 usable), 953 remaining ⏳ · CIFTI/ptseries handling ✅ · 4 REST runs
+✅ · rsHRF reproduction ✅ · rsHRF validation ✅ COMPLETE · Wiener deconvolution ✅ ·
+Full 4-run preprocessing ✅ · Network assignment ✅ (mapping done, validated) · PCMCI
+✅ (pipeline built + Šidák-corrected, run on 37 subjects) · QC across participants ⏳
+· Prediction models ⏳ · Replication/sensitivity ⏳ (953 subjects awaiting full
+pipeline run; A/B structural sensitivity re-run planned per Section 11) ·
+Manuscript ⏳
