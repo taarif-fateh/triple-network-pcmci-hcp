@@ -7,24 +7,34 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
-This file is corrected as of 2026-09-09 after a full audit (checksum re-verification,
-pilot log cross-check, candidate-pool recomputation from the raw HCP export). Two
-things in the previous version of this file were wrong and are fixed here:
+**2026-10-17 — subject processing complete.** All 989 candidate subjects are
+resolved: 972 fully processed, 17 excluded at download because HCP's 2025 release has
+no Preprocessed package for them. Changes in this version:
 
-- **Subject-level status was stale.** The previous version said only 7 subjects were
-  fully run through all 3 pipeline stages and 30 were "parcellated only, awaiting
-  PCMCI." Actual log data (`pilot_log2.csv`, `reached_stage=3` for all 30 rows) shows
-  that batch was already fully run and completed with zero failures before this file
-  was last edited. See **Section 13**.
-- **Dataset description was stale.** This file previously said "Data: HCP S1200."
-  Every download in this project has actually come from ConnectomeDB's HCP-YA 2025
-  Release — no data was ever mis-sourced, but this file (and the original OSF text,
-  since corrected via Update Registration) mis-described it. See **Section 10**.
+- Section 11 now records the final N (972), the 17 exclusions, and the A/B overlap.
+- **Correction:** the exclusion log and chat notes previously labelled these 17
+  exclusions as "pre-registered criterion (d)." That was wrong. Criterion (d) is "fMRI
+  flagged for acquisition defects by the HCP team." A missing Preprocessed package is
+  not an HCP acquisition flag. It is a separate, post-registration exclusion reason
+  and is disclosed as one (Section 11b) and added to the OSF registration via Update
+  Registration. The log was relabelled the same day.
+- Sections 13–15 updated to the final status.
+
+**2026-09-09 — audit.** Corrected after a full audit (checksum re-verification, pilot
+log cross-check, candidate-pool recomputation from the raw HCP export). Two things in
+the earlier version were wrong:
+
+- **Subject-level status was stale.** It said only 7 subjects were fully run and 30
+  were "parcellated only." `pilot_log2.csv` (`reached_stage=3`, 30 rows) showed that
+  batch was already complete.
+- **Dataset description was stale.** It said "Data: HCP S1200." Every download has
+  come from ConnectomeDB's HCP-YA 2025 Release. No data was mis-sourced; the
+  description was wrong (Section 10).
 
 Section numbers below are fixed and cited by name in shipped code comments
 (`average_networks.py` cites Section 6, `run_pcmci.py` and
-`audit_lag_aggregation_calibration.py` cite Sections 7 and 9) — don't renumber these
-without updating those citations.
+`audit_lag_aggregation_calibration.py` cite Sections 7 and 9). Don't renumber without
+updating those citations.
 
 ---
 
@@ -93,8 +103,10 @@ For each directed pair (SN/FPCN/DMN), PCMCI (tau_min=1, tau_max=5, ParCorr) test
 lags. Rule: take the coefficient at whichever lag has the smallest MCI-test p-value;
 record 0 if not significant. This rule is not stated in the original registration
 (which specifies tau_min/tau_max/test but not how to collapse 5 lags into one
-coefficient) — logged here as the addendum that fills that gap. See Section 9 for
-why the naive threshold under this rule needed correcting.
+coefficient) — logged here as the addendum that fills that gap. `pc_alpha` (the PC1
+condition-selection step) is `None`, i.e. tigramite's automatic selection; the
+registration doesn't specify it either. See Section 9 for why the naive threshold
+under this rule needed correcting.
 
 ## 8. Statistical outputs (initial single-subject check, subject 100307)
 
@@ -107,7 +119,7 @@ why the naive threshold under this rule needed correcting.
 | DMN→SN | −0.0544 | 1 | 1.70e-04 |
 | DMN→FPCN | 0.0 (n.s.) | — | 1.19e-02 |
 
-Single-subject numbers only — not a group-level finding, no H1–H6 analysis has
+Single-subject numbers only — not a group-level finding. No H1–H6 analysis has
 started.
 
 ## 9. Statistical fix: Šidák-corrected per-lag threshold (2026-08-27, post-registration addendum)
@@ -144,7 +156,9 @@ silent edit). Also corrected in that same OSF update:
 - Age covariate: now categorical (4 bands: 22-25/26-30/31-35/36+), not continuous —
   exact age is restricted-access only.
 
-## 11. Candidate pool & QC_Issue decision (2026-09-09)
+## 11. Candidate pool, QC_Issue decision, and final sample (final: 2026-10-17)
+
+### 11a. Candidate pool and QC_Issue (decided 2026-09-09)
 
 From the raw HCP-YA behavioral/completeness export (`HCP_YA_subjects_2026_09_01_10_56_57.csv`,
 1206 subjects):
@@ -153,7 +167,7 @@ From the raw HCP-YA behavioral/completeness export (`HCP_YA_subjects_2026_09_01_
 |---|---|
 | Complete 4-run resting-state (`3T_RS-fMRI_PctCompl == 100.0`) | 1003 |
 | Complete DCCS + Flanker + 2-back + PMAT24_A_CR | 1073 |
-| **Both — the real candidate pool** | **989** |
+| **Both — the candidate pool** | **989** |
 | No QC_Issue flag | 850 |
 | QC_Issue flagged (codes A–E, alone or combined) | 139 |
 | — of which flagged A and/or B (structural/surface) | 60 |
@@ -165,17 +179,69 @@ use, which is what this pipeline consumes. The 60 subjects flagged A and/or B
 (anatomical anomaly / FreeSurfer segmentation-surface issue — relevant to this
 pipeline's dependence on accurate surface-based parcellation) are retained in the
 primary analysis but re-excluded in a dedicated H6 sensitivity re-run of H3–H5. Full
-justification: `docs/qc_issue_decision_addendum.md`, and the corresponding OSF Update
-Registration entry on osf.io/fz42w.
+justification: `docs/qc_issue_decision_addendum.md`.
 
-Candidate list with per-subject `structural_qc_flag` / `already_processed` /
-`needs_download_and_processing` columns: `docs/final_candidate_subjects.csv`,
-generated by `pipeline/finalize_candidate_list.py` (post-registration, checksummed —
-see Section 12).
+Subject 104012 was processed early (pilot batch) but is missing `WM_Task_2bk_Acc`, so
+it is **not** in the 989-subject pool and is excluded from H3–H5 under the
+pre-registered complete-case rule. Its pipeline outputs exist on disk; ignore them.
 
-Note: subject 104012 is already fully processed through the pipeline but is missing
-`WM_Task_2bk_Acc` and will be excluded from H3–H5 under the pre-registered
-complete-case rule regardless of QC_Issue status.
+### 11b. Download-time exclusions: no Preprocessed package (post-registration)
+
+While downloading, 17 of the 989 pool subjects had **no Preprocessed-level package**
+on BALSA. Their pages list only 3T (and for some, 7T) Unprocessed packages, none
+Recommended. Each was confirmed with all package-list filters set to "All" and the
+full package count visible (11 of 11, or 26 of 26 where 7T data exist) before being
+declared excluded. The minimally preprocessed ICA-FIX CIFTI data this pipeline
+consumes cannot be obtained for them. Running HCP's pipeline on raw data myself would
+be a different, unvalidated preprocessing, so it was not attempted.
+
+Excluded subjects (discovery date): 103010 (09-14), 127226 (09-15), 130114 (09-15),
+143830 (09-16), 169040 (09-17), 185038 (09-18), 189652 (09-19), 204218 (09-20),
+329844 (09-25), 385046 (09-28), 401422 (09-30), 469961 (10-01), 723141 (10-12),
+908860 (10-13), 943862 (10-14), 969476 (10-14), 971160 (10-14).
+Per-subject reasons: `download_exclusions_log.csv` (local, gitignored).
+
+**Why this is not criterion (d).** Criterion (d) in the registration is "fMRI flagged
+for acquisition defects by the HCP team." A missing Preprocessed package is not a
+documented acquisition flag. It is a data-availability exclusion that didn't exist as
+a rule when I registered. It is treated as one, disclosed as one, and added to the
+registration via OSF's Update Registration. It was decided during download,
+before any outcome data for these subjects were examined, and it depends only on what
+BALSA offers, not on any connectivity or behavioral value.
+
+**Not random.** 9 of the 17 are A/B structural-flagged (8 with code B only, 1 with
+A+B+C+D+E). That is 9 of 60 flagged subjects (15%) versus 8 of 929 unflagged (0.9%);
+Fisher exact p ≈ 1e-7. Most likely HCP's processing failed or was withheld for
+subjects with structural-pipeline problems. I did not verify the cause with HCP. It
+means the final sample under-represents A/B-flagged subjects, and it is reported as a
+limitation. It also shrinks the H6 A/B sensitivity set (below).
+
+### 11c. Final sample
+
+| | N |
+|---|---|
+| Candidate pool | 989 |
+| Excluded at download (11b) | 17 |
+| **Fully processed, final N for H1–H5** | **972** |
+| — of which A/B structural-flagged (removed in H6 sensitivity) | 51 |
+| H6 A/B-sensitivity sample | 921 |
+| Pre-registered power target (unchanged) | 881 |
+
+Every one of the 972 has all four behavioral outcomes (pool filter), so the
+complete-case rule removes no one else. Further analytic exclusions (outliers,
+cross-participant QC, split-half assignment) are still ahead and apply to the 972.
+
+Final-state files (local; `*.csv` is gitignored, so these are never committed):
+
+| File | SHA-256 (2026-10-17) |
+|---|---|
+| `final_candidate_subjects.csv` | `2b3fcb1684d43c3d5abe57acb8b7c35f9f6e4fcde3f68eb96112cf823086cd74` |
+| `download_exclusions_log.csv` | `a1bece30421e0f32edbaabba9477433bb8d82e4880299ceaa2a6f09ea3fb028b` |
+
+The candidate list holds behavioral scores. Do not push it to a public repo.
+Keep a private backup copy in `docs\` (untracked) plus one off the E: drive.
+Generated by `pipeline/finalize_candidate_list.py` (post-registration, checksummed,
+Section 12) and updated after each batch.
 
 ## 12. Repo structure
 
@@ -189,12 +255,14 @@ pipeline/
   trim_subject_raw.py         (deletes raw HCP derivatives after parcellation)
   delete_dtseries_after_parcellation.py
   audit_lag_aggregation_calibration.py
-  finalize_candidate_list.py  (NEW — builds docs/final_candidate_subjects.csv)
+  finalize_candidate_list.py  (builds docs/final_candidate_subjects.csv)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
 docs/PIPELINE_SPEC.md, FROZEN_CHECKSUMS.txt, POST_REGISTRATION_CHECKSUMS.txt,
-     qc_issue_decision_addendum.md, final_candidate_subjects.csv
+     qc_issue_decision_addendum.md
+local only (gitignored *.csv): final_candidate_subjects.csv, download_exclusions_log.csv,
+     pilot_log*.csv, subjects_batch*.txt
 README.md, LICENSE (MIT)
 ```
 
@@ -203,31 +271,29 @@ Pipeline code was SHA-256 checksummed and frozen 2026-08-19 (validated on subjec
 code (network averaging, PCMCI, batch/parcellation wrappers, calibration audit,
 candidate-list finalization) is checksummed separately in
 `docs/POST_REGISTRATION_CHECKSUMS.txt` to keep frozen vs. post-registration code
-auditable. Both files were re-verified byte-for-byte against the actual scripts on
-2026-09-09 — all hashes match, no drift.
+auditable. Both files were last re-verified byte-for-byte against the actual scripts
+on 2026-09-09. **Re-verify before analysis** (TODO: run the checksum check again, since
+processing ran for six more weeks; nothing in `pipeline/` should have changed).
 
-## 13. Subject-level status (corrected 2026-09-09)
+## 13. Subject-level status (final: 2026-10-17)
 
-**37 subjects fully run through all 3 stages (rsHRF+Wiener → network averaging →
-PCMCI), zero failures**, confirmed from actual log CSV contents (`reached_stage=3`,
-`stage1_finite_ok=True`, `nan_count=0`, `inf_count=0` for every row — not console
-text):
+**Processing complete.** 972 subjects went through all 3 stages (rsHRF+Wiener →
+network averaging → PCMCI) with zero failures. Every batch log was checked row by
+row, not from console text: `reached_stage=3`, `stage1_finite_ok=True`,
+`nan_count=0`, `inf_count=0`, all three stage-ok flags True, and subject IDs matching
+the batch list exactly.
 
-- 100307 (original validation/freeze subject, run manually)
+- 100307 (validation/freeze subject, run manually)
 - Pilot 6 (`subjects_pilot.txt` / `pilot_log.csv`): 100206, 100408, 100610, 101006,
   101107, 101309
-- Batch of 30 (`subjects_batch2.txt` / `pilot_log2.csv`): 101915 through 108121
-  (full list in that file) — **this batch is complete, not pending.** The previous
-  version of this file incorrectly listed these 30 as "parcellated only, awaiting
-  rsHRF/PCMCI." That was stale.
+- Batch 2 (30 subjects, `pilot_log2.csv`): 101915 through 108121
+- Batches 3–23 (`subjects_batchN.txt` / `pilot_logN.csv`): 50 subjects each, except
+  where subjects were skipped and backfilled (11b); batch 23 had 27.
 
-Of these 37, **36 fall inside the final 989-subject candidate pool** (104012 is
-processed but missing 2-back — see Section 11).
-
-→ Next concrete step: 953 candidate subjects still need downloading + parcellating +
-running through the full pipeline. Continue in batches
-(`subjects_batchN.txt` + `run_pilot_batch.py`) given local disk constraints — do not
-attempt all 953 in one pass.
+Expected on disk: **973 subjects with PCMCI outputs** = 972 final-sample subjects +
+104012 (processed but outside the pool, Section 11a). A count of
+`pcmci_path_coefficients.csv` files under `E:\HCP` that is not 973 means something is
+missing or stale, and needs investigating before aggregation.
 
 ## 14. Disk management
 
@@ -238,16 +304,18 @@ before parcellation (~9.6–10GB reclaimed/subject), and the dtseries.nii inputs
 deleted via `delete_dtseries_after_parcellation.py` after confirming ptseries.nii
 output is valid (~1.6GB reclaimed/subject). Only ptseries.nii (~1.8MB/run) and
 downstream derived outputs are kept long-term (~100MB/subject steady-state).
+**Consequence:** raw data is gone for all 973. Reprocessing any subject means
+re-downloading it from BALSA.
 
 ## 15. Status summary
 
 Research question ✅ · Proposal ✅ · Literature foundation ✅ · HCP access ✅ ·
 Dataset identity corrected (2025 Release, not S1200) ✅ · Candidate pool finalized
-(989 subjects; QC_Issue decision documented, OSF updated) ✅ · Subject processing:
-37 fully run (36 usable), 953 remaining ⏳ · CIFTI/ptseries handling ✅ · 4 REST runs
-✅ · rsHRF reproduction ✅ · rsHRF validation ✅ COMPLETE · Wiener deconvolution ✅ ·
-Full 4-run preprocessing ✅ · Network assignment ✅ (mapping done, validated) · PCMCI
-✅ (pipeline built + Šidák-corrected, run on 37 subjects) · QC across participants ⏳
-· Prediction models ⏳ · Replication/sensitivity ⏳ (953 subjects awaiting full
-pipeline run; A/B structural sensitivity re-run planned per Section 11) ·
-Manuscript ⏳
+(989; QC_Issue decision documented) ✅ · **Subject processing ✅ COMPLETE: 972 of 989
+processed, 17 excluded at download (11b)** · CIFTI/ptseries handling ✅ · 4 REST runs
+✅ · rsHRF reproduction ✅ · rsHRF validation ✅ · Wiener deconvolution ✅ · Network
+assignment ✅ · PCMCI ✅ (Šidák-corrected, run on all 972) · OSF Update Registration
+for post-registration changes ⏳ **(do this before any outcome analysis)**
+· Checksum re-verification ⏳ · Cross-participant QC ⏳ · Aggregation of 972 PCMCI
+outputs ⏳ · H1–H5 prediction/analysis ⏳ · H6 robustness incl. A/B sensitivity
+(N=921) ⏳ · Manuscript ⏳
