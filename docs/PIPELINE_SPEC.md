@@ -11,7 +11,10 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 resolved: 972 fully processed, 17 excluded at download because HCP's 2025 release has
 no Preprocessed package for them. Changes in this version:
 
-- Section 11 now records the final N (972), the 17 exclusions, and the A/B overlap.
+- Section 11 now records the sample entering analysis (972), the 17 exclusions, and the
+  A/B overlap. **972 is not yet the analytic N:** the registered motion exclusions
+  (mean FD > 0.25 mm, > 15% censored frames, missing motion files) have not been
+  applied. An earlier version of this entry called 972 "final." That was wrong.
 - **Correction:** the exclusion log and chat notes previously labelled these 17
   exclusions as "pre-registered criterion (d)." That was wrong. Criterion (d) is "fMRI
   flagged for acquisition defects by the HCP team." A missing Preprocessed package is
@@ -156,7 +159,7 @@ silent edit). Also corrected in that same OSF update:
 - Age covariate: now categorical (4 bands: 22-25/26-30/31-35/36+), not continuous —
   exact age is restricted-access only.
 
-## 11. Candidate pool, QC_Issue decision, and final sample (final: 2026-10-17)
+## 11. Candidate pool, QC_Issue decision, and sample entering analysis (2026-10-17)
 
 ### 11a. Candidate pool and QC_Issue (decided 2026-09-09)
 
@@ -213,23 +216,33 @@ BALSA offers, not on any connectivity or behavioral value.
 A+B+C+D+E). That is 9 of 60 flagged subjects (15%) versus 8 of 929 unflagged (0.9%);
 Fisher exact p ≈ 1e-7. Most likely HCP's processing failed or was withheld for
 subjects with structural-pipeline problems. I did not verify the cause with HCP. It
-means the final sample under-represents A/B-flagged subjects, and it is reported as a
+means the analysed sample under-represents A/B-flagged subjects, and it is reported as a
 limitation. It also shrinks the H6 A/B sensitivity set (below).
 
-### 11c. Final sample
+### 11c. Sample entering analysis
 
 | | N |
 |---|---|
 | Candidate pool | 989 |
 | Excluded at download (11b) | 17 |
-| **Fully processed, final N for H1–H5** | **972** |
+| **Fully processed, enters analysis (before motion exclusions below)** | **972** |
 | — of which A/B structural-flagged (removed in H6 sensitivity) | 51 |
-| H6 A/B-sensitivity sample | 921 |
+| H6 A/B-sensitivity sample, before motion exclusions | 921 |
 | Pre-registered power target (unchanged) | 881 |
+| Registered expected analytic N | 800–950 |
 
 Every one of the 972 has all four behavioral outcomes (pool filter), so the
-complete-case rule removes no one else. Further analytic exclusions (outliers,
-cross-participant QC, split-half assignment) are still ahead and apply to the 972.
+complete-case rule on outcomes removes no one else.
+
+**Still to apply, as registered (none done yet):** exclude mean framewise displacement
+> 0.25 mm in any session; exclude > 15% motion-censored frames in any run; exclude
+subjects without complete motion parameter files for all 4 runs. The candidate-pool
+filter did not check motion files, and no pipeline step computes FD. Confirm the motion
+files exist on disk for all 972 before relying on this. Outlier handling and split-half
+assignment come after that. The final analytic N is the 972 minus these exclusions,
+and it is reported once they are applied. The registered 800–950 range anticipated
+such attrition; 972 is above it only because the motion exclusions are not yet applied.
+Power at f² = 0.02, u = 6, α = 0.05 is 90.1% at N = 881 and 93.1% at N = 972.
 
 Final-state files (local; `*.csv` is gitignored, so these are never committed):
 
@@ -290,7 +303,7 @@ the batch list exactly.
 - Batches 3–23 (`subjects_batchN.txt` / `pilot_logN.csv`): 50 subjects each, except
   where subjects were skipped and backfilled (11b); batch 23 had 27.
 
-Expected on disk: **973 subjects with PCMCI outputs** = 972 final-sample subjects +
+Expected on disk: **973 subjects with PCMCI outputs** = 972 processed pool subjects +
 104012 (processed but outside the pool, Section 11a). A count of
 `pcmci_path_coefficients.csv` files under `E:\HCP` that is not 973 means something is
 missing or stale, and needs investigating before aggregation.
@@ -316,6 +329,6 @@ processed, 17 excluded at download (11b)** · CIFTI/ptseries handling ✅ · 4 R
 ✅ · rsHRF reproduction ✅ · rsHRF validation ✅ · Wiener deconvolution ✅ · Network
 assignment ✅ · PCMCI ✅ (Šidák-corrected, run on all 972) · OSF Update Registration
 for post-registration changes ⏳ **(do this before any outcome analysis)**
-· Checksum re-verification ⏳ · Cross-participant QC ⏳ · Aggregation of 972 PCMCI
+· Checksum re-verification ⏳ · Motion exclusions (FD, censoring, motion files) ⏳ · Cross-participant QC ⏳ · Aggregation of 972 PCMCI
 outputs ⏳ · H1–H5 prediction/analysis ⏳ · H6 robustness incl. A/B sensitivity
-(N=921) ⏳ · Manuscript ⏳
+(N=921 before motion exclusions) ⏳ · Manuscript ⏳
