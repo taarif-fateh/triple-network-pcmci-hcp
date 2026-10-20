@@ -7,6 +7,18 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-20 — motion exclusions applied; final analytic N = 864.** Changes:
+
+- Section 11c now records the result of the registered motion criteria (a)–(c) and the
+  final analytic N (864, before outlier handling). 972 was the sample entering this
+  check, not the final N.
+- The registration did not define the per-frame censoring threshold. I first used
+  0.25 mm, which kept only 456 of 972 subjects, far below the registered expected N
+  of 800–950. I then used 0.5 mm, the original Power et al. (2012) scrubbing
+  threshold, which kept 864. Only these two values were run. Both tables are kept.
+  This is disclosed in the OSF update. The choice used only motion files.
+- Added `compute_motion_exclusions.py` and `combine_batch_records.py` (Section 12).
+
 **2026-10-17 — subject processing complete.** All 989 candidate subjects are
 resolved: 972 fully processed, 17 excluded at download because HCP's 2025 release has
 no Preprocessed package for them. Changes in this version:
@@ -159,7 +171,7 @@ silent edit). Also corrected in that same OSF update:
 - Age covariate: now categorical (4 bands: 22-25/26-30/31-35/36+), not continuous —
   exact age is restricted-access only.
 
-## 11. Candidate pool, QC_Issue decision, and sample entering analysis (2026-10-17)
+## 11. Candidate pool, QC_Issue decision, and final analytic sample (updated 2026-10-20)
 
 ### 11a. Candidate pool and QC_Issue (decided 2026-09-09)
 
@@ -219,30 +231,45 @@ subjects with structural-pipeline problems. I did not verify the cause with HCP.
 means the analysed sample under-represents A/B-flagged subjects, and it is reported as a
 limitation. It also shrinks the H6 A/B sensitivity set (below).
 
-### 11c. Sample entering analysis
+### 11c. Final analytic sample
 
 | | N |
 |---|---|
 | Candidate pool | 989 |
 | Excluded at download (11b) | 17 |
-| **Fully processed, enters analysis (before motion exclusions below)** | **972** |
-| — of which A/B structural-flagged (removed in H6 sensitivity) | 51 |
-| H6 A/B-sensitivity sample, before motion exclusions | 921 |
-| Pre-registered power target (unchanged) | 881 |
-| Registered expected analytic N | 800–950 |
+| Fully processed (entered the motion check) | 972 |
+| Failed (c): missing motion files | 0 |
+| Failed (a): mean FD > 0.25 mm in a session | 107 |
+| Failed (b): > 15% of frames with FD > 0.5 mm in a run | 56 |
+| Failed at least one of (a), (b) | 108 |
+| **Final analytic N (before outlier handling)** | **864** |
+| — of which A/B structural-flagged | 44 |
+| H6(e) A/B-sensitivity sample | 820 |
+| Pre-registered power target / registered expected N | 881 / 800–950 |
+
+Power at f² = 0.02, u = 6, α = 0.05 is 90.1% at N = 881, 89.5% at N = 864 and
+87.6% at N = 820. N = 864 is just under the 881 target, as the registered range
+anticipated.
 
 Every one of the 972 has all four behavioral outcomes (pool filter), so the
 complete-case rule on outcomes removes no one else.
 
-**Still to apply, as registered (none done yet):** exclude mean framewise displacement
-> 0.25 mm in any session; exclude > 15% motion-censored frames in any run; exclude
-subjects without complete motion parameter files for all 4 runs. The candidate-pool
-filter did not check motion files, and no pipeline step computes FD. Confirm the motion
-files exist on disk for all 972 before relying on this. Outlier handling and split-half
-assignment come after that. The final analytic N is the 972 minus these exclusions,
-and it is reported once they are applied. The registered 800–950 range anticipated
-such attrition; 972 is above it only because the motion exclusions are not yet applied.
-Power at f² = 0.02, u = 6, α = 0.05 is 90.1% at N = 881 and 93.1% at N = 972.
+**Motion exclusions (applied 2026-10-20).** The candidate-pool filter did not check
+motion files, so this was a separate step, run by `pipeline/compute_motion_exclusions.py`.
+`Movement_Regressors.txt` exists for all 4 runs of all 972 subjects (criterion (c)).
+100307's files were missing and were restored from a fresh BALSA package download;
+nothing else of 100307 was touched. FD is Power et al. (2012): sum of absolute
+frame-to-frame differences of the 3 translations (mm) and the 3 rotations (degrees,
+converted to mm on a 50 mm sphere), from columns 1–6 of `Movement_Regressors.txt`; 1,199
+FD values per run. Criterion (a) uses the mean FD of each session (REST1 = LR+RL,
+REST2 = LR+RL); (b) uses each run separately. The registration did not define the
+per-frame censoring threshold. 0.25 mm was run first (456 of 972 passed), then 0.5 mm
+(864 passed); only these two were run, and both tables are kept
+(`docs/motion_table.csv`, `docs/motion_table_0p5.csv`, local, gitignored). 0.5 mm is
+the one used. Sanity checks passed: the file's derivative columns equal the
+differences of columns 1–6 (max difference 1.8e-15), and the median per-run maximum
+rotation is 0.99, consistent with degrees. Outlier handling and split-half assignment
+come after this and apply to the 864.
 
 Final-state files (local; `*.csv` is gitignored, so these are never committed):
 
@@ -269,13 +296,16 @@ pipeline/
   delete_dtseries_after_parcellation.py
   audit_lag_aggregation_calibration.py
   finalize_candidate_list.py  (builds docs/final_candidate_subjects.csv)
+  combine_batch_records.py    (merges pilot_log*.csv; writes docs/final_subject_ids.txt)
+  compute_motion_exclusions.py (FD and motion exclusions (a)-(c); needs a threshold argument)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
 docs/PIPELINE_SPEC.md, FROZEN_CHECKSUMS.txt, POST_REGISTRATION_CHECKSUMS.txt,
-     qc_issue_decision_addendum.md
+     qc_issue_decision_addendum.md, final_subject_ids.txt (972 IDs, no scores)
 local only (gitignored *.csv): final_candidate_subjects.csv, download_exclusions_log.csv,
-     pilot_log*.csv, subjects_batch*.txt
+     processing_log_all.csv, motion_table.csv, motion_table_0p5.csv, pilot_log*.csv;
+     subjects_batch*.txt (untracked)
 README.md, LICENSE (MIT)
 ```
 
@@ -287,6 +317,15 @@ candidate-list finalization) is checksummed separately in
 auditable. Both files were last re-verified byte-for-byte against the actual scripts
 on 2026-09-09. **Re-verify before analysis** (TODO: run the checksum check again, since
 processing ran for six more weeks; nothing in `pipeline/` should have changed).
+Post-registration scripts added 2026-10-20 (SHA-256): `combine_batch_records.py`
+`6e15dd387a0b399dfac4f2e1049dec055230e1bff8d1386dc8f1bed8c9c2e1fb`;
+`compute_motion_exclusions.py`
+`fbe376aee752a1737d14c31f1731bf52e717159c771a124cdd8567f375eba11a`.
+`trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
+the checksum file on 2026-10-20, after they had been used for all subjects, so no
+earlier hash exists for them. The recorded hashes show what the files are now, not
+what ran in September. These two scripts only delete raw input files after
+parcellation. They do not produce any analysed output.
 
 ## 13. Subject-level status (final: 2026-10-17)
 
@@ -329,6 +368,6 @@ processed, 17 excluded at download (11b)** · CIFTI/ptseries handling ✅ · 4 R
 ✅ · rsHRF reproduction ✅ · rsHRF validation ✅ · Wiener deconvolution ✅ · Network
 assignment ✅ · PCMCI ✅ (Šidák-corrected, run on all 972) · OSF Update Registration
 for post-registration changes ⏳ **(do this before any outcome analysis)**
-· Checksum re-verification ⏳ · Motion exclusions (FD, censoring, motion files) ⏳ · Cross-participant QC ⏳ · Aggregation of 972 PCMCI
+· Motion exclusions ✅ (N = 864) · Checksum re-verification ⏳ · Cross-participant QC ⏳ · Aggregation of the 864 PCMCI
 outputs ⏳ · H1–H5 prediction/analysis ⏳ · H6 robustness incl. A/B sensitivity
-(N=921 before motion exclusions) ⏳ · Manuscript ⏳
+(N=820) ⏳ · Manuscript ⏳
