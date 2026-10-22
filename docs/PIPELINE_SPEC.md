@@ -307,6 +307,8 @@ pipeline/
   finalize_candidate_list.py  (builds docs/final_candidate_subjects.csv)
   combine_batch_records.py    (merges pilot_log*.csv; writes docs/final_subject_ids.txt)
   compute_motion_exclusions.py (FD and motion exclusions (a)-(c); needs a threshold argument)
+  aggregate_pcmci_outputs.py  (joins PCMCI outputs, motion table, covariates, outcomes -> docs/analysis_table_864.csv)
+  add_fc_edges.py             (adds the 3 Fisher-z FC edges -> docs/analysis_table_864_fc.csv)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -330,6 +332,13 @@ Post-registration scripts added 2026-10-20 (SHA-256): `combine_batch_records.py`
 `6e15dd387a0b399dfac4f2e1049dec055230e1bff8d1386dc8f1bed8c9c2e1fb`;
 `compute_motion_exclusions.py`
 `fbe376aee752a1737d14c31f1731bf52e717159c771a124cdd8567f375eba11a`.
+Post-registration script added 2026-10-22 (SHA-256): `aggregate_pcmci_outputs.py`
+`972952881317715d870ef5fd1653bc5e5374d3e49d55a7a3c281b15dff8650d2`. It was run on the
+864 motion-passing subjects and produced `docs/analysis_table_864.csv` (864 rows, 44
+A/B-flagged, no missing values). `add_fc_edges.py`
+`6eed673d6ee5b525dbc2a897ac66b1fd6d25e5c0883e09489a4eaf612b4f9360` added the 3 Fisher-z
+FC edges (`docs/analysis_table_864_fc.csv`; time series shape (4800, 3), column order
+SN, FPCN, DMN). Neither script fits a model.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
