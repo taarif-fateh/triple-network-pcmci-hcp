@@ -7,6 +7,16 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-21 — OSF update submitted** (osf.io/fz42w; update dated Oct 21, 2026).
+The update added: exclusion criterion (e) for subjects with no Preprocessed package;
+the final N (989 → 17 excluded → 972 → motion criteria → 864); the PCMCI choices the
+registration left open (lag aggregation, Šidák per-lag threshold, pc_alpha); the FD
+formula and per-frame censoring threshold (0.5 mm; 0.25 mm tried first and
+disclosed); the H6(e) sample sizes (N = 820); a selection note on the A/B overlap with
+the 17 exclusions; and a disclosure that single-subject PCMCI coefficients for
+validation subject 100307 were viewed after registration. No hypothesis, outcome or
+sample-size target changed. The original registration remains in OSF version history.
+
 **2026-10-20 — motion exclusions applied; final analytic N = 864.** Changes:
 
 - Section 11c now records the result of the registered motion criteria (a)–(c) and the
@@ -16,7 +26,7 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
   0.25 mm, which kept only 456 of 972 subjects, far below the registered expected N
   of 800–950. I then used 0.5 mm, the original Power et al. (2012) scrubbing
   threshold, which kept 864. Only these two values were run. Both tables are kept.
-  This is disclosed in the OSF update. The choice used only motion files.
+  This was disclosed in the OSF update. The choice used only motion files.
 - Added `compute_motion_exclusions.py` and `combine_batch_records.py` (Section 12).
 
 **2026-10-17 — subject processing complete.** All 989 candidate subjects are
@@ -24,16 +34,16 @@ resolved: 972 fully processed, 17 excluded at download because HCP's 2025 releas
 no Preprocessed package for them. Changes in this version:
 
 - Section 11 now records the sample entering analysis (972), the 17 exclusions, and the
-  A/B overlap. **972 is not yet the analytic N:** the registered motion exclusions
-  (mean FD > 0.25 mm, > 15% censored frames, missing motion files) have not been
-  applied. An earlier version of this entry called 972 "final." That was wrong.
+  A/B overlap. **972 was not the analytic N:** the registered motion exclusions
+  (mean FD > 0.25 mm, > 15% censored frames, missing motion files) were applied
+  afterwards (2026-10-20 entry). An earlier version of this entry called 972 "final." That was wrong.
 - **Correction:** the exclusion log and chat notes previously labelled these 17
   exclusions as "pre-registered criterion (d)." That was wrong. Criterion (d) is "fMRI
   flagged for acquisition defects by the HCP team." A missing Preprocessed package is
   not an HCP acquisition flag. It is a separate, post-registration exclusion reason
-  and is disclosed as one (Section 11b) and added to the OSF registration via Update
-  Registration. The log was relabelled the same day.
-- Sections 13–15 updated to the final status.
+  and was disclosed as one (Section 11b) and added to the OSF registration via Update
+  Registration (2026-10-21 entry). The log was relabelled the same day.
+- Sections 13 and 14 updated to the final status.
 
 **2026-09-09 — audit.** Corrected after a full audit (checksum re-verification, pilot
 log cross-check, candidate-pool recomputation from the raw HCP export). Two things in
@@ -48,8 +58,7 @@ the earlier version were wrong:
 
 Section numbers below are fixed and cited by name in shipped code comments
 (`average_networks.py` cites Section 6, `run_pcmci.py` and
-`audit_lag_aggregation_calibration.py` cite Sections 7 and 9). Don't renumber without
-updating those citations.
+`audit_lag_aggregation_calibration.py` cite Sections 7 and 9). Section numbers are kept fixed for that reason.
 
 ---
 
@@ -198,7 +207,7 @@ justification: `docs/qc_issue_decision_addendum.md`.
 
 Subject 104012 was processed early (pilot batch) but is missing `WM_Task_2bk_Acc`, so
 it is **not** in the 989-subject pool and is excluded from H3–H5 under the
-pre-registered complete-case rule. Its pipeline outputs exist on disk; ignore them.
+pre-registered complete-case rule. Its pipeline outputs exist on disk and are not used.
 
 ### 11b. Download-time exclusions: no Preprocessed package (post-registration)
 
@@ -219,8 +228,8 @@ Per-subject reasons: `download_exclusions_log.csv` (local, gitignored).
 **Why this is not criterion (d).** Criterion (d) in the registration is "fMRI flagged
 for acquisition defects by the HCP team." A missing Preprocessed package is not a
 documented acquisition flag. It is a data-availability exclusion that didn't exist as
-a rule when I registered. It is treated as one, disclosed as one, and added to the
-registration via OSF's Update Registration. It was decided during download,
+a rule when I registered. It is treated as one, was disclosed as one, and was added to the
+registration via OSF's Update Registration (2026-10-21). It was decided during download,
 before any outcome data for these subjects were examined, and it depends only on what
 BALSA offers, not on any connectivity or behavioral value.
 
@@ -278,10 +287,10 @@ Final-state files (local; `*.csv` is gitignored, so these are never committed):
 | `final_candidate_subjects.csv` | `2b3fcb1684d43c3d5abe57acb8b7c35f9f6e4fcde3f68eb96112cf823086cd74` |
 | `download_exclusions_log.csv` | `a1bece30421e0f32edbaabba9477433bb8d82e4880299ceaa2a6f09ea3fb028b` |
 
-The candidate list holds behavioral scores. Do not push it to a public repo.
-Keep a private backup copy in `docs\` (untracked) plus one off the E: drive.
+The candidate list holds behavioral scores, so it is kept out of the public repo. A
+private copy sits in `docs\` (untracked) and one off the E: drive.
 Generated by `pipeline/finalize_candidate_list.py` (post-registration, checksummed,
-Section 12) and updated after each batch.
+Section 12) and was updated after each batch.
 
 ## 12. Repo structure
 
@@ -315,8 +324,8 @@ code (network averaging, PCMCI, batch/parcellation wrappers, calibration audit,
 candidate-list finalization) is checksummed separately in
 `docs/POST_REGISTRATION_CHECKSUMS.txt` to keep frozen vs. post-registration code
 auditable. Both files were last re-verified byte-for-byte against the actual scripts
-on 2026-09-09. **Re-verify before analysis** (TODO: run the checksum check again, since
-processing ran for six more weeks; nothing in `pipeline/` should have changed).
+on 2026-09-09. The check has not been repeated since processing ran for six more
+weeks.
 Post-registration scripts added 2026-10-20 (SHA-256): `combine_batch_records.py`
 `6e15dd387a0b399dfac4f2e1049dec055230e1bff8d1386dc8f1bed8c9c2e1fb`;
 `compute_motion_exclusions.py`
@@ -342,10 +351,10 @@ the batch list exactly.
 - Batches 3–23 (`subjects_batchN.txt` / `pilot_logN.csv`): 50 subjects each, except
   where subjects were skipped and backfilled (11b); batch 23 had 27.
 
-Expected on disk: **973 subjects with PCMCI outputs** = 972 processed pool subjects +
-104012 (processed but outside the pool, Section 11a). A count of
-`pcmci_path_coefficients.csv` files under `E:\HCP` that is not 973 means something is
-missing or stale, and needs investigating before aggregation.
+On disk: **973 subjects with PCMCI outputs** = 972 processed pool subjects +
+104012 (processed but outside the pool, Section 11a). The count of
+`pcmci_path_coefficients.csv` files under `E:\HCP` is the reference figure for
+aggregation; a different count would indicate a missing or stale output.
 
 ## 14. Disk management
 
@@ -358,16 +367,3 @@ output is valid (~1.6GB reclaimed/subject). Only ptseries.nii (~1.8MB/run) and
 downstream derived outputs are kept long-term (~100MB/subject steady-state).
 **Consequence:** raw data is gone for all 973. Reprocessing any subject means
 re-downloading it from BALSA.
-
-## 15. Status summary
-
-Research question ✅ · Proposal ✅ · Literature foundation ✅ · HCP access ✅ ·
-Dataset identity corrected (2025 Release, not S1200) ✅ · Candidate pool finalized
-(989; QC_Issue decision documented) ✅ · **Subject processing ✅ COMPLETE: 972 of 989
-processed, 17 excluded at download (11b)** · CIFTI/ptseries handling ✅ · 4 REST runs
-✅ · rsHRF reproduction ✅ · rsHRF validation ✅ · Wiener deconvolution ✅ · Network
-assignment ✅ · PCMCI ✅ (Šidák-corrected, run on all 972) · OSF Update Registration
-for post-registration changes ⏳ **(do this before any outcome analysis)**
-· Motion exclusions ✅ (N = 864) · Checksum re-verification ⏳ · Cross-participant QC ⏳ · Aggregation of the 864 PCMCI
-outputs ⏳ · H1–H5 prediction/analysis ⏳ · H6 robustness incl. A/B sensitivity
-(N=820) ⏳ · Manuscript ⏳
