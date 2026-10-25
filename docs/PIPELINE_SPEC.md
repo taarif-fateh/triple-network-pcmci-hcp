@@ -7,6 +7,14 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-25 — pre-analysis decisions recorded (Section 15).** Section 15 records the
+implementation choices that the registration and the 2026-10-21 update leave open
+(residualisation, motion, ridge and nested CV, seeds and repeats, split-half, outliers,
+age band 36+, zero coefficients, R², permutation inference, H1, H4 and H5 mechanics),
+each marked as registered or unspecified. It was written before any model was fitted to
+an outcome. `make_split.py` was added (Section 12). The section was revised the same
+day after review (λ grid, outlier tuning, H3 companion and claim wording, H4/H5 definitions).
+
 **2026-10-21 — OSF update submitted** (osf.io/fz42w; update dated Oct 21, 2026).
 The update added: exclusion criterion (e) for subjects with no Preprocessed package;
 the final N (989 → 17 excluded → 972 → motion criteria → 864); the PCMCI choices the
@@ -309,6 +317,7 @@ pipeline/
   compute_motion_exclusions.py (FD and motion exclusions (a)-(c); needs a threshold argument)
   aggregate_pcmci_outputs.py  (joins PCMCI outputs, motion table, covariates, outcomes -> docs/analysis_table_864.csv)
   add_fc_edges.py             (adds the 3 Fisher-z FC edges -> docs/analysis_table_864_fc.csv)
+  make_split.py               (fixed Split-Half A/B assignment, IDs only -> docs/split_halves.txt)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -339,6 +348,10 @@ A/B-flagged, no missing values). `add_fc_edges.py`
 `6eed673d6ee5b525dbc2a897ac66b1fd6d25e5c0883e09489a4eaf612b4f9360` added the 3 Fisher-z
 FC edges (`docs/analysis_table_864_fc.csv`; time series shape (4800, 3), column order
 SN, FPCN, DMN). Neither script fits a model.
+Split (2026-10-25, SHA-256): `make_split.py`
+`0f236de9f0cde1949b56bec1f0882b38d28728691a27d5ea76307c8b92f2b8ae`;
+`docs/split_halves.txt`
+`25c9ec9c89b578e3cef0d76b9414f72c063372a749c50cf02133a59870db81a3`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -376,3 +389,264 @@ output is valid (~1.6GB reclaimed/subject). Only ptseries.nii (~1.8MB/run) and
 downstream derived outputs are kept long-term (~100MB/subject steady-state).
 **Consequence:** raw data is gone for all 973. Reprocessing any subject means
 re-downloading it from BALSA.
+
+## 15. Analysis decisions (recorded 2026-10-25, before any outcome analysis)
+
+This section records implementation choices that the registration and the 2026-10-21
+update leave open. It does not change any hypothesis, the gatekeeping order, the
+outcomes, or the analytic sample (N = 864). Each entry says whether the point is
+registered or unspecified, and names any deviation. No model had been fitted to an
+outcome when this section was written.
+
+**Disclosures about what was viewed before this record.** (1) On 2026-10-22 the
+per-path means and SDs of the six EC coefficients (SN→FPCN +0.017, SN→DMN −0.062,
+FPCN→SN +0.032, FPCN→DMN +0.013, DMN→SN −0.076, DMN→FPCN −0.004; SDs 0.20–0.24) and
+the means of the three FC edges (Fisher z: SN–FPCN +0.233, FPCN–DMN −0.043, SN–DMN
+−0.421) were viewed. No outcome was involved, but H1 is therefore not blind at the level
+of group means. (2) During tooling checks the marginal ranges of the four outcome
+variables and the first rows of the candidate list, including outcome values for two
+subjects, were viewed in the working session while the scripts were built. No connectivity–outcome
+relation of any kind has been viewed.
+
+### 15.1 Covariate residualisation (unspecified: timing within CV)
+
+The covariates are an intercept, three age-band indicators (reference 22–25), sex
+(M = 1), `mean_fd_all` and `PMAT24_A_CR`. In every outer training fold, OLS of the
+outcome on these covariates is fitted on training rows only, and the training
+coefficients are applied to both training and held-out rows. The same procedure is
+repeated inside each inner fold during λ tuning. OLS uses the minimum-norm solution
+(pseudo-inverse), so an empty indicator column receives a zero coefficient. Predictors
+(FC, EC) are not residualised for covariates, as registered. Reason: residualising the
+whole sample before CV lets held-out outcomes shape the training targets.
+
+### 15.2 Motion (registered: FD in the adjustment set and as an H6 item; the H6 wording is redundant)
+
+Primary analysis: `mean_fd_all` enters the outcome adjustment only. The registered H6
+item "motion as an additional covariate beyond the standard adjustment set" is
+implemented, as a post-registration interpretation and a new sensitivity method, by
+residualising the nine features on `mean_fd_all` and its square, with coefficients fitted
+on training folds only. A second, separately labelled run drops
+`mean_fd_all` from the outcome adjustment set. H6(c) runs use `mean_fd_REST1` and
+`mean_fd_REST2` for the matching runs. Neither motion variant alters the primary model.
+
+### 15.3 Ridge and nested CV (registered: nested CV, ridge; details unspecified)
+
+Outer 10-fold CV, inner 5-fold CV on the outer training rows. Model 1 (3 FC edges) and
+Model 2 (3 FC edges + 6 EC coefficients) share the outer folds and tune λ independently.
+The ridge objective is mean squared error plus λ times the squared coefficient norm, with
+an unpenalised intercept. Predictors are standardised with training-fold means and SDs
+(recomputed inside each inner fold). One fixed λ grid is used for every observed,
+permuted and split-half analysis and for both models: 61 log-spaced values from 1e-6 to
+1e6. The value with the lowest mean inner MSE is chosen, and ties go to the larger λ.
+The grid is never changed after the first outcome run, and no outcome-dependent rule
+adjusts it.
+
+Optima at either edge are accepted. With a true correlation near 0.1 the data often
+prefer very strong shrinkage; at the upper end the coefficients are near zero and the fit
+is effectively intercept-only, though not exactly so. For each model and analysis, the
+shares of inner tunings at the lower edge, at the upper edge, and in between are
+reported.
+
+### 15.4 Seeds, repeats and permutations (unspecified: repeat count)
+
+Generator: NumPy PCG64 (`default_rng`); subject IDs sorted numerically before any
+randomisation.
+
+| Procedure | Seed |
+|---|---:|
+| Outer CV partitions | 20261025 |
+| Inner CV partitions | 20261026 |
+| Split-half A/B assignment | 20261027 |
+| Permutation testing | 20261028 |
+| Bootstrap procedures | 20261029 |
+| Subsampling for the outcome-blind QC (15.14) | 20261030 |
+
+Two readings of the registration exist: "1,000 shuffles" under H2, H3 and H6(b) as 1,000
+label permutations, and H5's "1,000 CV iterations" as 1,000 CV repeats. The first governs
+every inferential statistic (it gates); the second is run only for the H5 comparison
+below. Observed statistics and each permuted statistic use the same procedure:
+10 repeats of 10-fold CV with fresh fold assignment per repeat, results averaged over
+repeats, and each permutation reuses the observed run's outer partitions. The one place
+the registration names CV iterations, the H5 paired comparison "across the same 1,000 CV
+iterations", is run as registered on the observed models (1,000 repeats, no
+permutations) and reported next to the subject-level bootstrap (15.12).
+
+### 15.5 Split-half A/B (registered: random 50/50, stratified by sex; seed unspecified)
+
+One fixed split, made by `pipeline/make_split.py` with seed 20261027: within each sex
+the IDs are shuffled; females (463) give 232 to A and 231 to B, males (401) give 200 to A
+and 201 to B, so each half holds 432. The assignment is stored as an ID-only file
+(`docs/split_halves.txt`), hashed and committed. Realised split (2026-10-25): 432 per
+half; age bands A/B: 22–25 100/97, 26–30 189/182, 31–35 138/152, 36+ 5/1. Each half runs its own nested CV and
+1,000 permutations with no information from the other half. Stratification is by sex
+only, so the six 36+ subjects can fall unevenly between halves, including 6/0. Family
+structure cannot be respected (restricted data denied).
+
+### 15.6 Outliers (registered: ±3 SD and Cook's D > 4/N, run with and without)
+
+"Excluded" means excluded from fitting only. In the outliers-excluded analysis the rule
+runs inside every training partition, inner and outer, and never touches validation or
+test rows. For a given training partition and a given λ, rows are flagged if any of the
+adjusted outcome, the 3 FC edges or the 6 EC coefficients lies beyond ±3 SD (mean and SD
+of that partition), or if the influence statistic D below exceeds 4/n (n = rows in the
+partition). Both flags come from the full partition, using a ridge fit at that λ; the
+union is dropped and the model is refitted once at that λ. Inner tuning therefore scores
+the same procedure the outer fit uses, on all inner validation rows. Held-out outer rows
+are never dropped, so the included and excluded runs score the same subjects.
+
+Influence statistic: Cook-type deletion influence on the fitted values of the ridge
+smoother at a fixed penalty. With Z = [1, X] (X standardised with the partition's means
+and SDs, held fixed under deletion), penalty matrix Λ = diag(0, nλ·I) held fixed under
+deletion, H = Z(Z'Z + Λ)⁻¹Z', e = y − Hy, p_eff = tr(H), s² = Σe²/(n − p_eff):
+D_i = e_i² (H²)_ii / (p_eff s² (1 − h_ii)²). At λ = 0 this equals OLS Cook's D. It is
+checked against brute-force deletion of each row on synthetic data (agreement to
+numerical precision) before use. The registered threshold 4/n is applied to this
+statistic; it is the implementation of the registered diagnostic for ridge, not an OLS
+Cook's D.
+
+### 15.7 Age band 36+ (registered: four bands)
+
+All four bands are kept, with three fixed indicator columns in every fold and half. The
+36+ band has 6 subjects. A fold or half with no 36+ rows gets a zero coefficient for that
+indicator (15.1) and the occurrence is logged. No pooling or removal. A labelled
+post-registration sensitivity run (not one of the registered H6 comparisons) merges 31–35
+and 36+ ("31+").
+
+### 15.8 EC zeros and blank lags (registered)
+
+`ec_*` enters as stored. Zero means "not detected" under the frozen PCMCI rule, not "no
+effect". `lag_*` and `p_*` columns are never model inputs. There are no significance
+indicators, imputation or transforms (extra features would also change u = 6).
+
+### 15.9 Effect-size statistics (unspecified)
+
+Predictive R² is pooled over the ten held-out folds of one repeat:
+1 − Σ(y − ŷ)² / Σ(y − ȳ_train)², with ȳ_train the mean of the corresponding training
+fold, and is averaged over repeats. Model 1 and Model 2 use the same denominator.
+ΔR² = R²(Model 2) − R²(Model 1). The H2 statistic is the Pearson r between the pooled
+out-of-fold predictions and the adjusted outcome, averaged over repeats; H2 is tested
+one-tailed (positive) at α = 0.05 against the permutation null, since the registration
+lists no α for H2. Its permutation null is the DCCS permutation of 15.10.
+
+### 15.10 H3 inference and gate (registered: permutation, ΔR² ≥ 0.02; gate details unspecified)
+
+The registered null permutes the raw DCCS values across subjects (covariates and features
+stay in place), reruns the full procedure (residualisation, inner tuning, both models)
+1,000 times, and gives p = (1 + #{null ΔR² ≥ observed}) / 1,001, one-tailed. H3 passes a
+version if p < 0.05 and observed ΔR² ≥ 0.02.
+
+Interpretation limit. This null removes the DCCS–FC and DCCS–EC relations together. A
+significant result shows that the nine features jointly predict beyond that null. It does
+not by itself show that EC adds beyond FC. The ΔR² ≥ 0.02 criterion and the companion test
+below address that question.
+
+Gate (post-registration operational rule, fixed before any outcome analysis). The
+registration reports the outlier-included and outlier-excluded analyses with neither
+primary, and does not say what "H3 significant" means when they differ. The gate opens
+only if both versions pass on N = 864. If they diverge, H4 and H5 are reported as not
+confirmed. This is stricter than the registration states; it is the only rule that does
+not select a version. Split halves are reported with effect sizes and uncertainty; ΔR² > 0
+in both is read as convergence and does not gate, consistent with the registration's
+statement that the halves are "informative, not independently powered".
+
+Companion (does not gate): Freedman–Lane conditional null on raw DCCS. Raw DCCS is
+regressed by OLS on the covariates and the 3 FC edges over the full sample. Each null
+dataset is Y* = fitted values + permuted residuals. Y* goes through the normal pipeline
+(in-fold residualisation, tuning, both models), 1,000 times, with p as above. The
+covariate and FC relations stay in the null; EC carries no information given them. The
+companion answers "does EC add beyond FC" and is reported as a different question from the
+registered test. Its calibration is checked on synthetic data (15.16); if it is not
+calibrated, it is dropped before outcomes are analysed and the drop is recorded here.
+
+Claim wording. The registered test and the ΔR² ≥ 0.02 criterion decide whether H3 is met
+as registered. The statement that EC adds predictive value beyond FC is made only when
+the calibrated companion test is also significant at one-tailed 0.05. If the companion
+is dropped or not significant, results are described as prediction improving when EC is
+added, and the paper states that the registered null cannot isolate incremental value.
+
+### 15.11 H1 (registered: t-tests or Wilcoxon if non-normal; two-tailed α = 0.01; Holm over 8)
+
+The eight tests are the six one-sample tests of each coefficient against 0, the hub test
+and the suppression test, all two-tailed. Hub: out = |SN→FPCN| + |SN→DMN| against
+in = |FPCN→SN| + |DMN→SN|, paired t. FPCN→DMN is counted as supported only if the test
+is significant and the mean is negative (the registered H0 "≥ 0" is applied as the
+significance and sign condition). The t-test is primary; the Wilcoxon signed-rank test
+is primary for a quantity only if its |skew| exceeds 1. Both are always reported.
+Wilcoxon drops exact zeros (about 10% per path), and the n used is reported. With both
+two-tailed, the FPCN→DMN one-sample test and the suppression test use the same coefficient
+and give the same p-value. The family keeps the registered eight tests, so Holm runs over
+eight with seven distinct p-values.
+
+### 15.12 H5 (registered: DCCS-trained model, no refit, paired, Holm over 2)
+
+Each adjusted outcome is expressed in training-fold SD units. The DCCS-trained Model 1
+and Model 2 predictions are scored against z-Flanker and z-2-back without refitting;
+ΔR² uses the training-fold mean of the scored outcome as reference. For H5, each
+subject's prediction is the mean of that subject's out-of-fold predictions over the 10
+repeats. The subject's scored outcome is the mean over the same repeats of that
+subject's fold-adjusted, training-SD-scaled outcome, and the subject's reference mean is
+the mean over the repeats of the training-fold mean that applied to that subject. With
+y_i, ŷ_i and ref_i these three averages, R² = 1 − Σ(y_i − ŷ_i)² / Σ(y_i − ref_i)². The
+reported ΔR² values and the bootstrap (which resamples subjects as units, carrying
+y_i, both models' ŷ_i and ref_i) use these quantities. The H3 ΔR² is the mean of
+per-repeat values (15.9).
+
+Inference is a subject-level paired bootstrap (5,000 resamples) of ΔR²(DCCS) −
+ΔR²(other), one-tailed, Holm over 2. It conditions on the already generated predictions
+and does not include variation from model training; its p-values are conditional on the
+fitted prediction rule. The registered 1,000-iteration paired comparison (15.4) is
+reported alongside; its iterations reuse the same subjects and are not independent
+observations. Without refitting, ΔR² on Flanker or 2-back mostly reflects their
+correlation with DCCS, so this is a weak specificity test; a refit variant would be
+exploratory.
+
+### 15.13 H4 (registered: general dominance, bootstrap; mediation)
+
+General dominance (Budescu) is computed over the 6 EC predictors with the 3 FC edges as
+an always-included block, by in-sample OLS on the adjusted DCCS. The weight of predictor j
+is its average incremental R² over all subsets of the other five EC predictors (averaged
+first within subset size, then across sizes), above the FC block. It is an average
+incremental contribution, not variance uniquely attributable to one predictor; the
+registration's "unique R²" is read this way. The covariate adjustment is refitted inside
+each of 5,000 bootstrap resamples. Four one-tailed pairwise comparisons of weights, in the
+registered direction: FPCN→DMN > DMN→FPCN, FPCN→DMN > SN→DMN, SN→FPCN > FPCN→SN,
+SN→FPCN > SN→DMN.
+
+Mediation: X = ec_SN_FPCN, M = ec_FPCN_DMN, Y = adjusted DCCS, no further covariates,
+bias-corrected bootstrap CI (5,000) on the indirect effect a×b. The registration gives no
+sign for a×b, so the test is two-tailed. Holm runs over these 5 tests. The mediation
+result is a statistical indirect-path estimate and carries no causal claim.
+
+### 15.14 Outcome-blind QC (unspecified)
+
+Before H2/H3: per-path selected-lag distributions; sign consistency across subjects;
+whether subjects with |ec| > 0.6 differ in HRF lag, event rate or motion; feature
+distributions and extremes; the relation of each feature to `mean_fd_all`; and a
+REST1 vs REST2 test–retest of the EC coefficients in 150 randomly drawn subjects (seed
+20261030). None of these creates an exclusion or changes a feature. The findings are
+written to the spec before H2/H3 run.
+
+### 15.15 Limitations stated in advance
+
+- Family structure is unavailable, so CV folds and permutations cannot respect kinship;
+  siblings split across training and test can make the permutation null too low.
+- The registered power figure (89.5% at N = 864) is for an in-sample F-test. A
+  cross-validated ΔR² ≥ 0.02 is a stricter criterion, and the achieved power for it is
+  lower.
+- The `ec_*` values are ParCorr MCI statistics, i.e. partial correlations, not
+  regression β coefficients; the registration's "β" is read that way.
+- The minimum-p lag rule can combine different lags and signs across subjects.
+- The 36+ band has 6 subjects.
+
+### 15.16 Freeze procedure
+
+Each analysis script is tested on synthetic data (fold integrity, leakage, permutation
+behaviour, λ-edge handling, outlier handling, reproducibility), SHA-256 checksummed, and
+committed before its first run on outcomes. Specific synthetic checks: (i) no signal
+anywhere, so the registered test rejects at about 5%; (ii) FC predicts the outcome and EC
+is independent noise; (iii) FC predicts the outcome and EC is a noisy function of FC with
+no added information. In (ii) and (iii) the rejection rates of the registered null and
+the Freedman–Lane companion are recorded; (iv) the ridge influence statistic against
+brute-force deletion; (v) the share of training rows dropped per fold by the outlier
+rule, which is also reported in the real runs. Any rerun is logged in this section with
+its reason. Choices in this section are not changed after outcome results are seen.
