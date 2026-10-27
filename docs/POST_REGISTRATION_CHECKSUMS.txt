@@ -12,3 +12,25 @@ b680dc689451fc78dfdbf5182eab21b0204ec05623c5752874599a61ee0bb5ef E:\Projects\hcp
 6eed673d6ee5b525dbc2a897ac66b1fd6d25e5c0883e09489a4eaf612b4f9360 E:\Projects\hcp-rshrf-network-dynamics\pipeline\add_fc_edges.py
 0f236de9f0cde1949b56bec1f0882b38d28728691a27d5ea76307c8b92f2b8ae E:\Projects\hcp-rshrf-network-dynamics\pipeline\make_split.py
 25c9ec9c89b578e3cef0d76b9414f72c063372a749c50cf02133a59870db81a3 E:\Projects\hcp-rshrf-network-dynamics\docs\split_halves.txt
+c451932b31dadd9633722e18a928eedc6f78a62b04ad1cb85422bcc9f583fb33 E:\Projects\hcp-rshrf-network-dynamics\pipeline\analysis_core.py
+6c4b3d4438cce74e8ccc3a134dcfdf17d4e22964657cc2ef7a315c8416d67a80 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_analysis_core.py
+cbd7cf1ad053d2220f0e7a39f84a022dbe905728a26f3c9b37119772897a3ca7 E:\Projects\hcp-rshrf-network-dynamics\pipeline\qc_outcome_blind.py
+f75d6fce32df51c55ee92a56e4221b31816c9578230b21068e7d2483787bfd9e E:\Projects\hcp-rshrf-network-dynamics\pipeline\permutation_driver.py
+f1ee172194f721df300dce780df5ecae9c684f6358ae3a33a0965879f87e42a0 E:\Projects\hcp-rshrf-network-dynamics\pipeline\calibrate_permutation.py
+a9909067c2f46585cb0b489b2cacbf884014976fa1418215b0aee10a10e3e173 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_permutation_driver.py
+7d33ce8392953b49e222807a8ed80f2901bdc349cb4434abfc9b3c475041e356 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_h2_h3.py
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

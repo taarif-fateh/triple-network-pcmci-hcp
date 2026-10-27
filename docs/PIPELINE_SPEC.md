@@ -13,7 +13,7 @@ implementation choices that the registration and the 2026-10-21 update leave ope
 age band 36+, zero coefficients, R², permutation inference, H1, H4 and H5 mechanics),
 each marked as registered or unspecified. It was written before any model was fitted to
 an outcome. `make_split.py` was added (Section 12). The section was revised the same
-day after review (λ grid, outlier tuning, H3 companion and claim wording, H4/H5 definitions).
+day after review (λ grid, common outlier mask, H3 companion and claim wording, H4/H5 definitions).
 
 **2026-10-21 — OSF update submitted** (osf.io/fz42w; update dated Oct 21, 2026).
 The update added: exclusion criterion (e) for subjects with no Preprocessed package;
@@ -318,6 +318,13 @@ pipeline/
   aggregate_pcmci_outputs.py  (joins PCMCI outputs, motion table, covariates, outcomes -> docs/analysis_table_864.csv)
   add_fc_edges.py             (adds the 3 Fisher-z FC edges -> docs/analysis_table_864_fc.csv)
   make_split.py               (fixed Split-Half A/B assignment, IDs only -> docs/split_halves.txt)
+  analysis_core.py            (residualisation, nested ridge CV, outlier rule; library, reads no data)
+  test_analysis_core.py       (synthetic-data checks for analysis_core.py; needs scipy)
+  qc_outcome_blind.py         (table-based outcome-blind QC, Section 15.14 -> docs/qc_outcome_blind_report.txt)
+  permutation_driver.py       (registered and Freedman-Lane permutation tests for H2/H3; library)
+  calibrate_permutation.py    (synthetic rejection-rate calibration, Section 15.16 (i)-(iii))
+  test_permutation_driver.py  (synthetic checks for permutation_driver.py)
+  run_h2_h3.py                (the confirmatory H2/H3 run; checks frozen hashes; writes docs/h2_h3_results.json once)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -352,6 +359,18 @@ Split (2026-10-25, SHA-256): `make_split.py`
 `0f236de9f0cde1949b56bec1f0882b38d28728691a27d5ea76307c8b92f2b8ae`;
 `docs/split_halves.txt`
 `25c9ec9c89b578e3cef0d76b9414f72c063372a749c50cf02133a59870db81a3`.
+Analysis code (2026-10-26, SHA-256): `analysis_core.py`
+`c451932b31dadd9633722e18a928eedc6f78a62b04ad1cb85422bcc9f583fb33`;
+`test_analysis_core.py`
+`6c4b3d4438cce74e8ccc3a134dcfdf17d4e22964657cc2ef7a315c8416d67a80`;
+`qc_outcome_blind.py`
+`cbd7cf1ad053d2220f0e7a39f84a022dbe905728a26f3c9b37119772897a3ca7`;
+`permutation_driver.py`
+`f75d6fce32df51c55ee92a56e4221b31816c9578230b21068e7d2483787bfd9e`;
+`calibrate_permutation.py`
+`f1ee172194f721df300dce780df5ecae9c684f6358ae3a33a0965879f87e42a0`;
+`test_permutation_driver.py`
+`a9909067c2f46585cb0b489b2cacbf884014976fa1418215b0aee10a10e3e173`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -450,7 +469,8 @@ reported.
 ### 15.4 Seeds, repeats and permutations (unspecified: repeat count)
 
 Generator: NumPy PCG64 (`default_rng`); subject IDs sorted numerically before any
-randomisation.
+randomisation. Outer folds for repeat r use `default_rng([20261025, r])`; inner folds for
+repeat r and outer fold k use `default_rng([20261026, r, k])`.
 
 | Procedure | Seed |
 |---|---:|
@@ -484,25 +504,23 @@ structure cannot be respected (restricted data denied).
 
 ### 15.6 Outliers (registered: ±3 SD and Cook's D > 4/N, run with and without)
 
-"Excluded" means excluded from fitting only. In the outliers-excluded analysis the rule
-runs inside every training partition, inner and outer, and never touches validation or
-test rows. For a given training partition and a given λ, rows are flagged if any of the
-adjusted outcome, the 3 FC edges or the 6 EC coefficients lies beyond ±3 SD (mean and SD
-of that partition), or if the influence statistic D below exceeds 4/n (n = rows in the
-partition). Both flags come from the full partition, using a ridge fit at that λ; the
-union is dropped and the model is refitted once at that λ. Inner tuning therefore scores
-the same procedure the outer fit uses, on all inner validation rows. Held-out outer rows
-are never dropped, so the included and excluded runs score the same subjects.
-
-Influence statistic: Cook-type deletion influence on the fitted values of the ridge
-smoother at a fixed penalty. With Z = [1, X] (X standardised with the partition's means
-and SDs, held fixed under deletion), penalty matrix Λ = diag(0, nλ·I) held fixed under
-deletion, H = Z(Z'Z + Λ)⁻¹Z', e = y − Hy, p_eff = tr(H), s² = Σe²/(n − p_eff):
-D_i = e_i² (H²)_ii / (p_eff s² (1 − h_ii)²). At λ = 0 this equals OLS Cook's D. It is
-checked against brute-force deletion of each row on synthetic data (agreement to
-numerical precision) before use. The registered threshold 4/n is applied to this
-statistic; it is the implementation of the registered diagnostic for ridge, not an OLS
-Cook's D.
+"Excluded" means excluded from fitting only. In the outliers-excluded analysis one common
+mask is computed in every training partition, inner and outer, and applied to both models
+and every λ, so Model 1 and Model 2 are always fitted on the same participants. The mask
+never touches validation or test rows. A row is dropped if the adjusted outcome or any of
+the nine features (3 FC edges, 6 EC coefficients) lies beyond ±3 SD of that partition's
+mean, or if its OLS Cook's distance exceeds 4/n (n = rows in the partition), where Cook's
+distance comes from the regression of the adjusted outcome on the nine features plus an
+intercept. This is the λ = 0 case of the ridge deletion-influence statistic implemented in
+`ridge_influence` (checked against brute-force row deletion), and it is how the registered
+"Cook's distance > 4/N in the fitted models" is implemented here: one λ-independent mask
+instead of separate, λ-dependent masks for the two models, which would let the models
+differ in training participants. Inner tuning applies the same rule inside each inner
+training partition and scores on all inner validation rows, so the tuned procedure is the
+one the outer fit uses. Held-out outer rows are never dropped, so the included and
+excluded runs score the same subjects. On synthetic data the rule drops about 7–8% of
+training rows per fold (maximum 8.9% with zero-inflated EC); the share dropped is
+reported in the real runs.
 
 ### 15.7 Age band 36+ (registered: four bands)
 
@@ -523,7 +541,8 @@ indicators, imputation or transforms (extra features would also change u = 6).
 Predictive R² is pooled over the ten held-out folds of one repeat:
 1 − Σ(y − ŷ)² / Σ(y − ȳ_train)², with ȳ_train the mean of the corresponding training
 fold, and is averaged over repeats. Model 1 and Model 2 use the same denominator.
-ΔR² = R²(Model 2) − R²(Model 1). The H2 statistic is the Pearson r between the pooled
+ΔR² = R²(Model 2) − R²(Model 1). For H2 and H3, the adjusted outcome and the predictions
+are divided by the training-fold SD of the adjusted outcome before pooling. The H2 statistic is the Pearson r between the pooled
 out-of-fold predictions and the adjusted outcome, averaged over repeats; H2 is tested
 one-tailed (positive) at α = 0.05 against the permutation null, since the registration
 lists no α for H2. Its permutation null is the DCCS permutation of 15.10.
@@ -626,6 +645,28 @@ REST1 vs REST2 test–retest of the EC coefficients in 150 randomly drawn subjec
 20261030). None of these creates an exclusion or changes a feature. The findings are
 written to the spec before H2/H3 run.
 
+### 15.14a Findings of the table-based QC (run 2026-10-26, N = 864)
+
+- EC coefficients are roughly symmetric: per-path means from −0.076 to +0.032, SDs 0.20–0.24,
+  skew at most 0.40 in absolute value, 9–12% exact zeros, and 0.2–1.9% of values with
+  |ec| > 0.6. Twenty-six of 864 subjects have at least one feature beyond ±3 SD (12 EC
+  cells, 17 FC cells), mostly in the FC edges.
+- Signs mix across subjects on every path. SN→DMN and DMN→SN are mostly negative (34% and
+  30% positive); the other four paths are 49–57% positive. The selected lag is 1 for
+  70–75% of non-zero coefficients, and at lag 1 the sign split follows the path-level split.
+- Reciprocal paths are correlated across subjects: SN→FPCN with FPCN→SN r = 0.32, SN→DMN with
+  DMN→SN r = 0.44, FPCN→DMN with DMN→FPCN r = 0.40. The largest EC–FC correlation is 0.12
+  and the largest correlation among the nine features is 0.44.
+- Association with `mean_fd_all` (Spearman): FPCN–DMN FC 0.134 (p = 7.5e-5), SN–DMN FC 0.102
+  (p = 0.0026), SN→DMN EC 0.068 (p = 0.047), DMN→SN EC 0.082 (p = 0.016); all other features
+  |rho| < 0.02 except |ec| terms of at most 0.09. The outcome adjustment removes the linear
+  FD association from the outcome; the features keep theirs, which the H6 FD-feature
+  residualisation addresses.
+- The group means above make the directional pattern of H1 visible. No H1 test has been run.
+- Not yet run: the HRF-lag/event-rate comparison and the REST1-vs-REST2 test–retest, which
+  need per-subject rsHRF outputs. Until they are run, whether the coefficient spread is a
+  stable subject-level quantity is unanswered, and H2/H3 are not yet run.
+
 ### 15.15 Limitations stated in advance
 
 - Family structure is unavailable, so CV folds and permutations cannot respect kinship;
@@ -637,6 +678,12 @@ written to the spec before H2/H3 run.
   regression β coefficients; the registration's "β" is read that way.
 - The minimum-p lag rule can combine different lags and signs across subjects.
 - The 36+ band has 6 subjects.
+- The registered criterion ΔR² ≥ 0.02 is the binding constraint, not the permutation p-value
+  (15.16a): with a simulated true mean ΔR² of 0.0285 the permutation test rejects in 99% of
+  datasets but the criterion is met in 76%. By the same simulation the criterion is met in
+  about 50% of datasets when the true ΔR² is 0.02 and needs a true ΔR² near 0.035 for 90%.
+  These figures come from one synthetic design (one planted Gaussian EC predictor) and are
+  approximate.
 
 ### 15.16 Freeze procedure
 
@@ -646,7 +693,40 @@ committed before its first run on outcomes. Specific synthetic checks: (i) no si
 anywhere, so the registered test rejects at about 5%; (ii) FC predicts the outcome and EC
 is independent noise; (iii) FC predicts the outcome and EC is a noisy function of FC with
 no added information. In (ii) and (iii) the rejection rates of the registered null and
-the Freedman–Lane companion are recorded; (iv) the ridge influence statistic against
-brute-force deletion; (v) the share of training rows dropped per fold by the outlier
-rule, which is also reported in the real runs. Any rerun is logged in this section with
+the Freedman–Lane companion are recorded; (iv) the influence statistic against brute-force
+deletion and OLS Cook's D; (v) the share of training rows dropped per fold by the outlier
+rule, including with zero-inflated EC, which is also reported in the real runs; (vi) loud
+failure on constant outcomes, non-finite inputs, mismatched rows and a non-positive R²
+denominator. Checks (i) to (iii) are run on the permutation driver, which has its own
+script, calibration run and freeze before any outcome is read. Any rerun is logged in this section with
 its reason. Choices in this section are not changed after outcome results are seen.
+
+### 15.16a Calibration results (run 2026-10-26/27; outliers-included procedure; synthetic data)
+
+Run with `calibrate_permutation.py` and `permutation_driver.py` (hashes in Section 12):
+200 simulated datasets per scenario (N = 864), 199 permutations per test, 2 CV repeats per
+statistic, 8 processes. Rates are shares of datasets at one-tailed 0.05 (SE about 0.015
+near 0.05).
+
+| Scenario | Mean ΔR² | Registered null p < .05 | Freedman–Lane p < .05 | ΔR² ≥ 0.02 | Registered p < .05 and ΔR² ≥ 0.02 | H2 p < .05 |
+|---|---:|---:|---:|---:|---:|---:|
+| null (no FC or EC signal) | −0.0001 | 0.055 | 0.040 | 0.000 | 0.000 | 0.045 |
+| fc_only (FC predicts, EC noise) | −0.0066 | 0.035 | 0.045 | 0.000 | 0.000 | 1.000 |
+| fc_derived (FC predicts, 3 EC = 0.6·FC + noise) | −0.0063 | 0.035 | 0.055 | 0.000 | 0.000 | 1.000 |
+| ec_small (EC predicts, effect 0.20) | 0.0285 | 0.990 | 0.990 | 0.760 | 0.760 | 0.030 |
+| ec_true (EC predicts, effect 0.25) | 0.0485 | 1.000 | 1.000 | 0.980 | 0.980 | 0.035 |
+
+Where H3 is false (null, fc_only, fc_derived), both tests reject within sampling error of
+0.05, so neither inflated false positives in these designs; the Freedman–Lane companion is
+retained under 15.10. Adding six uninformative EC features lowers cross-validated R² by
+about 0.006 when FC carries signal. In `ec_small` the permutation tests reject in 99% of
+datasets but ΔR² ≥ 0.02 holds in 76%, so the effect-size criterion is the binding
+condition. With the across-dataset SD of ΔR² of about 0.012 implied by that rate, the
+criterion is met in about 50% of datasets at a true ΔR² of 0.02 and in about 90% at a
+true ΔR² near 0.035. The registered 89.5% power applies to an in-sample F-test, not to
+this criterion. Not calibrated: the outliers-excluded procedure, 10 repeats (the real
+runs), dependence structures other than Gaussian noise and the 0.6 FC–EC link. Each
+scenario took 4.4–4.8 h on 8 processes (1.2 h for `ec_true`), about 14× slower per CV
+repeat than the 0.06 s single-process timing in `test_analysis_core.py`, consistent with
+BLAS threads competing across worker processes; `run_h2_h3.py` pins one BLAS thread per
+process.
