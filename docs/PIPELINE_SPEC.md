@@ -7,6 +7,20 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-28 — REST1/REST2 test–retest and HRF/event QC run (Section 15.14b).** Run after
+the H2/H3 run and described as post hoc relative to it. The first script
+(`qc_testretest.py`) stopped without writing output because the ptseries file of the first
+subject (100307) was not on disk. `qc_testretest_network_fallback.py` (Section 12)
+reused the stored network-averaged series and produced `docs/qc_testretest_report_v2.txt`.
+Test–retest of the EC coefficients was close to zero on every path; the FC edges
+reached 0.31–0.40. No exclusion, feature or registered analysis was changed.
+
+**2026-10-27 — confirmatory H2/H3 run executed (Section 15.17).** `run_h2_h3.py` was run once
+on N = 864 and both half-samples. The H3 criterion was not met in any variant, the gate is
+closed, and H2 is not supported at the registered α. The run was made before the
+REST1/REST2 test–retest and HRF-lag comparisons of 15.14 had been run, which departs from
+the order stated in 15.14 and 15.16.
+
 **2026-10-25 — pre-analysis decisions recorded (Section 15).** Section 15 records the
 implementation choices that the registration and the 2026-10-21 update leave open
 (residualisation, motion, ridge and nested CV, seeds and repeats, split-half, outliers,
@@ -325,6 +339,7 @@ pipeline/
   calibrate_permutation.py    (synthetic rejection-rate calibration, Section 15.16 (i)-(iii))
   test_permutation_driver.py  (synthetic checks for permutation_driver.py)
   run_h2_h3.py                (the confirmatory H2/H3 run; checks frozen hashes; writes docs/h2_h3_results.json once)
+  qc_testretest_network_fallback.py  (post hoc REST1/REST2 test-retest and HRF/event QC, Section 15.14b -> docs/qc_testretest_report_v2.txt)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -371,6 +386,14 @@ Analysis code (2026-10-26, SHA-256): `analysis_core.py`
 `f1ee172194f721df300dce780df5ecae9c684f6358ae3a33a0965879f87e42a0`;
 `test_permutation_driver.py`
 `a9909067c2f46585cb0b489b2cacbf884014976fa1418215b0aee10a10e3e173`.
+Confirmatory H2/H3 script (2026-10-27, SHA-256): `run_h2_h3.py`
+`7d33ce8392953b49e222807a8ed80f2901bdc349cb4434abfc9b3c475041e356`.
+It was run on real data on 2026-10-27 (Section 15.17).
+Its output `docs/h2_h3_results.json` (SHA-256 `800b6be759555c248104d0fd1d7ad5dad484de6c368720af0451a855fadb1dc2`) was hashed on 2026-10-28.
+Post hoc QC script (2026-10-28, SHA-256): `qc_testretest_network_fallback.py`
+`98e1f774c233ba54a128e79af0cfe18f179748af60c409c9472ae7409bb2e88d`.
+An earlier version, `qc_testretest.py`, stopped on a missing ptseries file before writing
+any output and is not part of the record.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -663,9 +686,61 @@ written to the spec before H2/H3 run.
   FD association from the outcome; the features keep theirs, which the H6 FD-feature
   residualisation addresses.
 - The group means above make the directional pattern of H1 visible. No H1 test has been run.
-- Not yet run: the HRF-lag/event-rate comparison and the REST1-vs-REST2 test–retest, which
-  need per-subject rsHRF outputs. Until they are run, whether the coefficient spread is a
-  stable subject-level quantity is unanswered, and H2/H3 are not yet run.
+- At the time of this table-based QC the HRF-lag/event-rate comparison and the
+  REST1-vs-REST2 test–retest had not been run. H2/H3 were run on 2026-10-27 before them
+  (15.17); the test–retest and HRF/event comparison were run on 2026-10-28 (15.14b).
+
+### 15.14b Test–retest and HRF/event QC (run 2026-10-28; post hoc relative to the H2/H3 run)
+
+`qc_testretest_network_fallback.py` (SHA-256 in Section 12) checked the SHA-256 of
+`run_pcmci.py` and `average_networks.py` against `docs/POST_REGISTRATION_CHECKSUMS.txt`, then
+processed all 864 subjects. The ptseries file of 100307 was not on disk (the parcel-label
+source was found for 863 of 864 subjects), so the stored `network_averaged_SN_FPCN_DMN.npy` (4800 × 3, the
+input of the primary PCMCI) was split into REST1 (rows 1–2400) and REST2 (rows 2401–4800)
+and passed through the frozen PCMCI call and lag rule. The slice-to-session assignment was
+checked against `REST1_deconvolved_2400x300.npy` and `REST2_deconvolved_2400x300.npy`
+(minimum column correlation over subjects 1.000). Recomputing the 4800-frame coefficients for
+the first three subjects reproduced the analysis table to 6.9e-17. The table was read for
+`subject`, `mean_fd_all` and the `ec_`/`lag_` columns only. Output:
+`docs/qc_testretest_report_v2.txt` (aggregates) and a per-subject CSV (local only).
+A 150-subject subset (seed 20261030) is reported beside all 864.
+
+REST1 vs REST2, N = 864 (sessions of 2,400 frames; the projection is 2r/(1+r)):
+
+| Quantity | Pearson r | ICC(2,1) | Projected r (4,800 frames) | Both non-zero | Sign agreement when both non-zero |
+|---|---:|---:|---:|---:|---:|
+| SN→FPCN | 0.026 | 0.026 | 0.051 | 95.4% | 49.6% |
+| SN→DMN | −0.034 | −0.034 | −0.070 | 94.9% | 49.3% |
+| FPCN→SN | −0.070 | −0.070 | −0.150 | 91.6% | 48.2% |
+| FPCN→DMN | 0.038 | 0.038 | 0.073 | 92.4% | 52.4% |
+| DMN→SN | 0.005 | 0.005 | 0.010 | 94.1% | 49.9% |
+| DMN→FPCN | 0.007 | 0.007 | 0.013 | 95.8% | 50.7% |
+| FC SN–FPCN | 0.328 | 0.327 | 0.494 | | |
+| FC FPCN–DMN | 0.309 | 0.309 | 0.473 | | |
+| FC SN–DMN | 0.396 | 0.393 | 0.567 | | |
+
+- Reciprocal asymmetries (ec_AB − ec_BA) had r between −0.011 and 0.020, and sums between
+  −0.043 and 0.046. The 150-subject subset gave EC r between −0.109 and 0.088 and FC r
+  between 0.178 and 0.471.
+- The Pearson correlation between each 4,800-frame coefficient and the mean of its two
+  session coefficients was 0.214 (SN→FPCN), 0.369 (SN→DMN), 0.246 (FPCN→SN), 0.315
+  (FPCN→DMN), 0.251 (DMN→SN) and 0.263 (DMN→FPCN).
+- Thirty-six of 864 subjects had at least one |ec| > 0.6. Against the other subjects they did not
+  differ in all-parcel HRF lag (medians 5.18 vs 5.08 s, Mann–Whitney p = 0.25), event
+  count (118.7 vs 120.9, p = 0.24) or `mean_fd_all` (0.132 vs 0.146 mm, p = 0.135).
+  The all-parcel median HRF lag was 5.08 s (IQR 4.93–5.27).
+- Network-level HRF lag and event-rate summaries, and the correlation of each coefficient with
+  the lag difference between its two networks, were not produced: the parcel-label source
+  was available for 863 of 864 subjects and the script produces these only when it is
+  available for all.
+
+Reading: in this sample the session-to-session agreement of the EC coefficients was
+indistinguishable from zero on all six paths, with sign agreement at chance, while the FC
+edges of the same sessions agreed at 0.31–0.40. The check does not identify a cause. The
+candidates not examined here are the min-p lag selection, the absence of lagged structure at
+TR 0.72 s after deconvolution, and properties of the deconvolved series. The check was run
+after H2/H3 and is not a pre-analysis safeguard. It changed no feature, exclusion or
+registered analysis, and the H2/H3 results of 15.17 stand as recorded.
 
 ### 15.15 Limitations stated in advance
 
@@ -730,3 +805,52 @@ scenario took 4.4–4.8 h on 8 processes (1.2 h for `ec_true`), about 14× slowe
 repeat than the 0.06 s single-process timing in `test_analysis_core.py`, consistent with
 BLAS threads competing across worker processes; `run_h2_h3.py` pins one BLAS thread per
 process.
+
+### 15.17 Confirmatory H2/H3 run (executed 2026-10-27)
+
+`run_h2_h3.py` (SHA-256 in Section 12) ran once on N = 864 and on Split-Half A and B
+(432 each), each with outliers included and excluded: 1,000 permutations per null
+(registered and Freedman–Lane), 10 CV repeats, 8 processes. Before starting, the script
+checked `analysis_core.py`, `permutation_driver.py` and `docs/split_halves.txt` against
+`docs/POST_REGISTRATION_CHECKSUMS.txt`. Output: `docs/h2_h3_results.json` (aggregates only; SHA-256 `800b6be759555c248104d0fd1d7ad5dad484de6c368720af0451a855fadb1dc2`).
+The run was made once and has not been repeated. R² values are pooled out-of-fold with the
+training-fold-mean reference, averaged over repeats; p-values are one-tailed,
+(1 + #)/1,001.
+
+| Sample | Outliers | R² M1 | R² M2 | ΔR² | H3 registered p | H3 Freedman–Lane p | H2 r | H2 p |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Full (864) | included | 0.0000 | −0.0013 | −0.0013 | 0.828 | 0.456 | 0.024 | 0.091 |
+| Full (864) | excluded | −0.0006 | −0.0022 | −0.0016 | 0.899 | 0.534 | 0.020 | 0.080 |
+| Half A (432) | included | −0.0027 | −0.0032 | −0.0005 | 0.563 | 0.351 | −0.001 | 0.173 |
+| Half A (432) | excluded | −0.0028 | −0.0033 | −0.0005 | 0.574 | 0.368 | −0.002 | 0.190 |
+| Half B (432) | included | 0.0009 | −0.0025 | −0.0033 | 0.888 | 0.469 | 0.044 | 0.073 |
+| Half B (432) | excluded | 0.0016 | −0.0026 | −0.0043 | 0.940 | 0.551 | 0.052 | 0.047 |
+
+Outcomes under the rules of 15.9–15.10:
+- **H3 is not met.** Observed ΔR² was negative in all six analyses and below the registered
+  0.02. On the full sample the registered p-values were 0.828 and 0.899 and the
+  Freedman–Lane p-values 0.456 and 0.534, so the statement that EC adds predictive value
+  beyond FC is not made. ΔR² is negative in both halves, so the convergence reading of
+  15.10 is not met either.
+- **The gate of 15.10 is closed.** Under the registered gatekeeping H4 and H5 are not
+  confirmed and not interpreted.
+- **H2 is not supported at the registered α.** The three-edge FC model had a small positive
+  full-sample out-of-sample correlation (r = 0.024 and 0.020) that did not reach one-tailed
+  p < 0.05 (p = 0.091 and 0.080), with Model 1 R² at about 0. One of the six H2 p-values
+  (Half B, outliers excluded, p = 0.047) is below 0.05; it is a half-sample result without
+  confirmatory status.
+- A true ΔR² of 0.02 would meet the registered criterion in about half of datasets
+  (15.16a), so the result does not exclude effects smaller than 0.02.
+- λ-edge and outlier-drop shares (fraction of outer folds over repeats; `docs/h2_h3_results.json`).
+  Lower-edge share was 0 in every analysis. Upper-edge share of the Model 1 (FC) selected λ
+  ranged 0.01–0.13 and of the Model 2 (FC + EC) selected λ 0.16–0.52 (full sample 0.09 and
+  0.52 with outliers included, 0.06 and 0.45 with them excluded). The mean share of training
+  rows dropped by the outlier rule was 0.055–0.072 across the outliers-excluded analyses.
+
+**Departure from the stated sequence.** 15.14 and 15.16 say the REST1/REST2 test–retest and
+the HRF-lag comparison are run and written to the spec before H2/H3. The table-based QC
+(15.14a) had been recorded; the test–retest and HRF-lag comparison had not been run when
+H2/H3 ran. By 15.14 neither can create an exclusion or change a feature, so the analysis
+specification was unaffected, but the check did not serve as a pre-analysis safeguard. It
+is run afterwards and described as post hoc relative to this run. Any rerun of H2/H3 is
+logged in this section with its reason (15.16).
