@@ -7,6 +7,14 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-29 — no-deconvolution variant run on the 150-subject subset (Section 15.19).**
+`run_nodeconv_variant.py` was run on the subset and wrote `docs/nodeconv_subset_report.txt`. The
+mapping check passed for all 150 subjects. Without deconvolution the lagged coefficients agreed
+across REST1 and REST2 (the SN–DMN coefficients at r about 0.43–0.49), whereas with deconvolution
+they did not (15.14b, 15.18); the no-deconvolution and deconvolved coefficients of the same
+subjects were unrelated. `qc_nodeconv_fc_relation.py` was added (Section 12). No registered
+analysis was changed.
+
 **2026-10-29 — no-deconvolution variant added (Section 15.19).** `run_nodeconv_variant.py` was
 added (Section 12). It is the without-deconvolution arm of registered robustness item H6(a),
 restricted to the reliability, group-mean and H1 checks of 15.14b and 15.18. It uses stored
@@ -370,6 +378,8 @@ pipeline/
   test_group_mean.py          (synthetic-data checks for qc_group_mean_sessions.py)
   run_nodeconv_variant.py     (post hoc without-deconvolution arm of H6(a): reliability, group means, H1, Section 15.19 -> docs/nodeconv_*_report.txt)
   test_nodeconv.py            (synthetic-data checks for run_nodeconv_variant.py)
+  qc_nodeconv_fc_relation.py  (post hoc: no-deconvolution coefficients against zero-lag FC, Section 15.19 -> docs/nodeconv_*_fc_relation.txt)
+  test_nodeconv_fc.py         (synthetic-data checks for qc_nodeconv_fc_relation.py)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -444,6 +454,11 @@ No-deconvolution variant (2026-10-29, SHA-256): `run_nodeconv_variant.py`
 `f55b206c14e17d5e97a8ca7e70dfd09927c95c9345cf1f1ca481f09195e776e1`;
 `test_nodeconv.py`
 `6f91e7ed6e5037a37fd68e76cfe7e4fe51e8c824783a2cdf7a033a1d114e6289`.
+It was run on the 150-subject subset on 2026-10-29. FC-relation follow-up (2026-10-29, SHA-256):
+`qc_nodeconv_fc_relation.py`
+`4a15fa0570a6c1112a464daec8b77bdf19168c4cdf7f953bffff6bbee3d255e1`;
+`test_nodeconv_fc.py`
+`30414a6e7194cb5f4048d48141c78cd56a3ee4dfc670768d1bdc776a67cbc046`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1065,3 +1080,43 @@ covariate or FC column. The z-scoring and the unweighted mean are the choices of
 registration does not fix them for the no-deconvolution series. The script is run first on the
 150-subject subset flagged `in_subset150` in the diagnostic file (seed 20261030) and then, if
 that is run, on all 864 subjects. It changes no registered rule and no result recorded in 15.17.
+
+**Subset results (run 2026-10-29, n = 150, `docs/nodeconv_subset_report.txt`).** The mapping row
+order reproduced the stored network series for all 150 subjects. All statements are uncorrected
+and descriptive.
+- *Reliability.* The REST1–REST2 Pearson r of the raw lag-1 value was 0.259 (SN→FPCN), 0.490
+  (SN→DMN), 0.322 (FPCN→SN), 0.282 (FPCN→DMN), 0.427 (DMN→SN) and 0.253 (DMN→FPCN); every
+  95% interval excluded zero (n = 150, intervals about ±0.15). The frozen selected coefficient had r = 0.477 (SN→DMN)
+  and 0.427 (DMN→SN), and between 0.004 and 0.158 on the other four paths. Lag 2 gave 0.345
+  (SN→DMN) and 0.255 (DMN→SN). The autoregressive values at lag 1 had r = 0.452 (SN), 0.519
+  (FPCN) and 0.518 (DMN). The reliability of the reciprocal asymmetry at lag 1 was 0.210, 0.152 and
+  0.222 for SN–FPCN, FPCN–DMN and SN–DMN, and of the sum 0.346, 0.351 and 0.518.
+- *Group means.* The selected coefficients were negative on every path in both sessions and
+  stable across sessions: SN→DMN −0.188 and −0.185, DMN→SN −0.213 and −0.208, DMN→FPCN −0.135
+  and −0.130, SN→FPCN −0.052 and −0.065, FPCN→DMN −0.042 and −0.037, FPCN→SN −0.005 and −0.009
+  (REST1, REST2). The lag-1 means were negative on all six paths. The asymmetry of FPCN–DMN
+  (FPCN→DMN minus DMN→FPCN) was +0.092 and +0.093, of SN–FPCN −0.048 and −0.057, and of SN–DMN
+  +0.025 and +0.023, each with the same sign in both sessions.
+- *H1 on the 4,800-frame selected coefficients.* Significant after Holm (α = 0.01): SN→FPCN −0.062,
+  SN→DMN −0.183, FPCN→DMN −0.044, DMN→SN −0.208, DMN→FPCN −0.135 and the hub quantity 0.032
+  (mean |out| 0.2653, mean |in| 0.2334); FPCN→SN −0.003 was not. By the rules of 15.11 the
+  hub, the three registered links and the FPCN→DMN suppression are supported in this series. The
+  share of subjects with a non-zero coefficient was 0.88, 1.00, 0.41, 0.74, 1.00 and 1.00 (SN→FPCN,
+  SN→DMN, FPCN→SN, FPCN→DMN, DMN→SN, DMN→FPCN).
+- *Agreement with the deconvolved series.* Across the same subjects and sessions, the Pearson r
+  between the no-deconvolution and deconvolved values of a path and lag ranged from −0.233 to 0.222,
+  and was within ±0.1 for most entries.
+
+Reading: in this subset the lagged coefficients of the no-deconvolution series agreed across
+sessions, while those of the deconvolved series did not (15.14b, 15.18), and the two sets of
+coefficients were unrelated across subjects. The difference between the series therefore lies in
+the deconvolution step, the network averaging of the deconvolved parcels, or both, not in the
+sessions or the subjects. Agreement across sessions does not show that the coefficients measure
+directed influence: the no-deconvolution coefficients were negative on every path at lag 1 and the
+reciprocal sums were far more reliable than the asymmetries, a pattern that a shared
+zero-lag relationship between the networks would also produce. The H1 pattern in this series is
+reported as exploratory; it does not replace the H1 result of 15.18, and the subset is 150 of 864
+subjects. `qc_nodeconv_fc_relation.py` (SHA-256 in Section 12) examines how far the coefficients
+and their reliability are accounted for by the zero-lag FC of the same pair and session, using the
+per-subject file of this run and the same rebuilt series. It stops if two rebuilt subjects do not
+reproduce the CSV values.
