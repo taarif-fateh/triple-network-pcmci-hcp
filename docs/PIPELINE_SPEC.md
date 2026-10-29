@@ -7,6 +7,14 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-29 — no-deconvolution variant run on all 864 subjects and FC-relation check (Section 15.19).**
+`run_nodeconv_variant.py` was run on all 864 subjects (mapping check passed for every subject) and
+`qc_nodeconv_fc_relation.py` on the 150-subject subset. The lagged coefficients of the
+no-deconvolution series were reliable across sessions in all 864 (SN→DMN selected coefficient
+r = 0.50) and were strongly related to the zero-lag FC of the same pair (r up to 0.86 for the
+SN–DMN sum); the reciprocal asymmetries were weakly related to FC and kept part of their
+reliability after FC was removed. No registered analysis was changed and no outcome was read.
+
 **2026-10-29 — no-deconvolution variant run on the 150-subject subset (Section 15.19).**
 `run_nodeconv_variant.py` was run on the subset and wrote `docs/nodeconv_subset_report.txt`. The
 mapping check passed for all 150 subjects. Without deconvolution the lagged coefficients agreed
@@ -459,6 +467,8 @@ It was run on the 150-subject subset on 2026-10-29. FC-relation follow-up (2026-
 `4a15fa0570a6c1112a464daec8b77bdf19168c4cdf7f953bffff6bbee3d255e1`;
 `test_nodeconv_fc.py`
 `30414a6e7194cb5f4048d48141c78cd56a3ee4dfc670768d1bdc776a67cbc046`.
+The subset report `docs/nodeconv_subset_report.txt` (SHA-256 `c4c3f0f1356c966277d535a52d6a17df3fcb45407f2b1d49c0732b528bf44058`) was hashed on 2026-10-29. The FC-relation
+check was run on the subset and the no-deconvolution variant on all 864 subjects on 2026-10-29.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1120,3 +1130,47 @@ subjects. `qc_nodeconv_fc_relation.py` (SHA-256 in Section 12) examines how far 
 and their reliability are accounted for by the zero-lag FC of the same pair and session, using the
 per-subject file of this run and the same rebuilt series. It stops if two rebuilt subjects do not
 reproduce the CSV values.
+
+**FC relation, subset (run 2026-10-29, n = 150, `docs/nodeconv_subset_fc_relation.txt`).** FC (Fisher-z
+zero-lag correlation within the session) had REST1–REST2 reliability 0.471 (SN–FPCN), 0.294 (FPCN–DMN)
+and 0.588 (SN–DMN). The correlation of the selected coefficient with the same-session FC of its pair
+was 0.81 and 0.73 (SN→DMN), 0.75 and 0.71 (DMN→SN), 0.30–0.60 on the SN–FPCN and FPCN–DMN
+paths (REST1, REST2); for the SN–DMN sum it was 0.86 and 0.81, for the SN–FPCN sum 0.48 and 0.56 and for
+the FPCN–DMN sum 0.56 and 0.59. The asymmetries correlated with FC between −0.22 and 0.42 (selected
+and lag 1). After a linear fit on the same-session FC was removed within each session, the
+reliability of SN→DMN fell from 0.477 to 0.224, of DMN→SN from 0.427 to 0.245 and of the SN–DMN sum from
+0.517 to 0.271. The reliability of the asymmetries changed from 0.233 to 0.181 (SN–DMN selected), from
+0.210 to 0.191 (SN–FPCN lag 1) and from 0.152 to 0.186 (FPCN–DMN lag 1).
+
+**All 864 subjects (run 2026-10-29, `docs/nodeconv_all_report.txt`; no outcome read).**
+- *Reliability.* The REST1–REST2 r of the frozen selected coefficient was 0.497 (SN→DMN), 0.370 (DMN→SN),
+  0.288 (SN→FPCN), 0.269 (DMN→FPCN), 0.141 (FPCN→DMN) and 0.085 (FPCN→SN); the raw lag-1 values gave
+  0.326 to 0.506 on all six paths, with every interval excluding zero. The autoregressive values at lag 1
+  had r = 0.536 (SN), 0.540 (FPCN) and 0.597 (DMN). The reliability of the lag-1 asymmetry was 0.345
+  (SN–FPCN), 0.243 (FPCN–DMN) and 0.179 (SN–DMN), and of the lag-1 sum 0.456, 0.443 and 0.535.
+- *Group means* (selected coefficient, REST1 and REST2): SN→FPCN −0.064 and −0.071; SN→DMN −0.195 and
+  −0.186; FPCN→SN −0.004 and −0.007; FPCN→DMN −0.037 and −0.035; DMN→SN −0.214 and −0.203; DMN→FPCN −0.129
+  and −0.125. The session means shared their sign on every path; the REST1 − REST2 difference was
+  −0.0084 for SN→DMN (paired p 4.8e-5) and −0.0115 for DMN→SN (p 1.5e-8). The asymmetries
+  (A→B minus B→A) were −0.060 and −0.065 (SN–FPCN), +0.092 and +0.089 (FPCN–DMN), +0.020 and +0.017 (SN–DMN).
+  The hub quantity was 0.038 and 0.045 with the selected coefficient and positive at all five lags in both sessions.
+- *H1 tests on the 4,800-frame selected coefficients (exploratory; not the H1 result of 15.18).* All
+  eight tests were significant after Holm (α = 0.01): SN→FPCN −0.072, SN→DMN −0.188 (Wilcoxon primary,
+  skew 1.35), FPCN→SN −0.006 (p 6e-6), FPCN→DMN −0.044 (n = 598 non-zero), DMN→SN −0.207, DMN→FPCN −0.130
+  (Wilcoxon primary, skew 1.44), the hub 0.042 (mean |out| 0.2747, |in| 0.2326) and the FPCN→DMN suppression test
+  (mean −0.044, supported by the rule of 15.11). The share of subjects with a non-zero coefficient was 0.906, 0.995, 0.419, 0.692,
+  1.000 and 0.995 (SN→FPCN, SN→DMN, FPCN→SN, FPCN→DMN, DMN→SN, DMN→FPCN).
+- *Agreement with the deconvolved series.* Across the 864 subjects, the correlation between the
+  no-deconvolution and deconvolved values of a path, lag and session had an absolute value of 0.085 or less in every entry.
+
+Reading: in all 864 subjects the lagged coefficients of the no-deconvolution series were reliable across sessions and the
+deconvolved coefficients of the same subjects were unrelated to them, so the deconvolution step, or the averaging of
+deconvolved parcels, removed the between-subject differences that the raw series carry. The reliable part of the
+SN–DMN coefficients is largely a re-expression of the zero-lag FC of the pair (r 0.7–0.86 with FC); the FC fitted out
+here was itself measured with error (reliability 0.59 at 2,400 frames), so the remaining residual reliability is an upper
+bound on what lies beyond FC. The asymmetries were weakly related to FC and kept a reliability of 0.15–0.20 after FC was
+removed. A stable asymmetry between two regions' BOLD signals can also arise from differences in the latency of their
+haemodynamic responses, which the deconvolution is meant to remove; these data do not separate that source from
+neural influence. Every path was negative at lag 1 and the reciprocal sums were more reliable than the asymmetries. The H1
+pattern in this series, which includes the hub and the FPCN→DMN suppression, is reported as exploratory and does not
+replace the H1 result of 15.18 or the H2/H3 results of 15.17.

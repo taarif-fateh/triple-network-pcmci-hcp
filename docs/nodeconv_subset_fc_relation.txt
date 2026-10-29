@@ -1,0 +1,35 @@
+No-deconvolution coefficients and zero-lag FC (n = 150; outcome-blind; EXPLORATORY; post hoc).
+FC = Fisher-z correlation of the pair within the session. 'resid' = coefficient after a linear fit on the same-session FC.
+
+FC reliability, REST1 vs REST2: SN-FPCN 0.471, FPCN-DMN 0.294, SN-DMN 0.588
+
+sel SN->FPCN       r(coef,FC) R1  0.435 R2  0.575   reliability raw  0.158   resid  0.015
+sel FPCN->SN       r(coef,FC) R1  0.226 R2  0.175   reliability raw  0.049   resid  0.024
+sel sum SN+FPCN    r(coef,FC) R1  0.478 R2  0.561   reliability raw  0.182   resid  0.021
+sel asym SN-FPCN   r(coef,FC) R1  0.273 R2  0.421   reliability raw  0.072   resid  0.015
+
+L1  SN->FPCN       r(coef,FC) R1  0.583 R2  0.665   reliability raw  0.259   resid  0.112
+L1  FPCN->SN       r(coef,FC) R1  0.348 R2  0.479   reliability raw  0.322   resid  0.299
+L1  sum SN+FPCN    r(coef,FC) R1  0.663 R2  0.773   reliability raw  0.346   resid  0.209
+L1  asym SN-FPCN   r(coef,FC) R1  0.237 R2  0.253   reliability raw  0.210   resid  0.191
+
+sel FPCN->DMN      r(coef,FC) R1  0.293 R2  0.464   reliability raw  0.004   resid -0.022
+sel DMN->FPCN      r(coef,FC) R1  0.601 R2  0.431   reliability raw  0.142   resid  0.241
+sel sum FPCN+DMN   r(coef,FC) R1  0.559 R2  0.585   reliability raw  0.143   resid  0.187
+sel asym FPCN-DMN  r(coef,FC) R1 -0.221 R2  0.062   reliability raw -0.050   resid -0.018
+
+L1  FPCN->DMN      r(coef,FC) R1  0.390 R2  0.605   reliability raw  0.282   resid  0.198
+L1  DMN->FPCN      r(coef,FC) R1  0.607 R2  0.464   reliability raw  0.253   resid  0.331
+L1  sum FPCN+DMN   r(coef,FC) R1  0.666 R2  0.695   reliability raw  0.351   resid  0.370
+L1  asym FPCN-DMN  r(coef,FC) R1 -0.183 R2  0.087   reliability raw  0.152   resid  0.186
+
+sel SN->DMN        r(coef,FC) R1  0.807 R2  0.734   reliability raw  0.477   resid  0.224
+sel DMN->SN        r(coef,FC) R1  0.754 R2  0.713   reliability raw  0.427   resid  0.245
+sel sum SN+DMN     r(coef,FC) R1  0.864 R2  0.808   reliability raw  0.517   resid  0.271
+sel asym SN-DMN    r(coef,FC) R1  0.271 R2  0.285   reliability raw  0.233   resid  0.181
+
+L1  SN->DMN        r(coef,FC) R1  0.813 R2  0.744   reliability raw  0.490   resid  0.255
+L1  DMN->SN        r(coef,FC) R1  0.754 R2  0.713   reliability raw  0.427   resid  0.245
+L1  sum SN+DMN     r(coef,FC) R1  0.855 R2  0.815   reliability raw  0.518   resid  0.289
+L1  asym SN-DMN    r(coef,FC) R1  0.188 R2  0.194   reliability raw  0.222   resid  0.195
+
