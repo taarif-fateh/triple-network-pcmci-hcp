@@ -24,8 +24,9 @@ a9909067c2f46585cb0b489b2cacbf884014976fa1418215b0aee10a10e3e173 E:\Projects\hcp
 92cdf83a4362051b8cde121c17dd056dae9be682ec2c0bc23d87459c3832297d E:\Projects\hcp-rshrf-network-dynamics\pipeline\qc_fixed_lag_diagnostic.py
 b81376d5506a6de4ad6442ffa9d49dde77ede279be6accb128e77800201b55e1 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_h1.py
 9d44ce3a97303e44daa68aff7374610889c62959c9e2e7bc8752c918707bf7b6 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_h1_and_diagnostic.py
-
-
+b5090baa868daa213c489b5e9e96f51dad3dd44ab5766ebb68313529df36d7c2 E:\Projects\hcp-rshrf-network-dynamics\docs\h1_results.json
+c2a3ad984fb3c1916b57a1d06a7dc6324c557f38d09e3ea21ba72577c1b9ccd3 E:\Projects\hcp-rshrf-network-dynamics\pipeline\qc_group_mean_sessions.py
+20078c8262608b97a16320d3fd765438476714de41f99b9fede65f6180d3da26 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_group_mean.py
 
 
 

@@ -7,6 +7,12 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-29 — H1 run and group-mean follow-up (Section 15.18).** `run_h1.py` was run once on
+N = 864 and wrote `docs/h1_results.json`. The SN→DMN, DMN→SN and FPCN→SN coefficients and the hub
+quantity were significant after Holm correction; FPCN→DMN (the suppression test), SN→FPCN
+and DMN→FPCN were not. `qc_group_mean_sessions.py` was added (Section 12) to check whether the
+group means replicate across REST1 and REST2.
+
 **2026-10-28 — fixed-lag reliability diagnostic and H1 script added (Section 15.18).**
 `qc_fixed_lag_diagnostic.py`, `run_h1.py` and `test_h1_and_diagnostic.py` were added
 (Section 12). The diagnostic is post hoc and exploratory relative to the H2/H3 run and
@@ -349,6 +355,8 @@ pipeline/
   qc_fixed_lag_diagnostic.py  (post hoc fixed-lag REST1/REST2 reliability diagnostic, Section 15.18 -> docs/qc_fixed_lag_report.txt)
   run_h1.py                   (the H1 analysis of Section 15.11; writes docs/h1_results.json once)
   test_h1_and_diagnostic.py   (synthetic-data checks for run_h1.py and qc_fixed_lag_diagnostic.py)
+  qc_group_mean_sessions.py   (post hoc group means by session, Section 15.18 -> docs/qc_group_mean_report.txt)
+  test_group_mean.py          (synthetic-data checks for qc_group_mean_sessions.py)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -412,6 +420,12 @@ Post hoc fixed-lag diagnostic and H1 scripts (2026-10-28, SHA-256): `qc_fixed_la
 An earlier version of the test file failed on Windows because of command-line quoting in one
 test; `run_h1.py` and the diagnostic were unchanged. The diagnostic was run on real data on
 2026-10-29 (Section 15.18).
+`run_h1.py` was run once on real data on 2026-10-29. Its output `docs/h1_results.json`
+(SHA-256 `b5090baa868daa213c489b5e9e96f51dad3dd44ab5766ebb68313529df36d7c2`) was hashed on
+2026-10-29. Group-mean follow-up (2026-10-29, SHA-256): `qc_group_mean_sessions.py`
+`c2a3ad984fb3c1916b57a1d06a7dc6324c557f38d09e3ea21ba72577c1b9ccd3`;
+`test_group_mean.py`
+`20078c8262608b97a16320d3fd765438476714de41f99b9fede65f6180d3da26`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -936,3 +950,39 @@ mostly estimation noise on every path examined, not only on the cross paths. The
 identify why. It also does not test whether the group mean of a coefficient agrees across
 sessions, which is the quantity H1 tests. The diagnostic changes no feature, exclusion,
 lag rule or registered analysis.
+
+**H1 results (run 2026-10-29, once, N = 864; `docs/h1_results.json`).** Two-tailed, Holm over 8,
+α = 0.01. The t-test was primary for every quantity (|skew| ≤ 0.40); the Wilcoxon test gave the
+same significance decisions.
+
+| Test | Mean | SD | d | Raw p | Holm p | Significant |
+|---|---:|---:|---:|---:|---:|:--|
+| SN→FPCN | 0.017 | 0.241 | 0.07 | 0.0354 | 0.141 | no |
+| SN→DMN | −0.062 | 0.218 | −0.28 | 2.3e-16 | 1.6e-15 | yes |
+| FPCN→SN | 0.032 | 0.201 | 0.16 | 3.0e-06 | 1.8e-05 | yes |
+| FPCN→DMN (suppression) | 0.013 | 0.223 | 0.06 | 0.0829 | 0.249 | no |
+| DMN→SN | −0.076 | 0.208 | −0.36 | 3.4e-25 | 2.8e-24 | yes |
+| DMN→FPCN | −0.004 | 0.229 | −0.02 | 0.648 | 0.648 | no |
+| Hub (out − in, absolute values) | 0.039 | 0.294 | 0.13 | 1.0e-04 | 5.1e-04 | yes |
+
+Mean |out| was 0.3795 and mean |in| 0.3405. The share of subjects with a non-zero coefficient
+was 0.88–0.91 on each path. Under the rules of 15.11: the hub is supported (significant, out
+exceeds in); the suppression of DMN by FPCN is not supported (the FPCN→DMN mean was positive and
+not significant); of the three registered links only SN→DMN is present. Two paths not registered
+as links, FPCN→SN and DMN→SN, were significant.
+
+Reading: the significant means are the two SN–DMN coefficients, both negative, and FPCN→SN,
+positive. Two same-sign group means do not establish a direction; no test of asymmetry between
+the reciprocal paths belongs to H1. The hub quantity is built from absolute values, which
+contain estimation noise (the diagnostic above found the coefficients mostly noise within
+sessions), so the size of |out| − |in| also depends on how much noise each path carries. The
+H1 tests do not need the between-subject agreement that was absent, because they test the
+group mean, and whether those means agree across sessions is examined next.
+
+**Group-mean follow-up.** `qc_group_mean_sessions.py` (SHA-256 in Section 12) reads the local
+per-subject file `docs/qc_fixed_lag_report_subjects.csv` written by the diagnostic. For each
+cross path, for the frozen selected coefficient and for the raw MCI value at lags 1–5, it
+reports the group mean and its one-sample test in REST1 and in REST2, and the paired
+REST1 − REST2 difference. It reports the same for the reciprocal asymmetry (A→B minus B→A) and
+sum of each pair, and for the H1 hub quantity. No result is corrected for multiplicity and none
+changes a registered analysis.
