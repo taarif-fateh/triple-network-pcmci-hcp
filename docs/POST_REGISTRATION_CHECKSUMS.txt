@@ -21,9 +21,9 @@ a9909067c2f46585cb0b489b2cacbf884014976fa1418215b0aee10a10e3e173 E:\Projects\hcp
 7d33ce8392953b49e222807a8ed80f2901bdc349cb4434abfc9b3c475041e356 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_h2_h3.py
 98e1f774c233ba54a128e79af0cfe18f179748af60c409c9472ae7409bb2e88d E:\Projects\hcp-rshrf-network-dynamics\pipeline\qc_testretest_network_fallback.py
 800b6be759555c248104d0fd1d7ad5dad484de6c368720af0451a855fadb1dc2 E:\Projects\hcp-rshrf-network-dynamics\docs\h2_h3_results.json
-
-
-
+92cdf83a4362051b8cde121c17dd056dae9be682ec2c0bc23d87459c3832297d E:\Projects\hcp-rshrf-network-dynamics\pipeline\qc_fixed_lag_diagnostic.py
+b81376d5506a6de4ad6442ffa9d49dde77ede279be6accb128e77800201b55e1 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_h1.py
+9d44ce3a97303e44daa68aff7374610889c62959c9e2e7bc8752c918707bf7b6 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_h1_and_diagnostic.py
 
 
 

@@ -1,0 +1,152 @@
+Fixed-lag reliability diagnostic (outcome-blind; EXPLORATORY; post hoc relative to the H2/H3 run).
+Subjects: 864; pre-specified subset (seed 20261030): 150.
+Sessions = 2,400 frames (REST1 = rows 1-2400, REST2 = rows 2401-4800 of the stored 4800 x 3 series).
+Values are raw ParCorr MCI statistics (partial correlations). SB r = 2r/(1+r) projects to 4,800 frames;
+ceiling = sqrt(SB r) bounds the correlation of the measure with a perfectly reliable outcome.
+
+Reproduction check against Section 15.14b (frozen selected coefficient, REST1 vs REST2):
+  SN_FPCN    now  0.0259   15.14b   0.026   match
+  SN_DMN     now -0.0340   15.14b  -0.034   match
+  FPCN_SN    now -0.0699   15.14b  -0.070   match
+  FPCN_DMN   now  0.0381   15.14b   0.038   match
+  DMN_SN     now  0.0050   15.14b   0.005   match
+  DMN_FPCN   now  0.0067   15.14b   0.007   match
+  Reproduction: PASSED
+
+-- all subjects (n = 864) --
+Cross paths: raw MCI value at each lag (no thresholding, no selection), REST1 vs REST2:
+SN_FPCN lag 1            r -0.016 [-0.083, 0.051]  rho -0.015  ICC -0.016  SB r -0.033  ceiling 0.000  sign-agree  49.0%
+SN_FPCN lag 2            r -0.036 [-0.102, 0.031]  rho -0.050  ICC -0.036  SB r -0.074  ceiling 0.000  sign-agree  50.3%
+SN_FPCN lag 3            r -0.063 [-0.129, 0.004]  rho -0.087  ICC -0.063  SB r -0.135  ceiling 0.000  sign-agree  45.1%
+SN_FPCN lag 4            r -0.011 [-0.077, 0.056]  rho -0.017  ICC -0.011  SB r -0.022  ceiling 0.000  sign-agree  48.4%
+SN_FPCN lag 5            r -0.057 [-0.123, 0.010]  rho -0.039  ICC -0.057  SB r -0.120  ceiling 0.000  sign-agree  49.1%
+SN_FPCN SELECTED (frozen) r  0.026 [-0.041, 0.092]  rho  0.031  ICC  0.026  SB r  0.051  ceiling 0.225  sign-agree  49.6%
+
+SN_DMN lag 1             r -0.002 [-0.068, 0.065]  rho  0.002  ICC -0.002  SB r -0.003  ceiling 0.000  sign-agree  50.9%
+SN_DMN lag 2             r -0.020 [-0.087, 0.046]  rho -0.020  ICC -0.020  SB r -0.042  ceiling 0.000  sign-agree  53.7%
+SN_DMN lag 3             r -0.026 [-0.093, 0.040]  rho -0.024  ICC -0.026  SB r -0.054  ceiling 0.000  sign-agree  49.2%
+SN_DMN lag 4             r -0.005 [-0.072, 0.061]  rho  0.003  ICC -0.005  SB r -0.011  ceiling 0.000  sign-agree  49.5%
+SN_DMN lag 5             r -0.002 [-0.069, 0.065]  rho -0.025  ICC -0.002  SB r -0.004  ceiling 0.000  sign-agree  48.6%
+SN_DMN SELECTED (frozen) r -0.034 [-0.100, 0.033]  rho -0.030  ICC -0.034  SB r -0.070  ceiling 0.000  sign-agree  49.3%
+
+FPCN_SN lag 1            r -0.041 [-0.108, 0.026]  rho -0.031  ICC -0.041  SB r -0.086  ceiling 0.000  sign-agree  49.4%
+FPCN_SN lag 2            r -0.028 [-0.095, 0.038]  rho -0.030  ICC -0.028  SB r -0.059  ceiling 0.000  sign-agree  49.5%
+FPCN_SN lag 3            r -0.014 [-0.080, 0.053]  rho -0.001  ICC -0.014  SB r -0.028  ceiling 0.000  sign-agree  52.1%
+FPCN_SN lag 4            r  0.014 [-0.053, 0.081]  rho  0.045  ICC  0.014  SB r  0.028  ceiling 0.167  sign-agree  54.5%
+FPCN_SN lag 5            r  0.002 [-0.065, 0.069]  rho  0.014  ICC  0.002  SB r  0.004  ceiling 0.065  sign-agree  51.6%
+FPCN_SN SELECTED (frozen) r -0.070 [-0.136,-0.003]  rho -0.074  ICC -0.070  SB r -0.150  ceiling 0.000  sign-agree  48.2%
+
+FPCN_DMN lag 1           r  0.019 [-0.048, 0.086]  rho  0.016  ICC  0.019  SB r  0.038  ceiling 0.194  sign-agree  48.8%
+FPCN_DMN lag 2           r  0.031 [-0.036, 0.097]  rho  0.029  ICC  0.030  SB r  0.059  ceiling 0.243  sign-agree  52.0%
+FPCN_DMN lag 3           r  0.037 [-0.030, 0.103]  rho  0.035  ICC  0.036  SB r  0.071  ceiling 0.266  sign-agree  51.5%
+FPCN_DMN lag 4           r  0.002 [-0.064, 0.069]  rho -0.007  ICC  0.002  SB r  0.005  ceiling 0.070  sign-agree  47.9%
+FPCN_DMN lag 5           r -0.036 [-0.102, 0.031]  rho -0.031  ICC -0.036  SB r -0.074  ceiling 0.000  sign-agree  50.2%
+FPCN_DMN SELECTED (frozen) r  0.038 [-0.029, 0.105]  rho  0.042  ICC  0.038  SB r  0.073  ceiling 0.271  sign-agree  52.4%
+
+DMN_SN lag 1             r -0.049 [-0.116, 0.018]  rho -0.046  ICC -0.049  SB r -0.104  ceiling 0.000  sign-agree  50.2%
+DMN_SN lag 2             r -0.017 [-0.083, 0.050]  rho -0.033  ICC -0.017  SB r -0.034  ceiling 0.000  sign-agree  53.8%
+DMN_SN lag 3             r -0.026 [-0.092, 0.041]  rho -0.038  ICC -0.026  SB r -0.053  ceiling 0.000  sign-agree  48.6%
+DMN_SN lag 4             r -0.015 [-0.082, 0.052]  rho -0.005  ICC -0.015  SB r -0.030  ceiling 0.000  sign-agree  50.7%
+DMN_SN lag 5             r  0.001 [-0.066, 0.068]  rho -0.002  ICC  0.001  SB r  0.002  ceiling 0.045  sign-agree  50.1%
+DMN_SN SELECTED (frozen) r  0.005 [-0.062, 0.072]  rho  0.008  ICC  0.005  SB r  0.010  ceiling 0.099  sign-agree  49.9%
+
+DMN_FPCN lag 1           r  0.054 [-0.013, 0.120]  rho  0.054  ICC  0.054  SB r  0.103  ceiling 0.321  sign-agree  52.0%
+DMN_FPCN lag 2           r  0.036 [-0.031, 0.102]  rho  0.032  ICC  0.036  SB r  0.069  ceiling 0.262  sign-agree  51.9%
+DMN_FPCN lag 3           r  0.079 [ 0.012, 0.145]  rho  0.083  ICC  0.079  SB r  0.146  ceiling 0.382  sign-agree  52.3%
+DMN_FPCN lag 4           r  0.041 [-0.025, 0.108]  rho  0.043  ICC  0.041  SB r  0.080  ceiling 0.282  sign-agree  52.9%
+DMN_FPCN lag 5           r -0.047 [-0.113, 0.020]  rho -0.038  ICC -0.047  SB r -0.098  ceiling 0.000  sign-agree  49.1%
+DMN_FPCN SELECTED (frozen) r  0.007 [-0.060, 0.073]  rho  0.001  ICC  0.007  SB r  0.013  ceiling 0.115  sign-agree  50.7%
+
+Positive control: autoregressive (diagonal) MCI values, REST1 vs REST2:
+SN_SN lag 1              r  0.069 [ 0.003, 0.136]  rho  0.048  ICC  0.069  SB r  0.130  ceiling 0.360  sign-agree 100.0%
+SN_SN lag 2              r  0.008 [-0.059, 0.074]  rho  0.034  ICC  0.008  SB r  0.015  ceiling 0.124  sign-agree  90.2%
+SN_SN lag 3              r -0.033 [-0.100, 0.034]  rho -0.047  ICC -0.033  SB r -0.068  ceiling 0.000  sign-agree  48.8%
+FPCN_FPCN lag 1          r -0.005 [-0.072, 0.062]  rho -0.003  ICC -0.005  SB r -0.010  ceiling 0.000  sign-agree 100.0%
+FPCN_FPCN lag 2          r  0.018 [-0.049, 0.084]  rho  0.009  ICC  0.018  SB r  0.035  ceiling 0.186  sign-agree  89.9%
+FPCN_FPCN lag 3          r  0.046 [-0.020, 0.113]  rho  0.033  ICC  0.046  SB r  0.089  ceiling 0.298  sign-agree  51.7%
+DMN_DMN lag 1            r  0.047 [-0.019, 0.114]  rho  0.021  ICC  0.047  SB r  0.090  ceiling 0.300  sign-agree 100.0%
+DMN_DMN lag 2            r  0.000 [-0.066, 0.067]  rho  0.017  ICC  0.000  SB r  0.001  ceiling 0.026  sign-agree  90.0%
+DMN_DMN lag 3            r -0.004 [-0.070, 0.063]  rho -0.018  ICC -0.004  SB r -0.007  ceiling 0.000  sign-agree  52.3%
+
+Reciprocal asymmetry (ec_AB - ec_BA) and sum at lag 1, and with the frozen selection:
+asym SN-FPCN lag 1       r -0.015 [-0.081, 0.052]  rho -0.014  ICC -0.015  SB r -0.030  ceiling 0.000  sign-agree  50.6%
+asym SN-FPCN SELECTED    r  0.010 [-0.056, 0.077]  rho  0.009  ICC  0.010  SB r  0.021  ceiling 0.144  sign-agree  51.0%
+sum SN-FPCN lag 1        r -0.033 [-0.099, 0.034]  rho -0.035  ICC -0.033  SB r -0.068  ceiling 0.000  sign-agree  49.0%
+sum SN-FPCN SELECTED     r -0.033 [-0.099, 0.034]  rho -0.035  ICC -0.033  SB r -0.068  ceiling 0.000  sign-agree  49.0%
+asym FPCN-DMN lag 1      r  0.019 [-0.048, 0.086]  rho  0.025  ICC  0.019  SB r  0.037  ceiling 0.193  sign-agree  52.2%
+asym FPCN-DMN SELECTED   r -0.011 [-0.078, 0.056]  rho -0.009  ICC -0.011  SB r -0.022  ceiling 0.000  sign-agree  49.9%
+sum FPCN-DMN lag 1       r  0.047 [-0.019, 0.114]  rho  0.052  ICC  0.047  SB r  0.091  ceiling 0.301  sign-agree  52.9%
+sum FPCN-DMN SELECTED    r  0.046 [-0.020, 0.113]  rho  0.050  ICC  0.046  SB r  0.089  ceiling 0.298  sign-agree  51.0%
+asym SN-DMN lag 1        r  0.048 [-0.019, 0.114]  rho  0.047  ICC  0.048  SB r  0.092  ceiling 0.303  sign-agree  49.9%
+asym SN-DMN SELECTED     r  0.020 [-0.047, 0.087]  rho  0.020  ICC  0.020  SB r  0.039  ceiling 0.198  sign-agree  51.6%
+sum SN-DMN lag 1         r -0.063 [-0.129, 0.003]  rho -0.066  ICC -0.063  SB r -0.135  ceiling 0.000  sign-agree  47.8%
+sum SN-DMN SELECTED      r -0.043 [-0.109, 0.024]  rho -0.053  ICC -0.043  SB r -0.090  ceiling 0.000  sign-agree  49.2%
+
+-- pre-specified subset (n = 150) --
+Cross paths: raw MCI value at each lag (no thresholding, no selection), REST1 vs REST2:
+SN_FPCN lag 1            r  0.035 [-0.126, 0.194]  rho  0.039  ICC  0.035  SB r  0.068  ceiling 0.261  sign-agree  50.0%
+SN_FPCN lag 2            r -0.118 [-0.273, 0.043]  rho -0.099  ICC -0.117  SB r -0.267  ceiling 0.000  sign-agree  51.3%
+SN_FPCN lag 3            r -0.092 [-0.249, 0.069]  rho -0.131  ICC -0.092  SB r -0.204  ceiling 0.000  sign-agree  42.7%
+SN_FPCN lag 4            r  0.144 [-0.017, 0.297]  rho  0.174  ICC  0.142  SB r  0.252  ceiling 0.502  sign-agree  53.3%
+SN_FPCN lag 5            r -0.154 [-0.307, 0.006]  rho -0.075  ICC -0.152  SB r -0.364  ceiling 0.000  sign-agree  48.0%
+SN_FPCN SELECTED (frozen) r  0.062 [-0.100, 0.220]  rho  0.051  ICC  0.061  SB r  0.116  ceiling 0.341  sign-agree  49.7%
+
+SN_DMN lag 1             r -0.173 [-0.324,-0.013]  rho -0.160  ICC -0.174  SB r -0.419  ceiling 0.000  sign-agree  46.0%
+SN_DMN lag 2             r -0.075 [-0.233, 0.086]  rho -0.058  ICC -0.073  SB r -0.163  ceiling 0.000  sign-agree  53.3%
+SN_DMN lag 3             r -0.041 [-0.200, 0.120]  rho -0.093  ICC -0.041  SB r -0.086  ceiling 0.000  sign-agree  47.3%
+SN_DMN lag 4             r -0.051 [-0.209, 0.110]  rho -0.009  ICC -0.051  SB r -0.107  ceiling 0.000  sign-agree  46.7%
+SN_DMN lag 5             r -0.070 [-0.228, 0.091]  rho -0.036  ICC -0.070  SB r -0.151  ceiling 0.000  sign-agree  53.3%
+SN_DMN SELECTED (frozen) r -0.109 [-0.265, 0.052]  rho -0.096  ICC -0.109  SB r -0.245  ceiling 0.000  sign-agree  50.0%
+
+FPCN_SN lag 1            r -0.013 [-0.173, 0.148]  rho  0.019  ICC -0.013  SB r -0.026  ceiling 0.000  sign-agree  51.3%
+FPCN_SN lag 2            r -0.096 [-0.253, 0.065]  rho -0.091  ICC -0.096  SB r -0.214  ceiling 0.000  sign-agree  50.0%
+FPCN_SN lag 3            r -0.017 [-0.177, 0.143]  rho  0.010  ICC -0.017  SB r -0.035  ceiling 0.000  sign-agree  53.3%
+FPCN_SN lag 4            r  0.021 [-0.139, 0.181]  rho  0.171  ICC  0.021  SB r  0.042  ceiling 0.204  sign-agree  61.3%
+FPCN_SN lag 5            r  0.020 [-0.140, 0.180]  rho  0.062  ICC  0.019  SB r  0.040  ceiling 0.200  sign-agree  52.7%
+FPCN_SN SELECTED (frozen) r -0.012 [-0.172, 0.149]  rho -0.033  ICC -0.012  SB r -0.024  ceiling 0.000  sign-agree  48.6%
+
+FPCN_DMN lag 1           r -0.151 [-0.304, 0.010]  rho -0.120  ICC -0.151  SB r -0.355  ceiling 0.000  sign-agree  48.0%
+FPCN_DMN lag 2           r -0.103 [-0.259, 0.059]  rho -0.073  ICC -0.103  SB r -0.229  ceiling 0.000  sign-agree  44.7%
+FPCN_DMN lag 3           r  0.010 [-0.151, 0.170]  rho -0.026  ICC  0.010  SB r  0.019  ceiling 0.137  sign-agree  46.7%
+FPCN_DMN lag 4           r -0.055 [-0.213, 0.106]  rho -0.047  ICC -0.055  SB r -0.116  ceiling 0.000  sign-agree  52.7%
+FPCN_DMN lag 5           r  0.059 [-0.103, 0.217]  rho  0.001  ICC  0.058  SB r  0.111  ceiling 0.333  sign-agree  52.7%
+FPCN_DMN SELECTED (frozen) r  0.072 [-0.089, 0.230]  rho  0.087  ICC  0.072  SB r  0.135  ceiling 0.367  sign-agree  57.4%
+
+DMN_SN lag 1             r  0.003 [-0.157, 0.163]  rho  0.002  ICC  0.003  SB r  0.006  ceiling 0.080  sign-agree  55.3%
+DMN_SN lag 2             r  0.009 [-0.151, 0.169]  rho  0.074  ICC  0.009  SB r  0.018  ceiling 0.134  sign-agree  55.3%
+DMN_SN lag 3             r  0.010 [-0.150, 0.170]  rho -0.029  ICC  0.011  SB r  0.021  ceiling 0.144  sign-agree  50.7%
+DMN_SN lag 4             r -0.122 [-0.277, 0.039]  rho -0.144  ICC -0.122  SB r -0.278  ceiling 0.000  sign-agree  44.7%
+DMN_SN lag 5             r -0.109 [-0.264, 0.053]  rho -0.075  ICC -0.106  SB r -0.244  ceiling 0.000  sign-agree  49.3%
+DMN_SN SELECTED (frozen) r  0.088 [-0.074, 0.244]  rho  0.091  ICC  0.088  SB r  0.161  ceiling 0.401  sign-agree  57.6%
+
+DMN_FPCN lag 1           r  0.081 [-0.080, 0.238]  rho  0.080  ICC  0.081  SB r  0.150  ceiling 0.387  sign-agree  52.0%
+DMN_FPCN lag 2           r -0.015 [-0.175, 0.145]  rho -0.020  ICC -0.015  SB r -0.031  ceiling 0.000  sign-agree  50.0%
+DMN_FPCN lag 3           r -0.079 [-0.236, 0.082]  rho -0.041  ICC -0.079  SB r -0.172  ceiling 0.000  sign-agree  47.3%
+DMN_FPCN lag 4           r -0.017 [-0.177, 0.143]  rho  0.015  ICC -0.017  SB r -0.036  ceiling 0.000  sign-agree  52.7%
+DMN_FPCN lag 5           r -0.044 [-0.203, 0.117]  rho -0.022  ICC -0.043  SB r -0.091  ceiling 0.000  sign-agree  51.3%
+DMN_FPCN SELECTED (frozen) r  0.002 [-0.158, 0.162]  rho -0.011  ICC  0.002  SB r  0.005  ceiling 0.068  sign-agree  44.8%
+
+Positive control: autoregressive (diagonal) MCI values, REST1 vs REST2:
+SN_SN lag 1              r  0.199 [ 0.040, 0.348]  rho  0.197  ICC  0.199  SB r  0.331  ceiling 0.576  sign-agree 100.0%
+SN_SN lag 2              r  0.119 [-0.042, 0.274]  rho  0.110  ICC  0.118  SB r  0.212  ceiling 0.461  sign-agree  90.0%
+SN_SN lag 3              r  0.066 [-0.095, 0.224]  rho -0.026  ICC  0.066  SB r  0.124  ceiling 0.353  sign-agree  46.7%
+FPCN_FPCN lag 1          r  0.069 [-0.092, 0.227]  rho  0.037  ICC  0.069  SB r  0.130  ceiling 0.360  sign-agree 100.0%
+FPCN_FPCN lag 2          r  0.091 [-0.071, 0.247]  rho  0.127  ICC  0.090  SB r  0.166  ceiling 0.407  sign-agree  91.3%
+FPCN_FPCN lag 3          r  0.012 [-0.149, 0.172]  rho  0.015  ICC  0.012  SB r  0.023  ceiling 0.152  sign-agree  50.7%
+DMN_DMN lag 1            r  0.044 [-0.117, 0.203]  rho  0.088  ICC  0.044  SB r  0.084  ceiling 0.290  sign-agree 100.0%
+DMN_DMN lag 2            r -0.001 [-0.161, 0.159]  rho  0.009  ICC -0.001  SB r -0.002  ceiling 0.000  sign-agree  90.7%
+DMN_DMN lag 3            r -0.040 [-0.199, 0.121]  rho -0.040  ICC -0.039  SB r -0.084  ceiling 0.000  sign-agree  49.3%
+
+Reciprocal asymmetry (ec_AB - ec_BA) and sum at lag 1, and with the frozen selection:
+asym SN-FPCN lag 1       r  0.043 [-0.118, 0.202]  rho  0.042  ICC  0.043  SB r  0.082  ceiling 0.287  sign-agree  53.3%
+asym SN-FPCN SELECTED    r  0.053 [-0.108, 0.212]  rho  0.033  ICC  0.053  SB r  0.101  ceiling 0.318  sign-agree  53.3%
+sum SN-FPCN lag 1        r  0.001 [-0.159, 0.161]  rho -0.030  ICC  0.001  SB r  0.002  ceiling 0.040  sign-agree  54.0%
+sum SN-FPCN SELECTED     r  0.014 [-0.147, 0.174]  rho  0.029  ICC  0.014  SB r  0.028  ceiling 0.166  sign-agree  48.0%
+asym FPCN-DMN lag 1      r -0.095 [-0.252, 0.066]  rho -0.098  ICC -0.096  SB r -0.210  ceiling 0.000  sign-agree  46.0%
+asym FPCN-DMN SELECTED   r  0.051 [-0.110, 0.209]  rho  0.042  ICC  0.051  SB r  0.097  ceiling 0.311  sign-agree  46.7%
+sum FPCN-DMN lag 1       r  0.013 [-0.147, 0.173]  rho  0.037  ICC  0.013  SB r  0.026  ceiling 0.161  sign-agree  50.0%
+sum FPCN-DMN SELECTED    r  0.022 [-0.139, 0.182]  rho  0.006  ICC  0.022  SB r  0.043  ceiling 0.209  sign-agree  52.0%
+asym SN-DMN lag 1        r -0.024 [-0.184, 0.137]  rho -0.022  ICC -0.024  SB r -0.049  ceiling 0.000  sign-agree  48.7%
+asym SN-DMN SELECTED     r  0.052 [-0.109, 0.211]  rho  0.059  ICC  0.052  SB r  0.100  ceiling 0.316  sign-agree  48.0%
+sum SN-DMN lag 1         r -0.123 [-0.278, 0.038]  rho -0.100  ICC -0.124  SB r -0.281  ceiling 0.000  sign-agree  43.3%
+sum SN-DMN SELECTED      r -0.061 [-0.219, 0.100]  rho -0.073  ICC -0.062  SB r -0.131  ceiling 0.000  sign-agree  48.7%

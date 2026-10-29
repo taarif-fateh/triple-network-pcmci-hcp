@@ -7,6 +7,12 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-28 — fixed-lag reliability diagnostic and H1 script added (Section 15.18).**
+`qc_fixed_lag_diagnostic.py`, `run_h1.py` and `test_h1_and_diagnostic.py` were added
+(Section 12). The diagnostic is post hoc and exploratory relative to the H2/H3 run and
+changes no feature, exclusion or registered analysis. `run_h1.py` implements H1 as fixed
+in 15.11.
+
 **2026-10-28 — REST1/REST2 test–retest and HRF/event QC run (Section 15.14b).** Run after
 the H2/H3 run and described as post hoc relative to it. The first script
 (`qc_testretest.py`) stopped without writing output because the ptseries file of the first
@@ -340,6 +346,9 @@ pipeline/
   test_permutation_driver.py  (synthetic checks for permutation_driver.py)
   run_h2_h3.py                (the confirmatory H2/H3 run; checks frozen hashes; writes docs/h2_h3_results.json once)
   qc_testretest_network_fallback.py  (post hoc REST1/REST2 test-retest and HRF/event QC, Section 15.14b -> docs/qc_testretest_report_v2.txt)
+  qc_fixed_lag_diagnostic.py  (post hoc fixed-lag REST1/REST2 reliability diagnostic, Section 15.18 -> docs/qc_fixed_lag_report.txt)
+  run_h1.py                   (the H1 analysis of Section 15.11; writes docs/h1_results.json once)
+  test_h1_and_diagnostic.py   (synthetic-data checks for run_h1.py and qc_fixed_lag_diagnostic.py)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -394,6 +403,15 @@ Post hoc QC script (2026-10-28, SHA-256): `qc_testretest_network_fallback.py`
 `98e1f774c233ba54a128e79af0cfe18f179748af60c409c9472ae7409bb2e88d`.
 An earlier version, `qc_testretest.py`, stopped on a missing ptseries file before writing
 any output and is not part of the record.
+Post hoc fixed-lag diagnostic and H1 scripts (2026-10-28, SHA-256): `qc_fixed_lag_diagnostic.py`
+`92cdf83a4362051b8cde121c17dd056dae9be682ec2c0bc23d87459c3832297d`;
+`run_h1.py`
+`b81376d5506a6de4ad6442ffa9d49dde77ede279be6accb128e77800201b55e1`;
+`test_h1_and_diagnostic.py`
+`9d44ce3a97303e44daa68aff7374610889c62959c9e2e7bc8752c918707bf7b6`.
+An earlier version of the test file failed on Windows because of command-line quoting in one
+test; `run_h1.py` and the diagnostic were unchanged. The diagnostic was run on real data on
+2026-10-29 (Section 15.18).
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -854,3 +872,67 @@ H2/H3 ran. By 15.14 neither can create an exclusion or change a feature, so the 
 specification was unaffected, but the check did not serve as a pre-analysis safeguard. It
 is run afterwards and described as post hoc relative to this run. Any rerun of H2/H3 is
 logged in this section with its reason (15.16).
+
+### 15.18 Fixed-lag reliability diagnostic and the H1 analysis (post hoc relative to the H2/H3 run)
+
+**Purpose of the diagnostic.** The test–retest check of 15.14b found the EC coefficients,
+as defined by the min-p lag rule of Section 9, unrelated across sessions (r −0.070 to 0.038).
+That check does not say whether the lack of agreement belongs to the lag-selection and
+thresholding rule or to the PCMCI/ParCorr values themselves. `qc_fixed_lag_diagnostic.py`
+(SHA-256 in Section 12) separates the two by removing the rule.
+
+**Method.** Each subject's stored `network_averaged_SN_FPCN_DMN.npy` (4800 × 3) is split into
+REST1 (rows 1–2400) and REST2 (rows 2401–4800). The frozen PCMCI call of `run_pcmci.py`
+(τ 1–5, ParCorr analytic, `pc_alpha` None) runs once per session. The raw MCI value, a partial
+correlation, is kept at every lag 1–5 for all nine ordered pairs, with no thresholding and no
+lag selection. For each of the six cross paths and each lag the script reports Pearson r with a
+95% interval, Spearman ρ, ICC(2,1), the Spearman–Brown projection 2r/(1+r) to 4,800 frames, and
+sign agreement. It also reports the frozen selected coefficient recomputed from the same
+sessions, the autoregressive (diagonal) MCI values at lags 1–3 as a positive control, and
+the reciprocal asymmetry and sum at lag 1 and under the frozen rule. The 150-subject subset of
+15.14b (seed 20261030) is reported beside all 864. A reproduction check compares the recomputed
+Pearson r of the frozen selected coefficient with the six values in 15.14b (±0.0006); the
+remainder of the report is not interpreted if it fails. The script checks the SHA-256 of
+`run_pcmci.py` against `docs/POST_REGISTRATION_CHECKSUMS.txt`, reads only the `subject` column of
+`docs/analysis_table_864_fc.csv`, stops if the output files exist, and stops without writing
+output if any subject's series is missing, malformed or contains a non-finite value.
+
+**Status of the analysis.** The diagnostic was devised after the H2/H3 results and the
+15.14b result were known. It is exploratory. It changes no feature, exclusion, lag rule or
+registered analysis, and the H2/H3 results of 15.17 stand as recorded.
+
+**H1.** `run_h1.py` (SHA-256 in Section 12) carries out the eight tests of 15.11 on the
+six `ec_*` columns of the analysis table (the only columns read besides `subject`): two-tailed,
+Holm over 8, α = 0.01, the t-test primary unless |skew| > 1, the Wilcoxon test always
+reported with the n used (exact zeros dropped). The hub test compares |SN→FPCN| + |SN→DMN|
+with |FPCN→SN| + |DMN→SN| in a paired design. FPCN→DMN is counted as supported only if its test
+is significant and its mean is negative, and the hub only if its test is significant and
+out exceeds in. The script stops if the table does not have 864 unique subjects or has a
+missing EC value, and it writes `docs/h1_results.json` once. The group means of the EC
+coefficients had been viewed before H1 was run (Section 15 disclosure), so H1 is not blind
+at that level. The diagnostic is run before H1; its result is not used to change any H1 rule.
+Any rerun of either script is logged in this section with its reason (15.16).
+
+**Diagnostic results (run 2026-10-29, N = 864; `docs/qc_fixed_lag_report.txt`).** The
+reproduction check against 15.14b passed on all six paths (recomputed r 0.0259, −0.0340,
+−0.0699, 0.0381, 0.0050, 0.0067). Across the six cross paths and five lags (30 estimates)
+the REST1–REST2 Pearson r of the raw MCI value ranged from −0.063 to 0.079, the ICC(2,1)
+differed from r by at most 0.001, and the Spearman–Brown projection to 4,800 frames reached at
+most 0.146. One interval excluded zero (DMN→FPCN lag 3, r = 0.079, 95% CI 0.012 to 0.145);
+the frozen selected coefficient of FPCN→SN did the same on the negative side (r = −0.070,
+as in 15.14b). Sign agreement ranged from 45% to 55%. Reciprocal asymmetries and sums at lag 1
+had r between −0.063 and 0.048, and under the frozen rule between −0.043 and 0.046. The
+autoregressive (positive-control) values at lag 1 had r = 0.069 (SN), −0.005 (FPCN) and 0.047
+(DMN); their sign was the same in every subject (100% agreement at lag 1, about 90% at lag 2).
+The 150-subject subset gave cross-path lag r between −0.173 and 0.144 and selected-coefficient
+r between −0.109 and 0.088, with intervals about ±0.16 wide.
+
+Reading: with no lag selection and no thresholding, the session-to-session agreement of the
+lagged partial correlations was near zero at every lag and on every cross path, so the
+disagreement found in 15.14b is not specific to the min-p lag rule. The autoregressive
+values, which carry a sign common to all subjects, also agreed across sessions at 0.07 or
+less, so the between-subject differences in these MCI values within a 2,400-frame session were
+mostly estimation noise on every path examined, not only on the cross paths. The check does not
+identify why. It also does not test whether the group mean of a coefficient agrees across
+sessions, which is the quantity H1 tests. The diagnostic changes no feature, exclusion,
+lag rule or registered analysis.
