@@ -27,9 +27,9 @@ b81376d5506a6de4ad6442ffa9d49dde77ede279be6accb128e77800201b55e1 E:\Projects\hcp
 b5090baa868daa213c489b5e9e96f51dad3dd44ab5766ebb68313529df36d7c2 E:\Projects\hcp-rshrf-network-dynamics\docs\h1_results.json
 c2a3ad984fb3c1916b57a1d06a7dc6324c557f38d09e3ea21ba72577c1b9ccd3 E:\Projects\hcp-rshrf-network-dynamics\pipeline\qc_group_mean_sessions.py
 20078c8262608b97a16320d3fd765438476714de41f99b9fede65f6180d3da26 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_group_mean.py
-
-
-
+9d355d7ba430bd9ad2dd94b8073b5ba382df67019cfe293dc4874b3853d65cb9 E:\Projects\hcp-rshrf-network-dynamics\docs\qc_group_mean_report.txt
+f55b206c14e17d5e97a8ca7e70dfd09927c95c9345cf1f1ca481f09195e776e1 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_nodeconv_variant.py
+6f91e7ed6e5037a37fd68e76cfe7e4fe51e8c824783a2cdf7a033a1d114e6289 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_nodeconv.py
 
 
 

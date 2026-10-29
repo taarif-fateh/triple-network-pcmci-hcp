@@ -1,0 +1,98 @@
+Group means by session (N = 864); post hoc, exploratory.
+
+Group means by session (uncorrected, descriptive). 'sel' = frozen min-p rule; L1-L5 = raw MCI at that lag.
+
+Cross paths:
+SN_FPCN sel                REST1  0.0026 (p 0.87)   REST2 -0.0000 (p 1)   same sign NO    R1-R2  0.0026 (paired p 0.91)
+SN_FPCN L1                 REST1  0.0285 (p 0.052)   REST2  0.0087 (p 0.55)   same sign yes   R1-R2  0.0197 (paired p 0.35)
+SN_FPCN L2                 REST1 -0.0914 (p 6.4e-14)   REST2 -0.0677 (p 3.7e-08)   same sign yes   R1-R2 -0.0237 (paired p 0.17)
+SN_FPCN L3                 REST1  0.0002 (p 0.99)   REST2  0.0047 (p 0.65)   same sign yes   R1-R2 -0.0045 (paired p 0.76)
+SN_FPCN L4                 REST1 -0.0003 (p 0.98)   REST2 -0.0004 (p 0.96)   same sign yes   R1-R2  0.0001 (paired p 0.99)
+SN_FPCN L5                 REST1  0.0020 (p 0.76)   REST2 -0.0049 (p 0.41)   same sign NO    R1-R2  0.0070 (paired p 0.45)
+
+SN_DMN sel                 REST1 -0.0438 (p 0.0065)   REST2 -0.0273 (p 0.092)   same sign yes   R1-R2 -0.0165 (paired p 0.48)
+SN_DMN L1                  REST1 -0.0701 (p 2.9e-06)   REST2 -0.0441 (p 0.0036)   same sign yes   R1-R2 -0.0260 (paired p 0.22)
+SN_DMN L2                  REST1  0.0914 (p 8.6e-15)   REST2  0.0726 (p 4.2e-09)   same sign yes   R1-R2  0.0188 (paired p 0.27)
+SN_DMN L3                  REST1 -0.0022 (p 0.84)   REST2 -0.0036 (p 0.73)   same sign yes   R1-R2  0.0014 (paired p 0.93)
+SN_DMN L4                  REST1  0.0070 (p 0.45)   REST2  0.0100 (p 0.28)   same sign yes   R1-R2 -0.0029 (paired p 0.82)
+SN_DMN L5                  REST1 -0.0153 (p 0.05)   REST2 -0.0039 (p 0.61)   same sign yes   R1-R2 -0.0114 (paired p 0.3)
+
+FPCN_SN sel                REST1  0.0191 (p 0.16)   REST2  0.0324 (p 0.019)   same sign yes   R1-R2 -0.0133 (paired p 0.51)
+FPCN_SN L1                 REST1  0.0294 (p 0.016)   REST2  0.0149 (p 0.22)   same sign yes   R1-R2  0.0145 (paired p 0.41)
+FPCN_SN L2                 REST1 -0.0185 (p 0.059)   REST2  0.0212 (p 0.036)   same sign NO    R1-R2 -0.0397 (paired p 0.0054)
+FPCN_SN L3                 REST1 -0.0040 (p 0.65)   REST2 -0.0070 (p 0.41)   same sign yes   R1-R2  0.0030 (paired p 0.8)
+FPCN_SN L4                 REST1 -0.0084 (p 0.27)   REST2  0.0061 (p 0.44)   same sign NO    R1-R2 -0.0144 (paired p 0.18)
+FPCN_SN L5                 REST1 -0.0128 (p 0.03)   REST2 -0.0024 (p 0.67)   same sign yes   R1-R2 -0.0104 (paired p 0.21)
+
+FPCN_DMN sel               REST1  0.0023 (p 0.88)   REST2 -0.0233 (p 0.12)   same sign NO    R1-R2  0.0256 (paired p 0.22)
+FPCN_DMN L1                REST1  0.0027 (p 0.85)   REST2 -0.0171 (p 0.21)   same sign NO    R1-R2  0.0198 (paired p 0.3)
+FPCN_DMN L2                REST1  0.0267 (p 0.016)   REST2  0.0498 (p 4.9e-06)   same sign yes   R1-R2 -0.0231 (paired p 0.13)
+FPCN_DMN L3                REST1  0.0153 (p 0.091)   REST2 -0.0049 (p 0.59)   same sign NO    R1-R2  0.0202 (paired p 0.11)
+FPCN_DMN L4                REST1 -0.0041 (p 0.58)   REST2 -0.0059 (p 0.43)   same sign yes   R1-R2  0.0018 (paired p 0.87)
+FPCN_DMN L5                REST1 -0.0102 (p 0.057)   REST2  0.0005 (p 0.92)   same sign NO    R1-R2 -0.0107 (paired p 0.16)
+
+DMN_SN sel                 REST1 -0.0566 (p 0.00032)   REST2 -0.0381 (p 0.014)   same sign yes   R1-R2 -0.0185 (paired p 0.4)
+DMN_SN L1                  REST1 -0.0578 (p 6.6e-05)   REST2 -0.0433 (p 0.0022)   same sign yes   R1-R2 -0.0145 (paired p 0.48)
+DMN_SN L2                  REST1  0.0788 (p 4.9e-10)   REST2  0.0733 (p 5e-09)   same sign yes   R1-R2  0.0055 (paired p 0.76)
+DMN_SN L3                  REST1 -0.0281 (p 0.0088)   REST2 -0.0308 (p 0.0039)   same sign yes   R1-R2  0.0027 (paired p 0.86)
+DMN_SN L4                  REST1 -0.0028 (p 0.77)   REST2 -0.0079 (p 0.4)   same sign yes   R1-R2  0.0051 (paired p 0.7)
+DMN_SN L5                  REST1 -0.0070 (p 0.34)   REST2  0.0110 (p 0.11)   same sign NO    R1-R2 -0.0180 (paired p 0.074)
+
+DMN_FPCN sel               REST1  0.0026 (p 0.87)   REST2  0.0007 (p 0.96)   same sign yes   R1-R2  0.0018 (paired p 0.93)
+DMN_FPCN L1                REST1 -0.0107 (p 0.45)   REST2 -0.0153 (p 0.3)   same sign yes   R1-R2  0.0045 (paired p 0.82)
+DMN_FPCN L2                REST1  0.0493 (p 4.4e-05)   REST2  0.0406 (p 0.00055)   same sign yes   R1-R2  0.0087 (paired p 0.6)
+DMN_FPCN L3                REST1  0.0000 (p 1)   REST2  0.0064 (p 0.52)   same sign yes   R1-R2 -0.0064 (paired p 0.64)
+DMN_FPCN L4                REST1 -0.0085 (p 0.32)   REST2 -0.0175 (p 0.044)   same sign yes   R1-R2  0.0089 (paired p 0.45)
+DMN_FPCN L5                REST1  0.0013 (p 0.82)   REST2 -0.0030 (p 0.64)   same sign NO    R1-R2  0.0044 (paired p 0.62)
+
+Reciprocal asymmetry (A->B minus B->A):
+SN-FPCN asym sel           REST1 -0.0165 (p 0.41)   REST2 -0.0324 (p 0.11)   same sign yes   R1-R2  0.0159 (paired p 0.58)
+SN-FPCN asym L1            REST1 -0.0009 (p 0.96)   REST2 -0.0062 (p 0.7)   same sign yes   R1-R2  0.0053 (paired p 0.82)
+SN-FPCN asym L2            REST1 -0.0729 (p 5.3e-06)   REST2 -0.0889 (p 6.6e-08)   same sign yes   R1-R2  0.0160 (paired p 0.49)
+SN-FPCN asym L3            REST1  0.0041 (p 0.76)   REST2  0.0117 (p 0.37)   same sign yes   R1-R2 -0.0076 (paired p 0.69)
+SN-FPCN asym L4            REST1  0.0081 (p 0.5)   REST2 -0.0064 (p 0.59)   same sign NO    R1-R2  0.0146 (paired p 0.39)
+SN-FPCN asym L5            REST1  0.0148 (p 0.076)   REST2 -0.0025 (p 0.75)   same sign NO    R1-R2  0.0173 (paired p 0.14)
+
+FPCN-DMN asym sel          REST1 -0.0003 (p 0.99)   REST2 -0.0241 (p 0.23)   same sign yes   R1-R2  0.0238 (paired p 0.41)
+FPCN-DMN asym L1           REST1  0.0134 (p 0.42)   REST2 -0.0018 (p 0.91)   same sign NO    R1-R2  0.0152 (paired p 0.51)
+FPCN-DMN asym L2           REST1 -0.0226 (p 0.18)   REST2  0.0092 (p 0.58)   same sign NO    R1-R2 -0.0318 (paired p 0.17)
+FPCN-DMN asym L3           REST1  0.0152 (p 0.23)   REST2 -0.0113 (p 0.38)   same sign NO    R1-R2  0.0266 (paired p 0.13)
+FPCN-DMN asym L4           REST1  0.0044 (p 0.71)   REST2  0.0115 (p 0.34)   same sign yes   R1-R2 -0.0072 (paired p 0.67)
+FPCN-DMN asym L5           REST1 -0.0115 (p 0.13)   REST2  0.0035 (p 0.65)   same sign NO    R1-R2 -0.0150 (paired p 0.18)
+
+SN-DMN asym sel            REST1  0.0127 (p 0.54)   REST2  0.0108 (p 0.61)   same sign yes   R1-R2  0.0020 (paired p 0.95)
+SN-DMN asym L1             REST1 -0.0122 (p 0.48)   REST2 -0.0008 (p 0.96)   same sign yes   R1-R2 -0.0114 (paired p 0.63)
+SN-DMN asym L2             REST1  0.0127 (p 0.45)   REST2 -0.0006 (p 0.97)   same sign NO    R1-R2  0.0133 (paired p 0.59)
+SN-DMN asym L3             REST1  0.0259 (p 0.09)   REST2  0.0272 (p 0.068)   same sign yes   R1-R2 -0.0013 (paired p 0.95)
+SN-DMN asym L4             REST1  0.0098 (p 0.47)   REST2  0.0179 (p 0.18)   same sign yes   R1-R2 -0.0081 (paired p 0.67)
+SN-DMN asym L5             REST1 -0.0083 (p 0.43)   REST2 -0.0149 (p 0.13)   same sign yes   R1-R2  0.0066 (paired p 0.65)
+
+Reciprocal sum (A->B plus B->A):
+SN-FPCN sum sel            REST1  0.0217 (p 0.33)   REST2  0.0324 (p 0.15)   same sign yes   R1-R2 -0.0107 (paired p 0.74)
+SN-FPCN sum L1             REST1  0.0578 (p 0.0073)   REST2  0.0236 (p 0.28)   same sign yes   R1-R2  0.0342 (paired p 0.27)
+SN-FPCN sum L2             REST1 -0.1098 (p 5.4e-13)   REST2 -0.0465 (p 0.0025)   same sign yes   R1-R2 -0.0634 (paired p 0.0032)
+SN-FPCN sum L3             REST1 -0.0038 (p 0.78)   REST2 -0.0024 (p 0.86)   same sign yes   R1-R2 -0.0015 (paired p 0.94)
+SN-FPCN sum L4             REST1 -0.0086 (p 0.43)   REST2  0.0057 (p 0.6)   same sign NO    R1-R2 -0.0143 (paired p 0.36)
+SN-FPCN sum L5             REST1 -0.0108 (p 0.24)   REST2 -0.0074 (p 0.4)   same sign yes   R1-R2 -0.0034 (paired p 0.79)
+
+FPCN-DMN sum sel           REST1  0.0049 (p 0.83)   REST2 -0.0226 (p 0.34)   same sign NO    R1-R2  0.0275 (paired p 0.39)
+FPCN-DMN sum L1            REST1 -0.0081 (p 0.72)   REST2 -0.0324 (p 0.16)   same sign yes   R1-R2  0.0243 (paired p 0.44)
+FPCN-DMN sum L2            REST1  0.0760 (p 1.9e-06)   REST2  0.0904 (p 4.3e-09)   same sign yes   R1-R2 -0.0144 (paired p 0.5)
+FPCN-DMN sum L3            REST1  0.0153 (p 0.27)   REST2  0.0015 (p 0.92)   same sign yes   R1-R2  0.0138 (paired p 0.47)
+FPCN-DMN sum L4            REST1 -0.0127 (p 0.24)   REST2 -0.0234 (p 0.032)   same sign yes   R1-R2  0.0107 (paired p 0.48)
+FPCN-DMN sum L5            REST1 -0.0088 (p 0.28)   REST2 -0.0025 (p 0.78)   same sign yes   R1-R2 -0.0063 (paired p 0.61)
+
+SN-DMN sum sel             REST1 -0.1004 (p 2.9e-05)   REST2 -0.0654 (p 0.0056)   same sign yes   R1-R2 -0.0350 (paired p 0.31)
+SN-DMN sum L1              REST1 -0.1279 (p 7.7e-08)   REST2 -0.0874 (p 0.00022)   same sign yes   R1-R2 -0.0405 (paired p 0.24)
+SN-DMN sum L2              REST1  0.1702 (p 4.7e-22)   REST2  0.1459 (p 3.5e-17)   same sign yes   R1-R2  0.0243 (paired p 0.33)
+SN-DMN sum L3              REST1 -0.0303 (p 0.04)   REST2 -0.0344 (p 0.019)   same sign yes   R1-R2  0.0041 (paired p 0.85)
+SN-DMN sum L4              REST1  0.0042 (p 0.74)   REST2  0.0020 (p 0.88)   same sign yes   R1-R2  0.0022 (paired p 0.91)
+SN-DMN sum L5              REST1 -0.0224 (p 0.043)   REST2  0.0071 (p 0.51)   same sign NO    R1-R2 -0.0295 (paired p 0.054)
+
+Hub quantity (|SN->FPCN|+|SN->DMN|) minus (|FPCN->SN|+|DMN->SN|):
+hub sel                    REST1  0.1015 (p 5.6e-05)   REST2  0.1067 (p 2e-05)   same sign yes   R1-R2 -0.0053 (paired p 0.88)
+hub L1                     REST1  0.0939 (p 0.00017)   REST2  0.1041 (p 2.8e-05)   same sign yes   R1-R2 -0.0102 (paired p 0.78)
+hub L2                     REST1  0.0558 (p 0.0059)   REST2  0.0652 (p 0.0016)   same sign yes   R1-R2 -0.0094 (paired p 0.75)
+hub L3                     REST1  0.0455 (p 0.0099)   REST2  0.0429 (p 0.016)   same sign yes   R1-R2  0.0026 (paired p 0.92)
+hub L4                     REST1  0.0445 (p 0.004)   REST2  0.0290 (p 0.065)   same sign yes   R1-R2  0.0156 (paired p 0.48)
+hub L5                     REST1  0.0310 (p 0.0093)   REST2  0.0338 (p 0.003)   same sign yes   R1-R2 -0.0027 (paired p 0.87)

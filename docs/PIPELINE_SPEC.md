@@ -7,6 +7,17 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-29 — no-deconvolution variant added (Section 15.19).** `run_nodeconv_variant.py` was
+added (Section 12). It is the without-deconvolution arm of registered robustness item H6(a),
+restricted to the reliability, group-mean and H1 checks of 15.14b and 15.18. It uses stored
+parcellated BOLD and needs no raw HCP data. It changes no registered rule.
+
+**2026-10-29 — group means by session reported (Section 15.18).** `qc_group_mean_sessions.py`
+was run on the per-subject file of the fixed-lag diagnostic and wrote
+`docs/qc_group_mean_report.txt`. The group means of the lagged coefficients agreed in sign
+between REST1 and REST2 on the paths and lags that were large in either session. No exclusion,
+feature or registered analysis was changed.
+
 **2026-10-29 — H1 run and group-mean follow-up (Section 15.18).** `run_h1.py` was run once on
 N = 864 and wrote `docs/h1_results.json`. The SN→DMN, DMN→SN and FPCN→SN coefficients and the hub
 quantity were significant after Holm correction; FPCN→DMN (the suppression test), SN→FPCN
@@ -357,6 +368,8 @@ pipeline/
   test_h1_and_diagnostic.py   (synthetic-data checks for run_h1.py and qc_fixed_lag_diagnostic.py)
   qc_group_mean_sessions.py   (post hoc group means by session, Section 15.18 -> docs/qc_group_mean_report.txt)
   test_group_mean.py          (synthetic-data checks for qc_group_mean_sessions.py)
+  run_nodeconv_variant.py     (post hoc without-deconvolution arm of H6(a): reliability, group means, H1, Section 15.19 -> docs/nodeconv_*_report.txt)
+  test_nodeconv.py            (synthetic-data checks for run_nodeconv_variant.py)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -426,6 +439,11 @@ test; `run_h1.py` and the diagnostic were unchanged. The diagnostic was run on r
 `c2a3ad984fb3c1916b57a1d06a7dc6324c557f38d09e3ea21ba72577c1b9ccd3`;
 `test_group_mean.py`
 `20078c8262608b97a16320d3fd765438476714de41f99b9fede65f6180d3da26`.
+Its output `docs/qc_group_mean_report.txt` (SHA-256 `9d355d7ba430bd9ad2dd94b8073b5ba382df67019cfe293dc4874b3853d65cb9`) was hashed on 2026-10-29.
+No-deconvolution variant (2026-10-29, SHA-256): `run_nodeconv_variant.py`
+`f55b206c14e17d5e97a8ca7e70dfd09927c95c9345cf1f1ca481f09195e776e1`;
+`test_nodeconv.py`
+`6f91e7ed6e5037a37fd68e76cfe7e4fe51e8c824783a2cdf7a033a1d114e6289`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -977,7 +995,7 @@ the reciprocal paths belongs to H1. The hub quantity is built from absolute valu
 contain estimation noise (the diagnostic above found the coefficients mostly noise within
 sessions), so the size of |out| − |in| also depends on how much noise each path carries. The
 H1 tests do not need the between-subject agreement that was absent, because they test the
-group mean, and whether those means agree across sessions is examined next.
+group mean, and whether those means agree across sessions is examined below.
 
 **Group-mean follow-up.** `qc_group_mean_sessions.py` (SHA-256 in Section 12) reads the local
 per-subject file `docs/qc_fixed_lag_report_subjects.csv` written by the diagnostic. For each
@@ -986,3 +1004,64 @@ reports the group mean and its one-sample test in REST1 and in REST2, and the pa
 REST1 − REST2 difference. It reports the same for the reciprocal asymmetry (A→B minus B→A) and
 sum of each pair, and for the H1 hub quantity. No result is corrected for multiplicity and none
 changes a registered analysis.
+
+**Group-mean results (run 2026-10-29, N = 864; `docs/qc_group_mean_report.txt`).** All
+statements are uncorrected and descriptive.
+- *Frozen selected coefficient.* SN→DMN was −0.044 (p 0.0065) in REST1 and −0.027 (p 0.092) in
+  REST2; DMN→SN −0.057 (p 3.2e-4) and −0.038 (p 0.014); FPCN→SN 0.019 (p 0.16) and 0.032
+  (p 0.019). The three means kept their sign across sessions, and the paired REST1 − REST2
+  differences had p ≥ 0.40. The other three paths had |mean| ≤ 0.026 with p ≥ 0.12. These session means differ
+  in size from the 4,800-frame means of H1.
+- *Raw MCI by lag.* Between SN and DMN the lag-1 mean was negative in both directions and both
+  sessions (SN→DMN −0.070 and −0.044; DMN→SN −0.058 and −0.043; p ≤ 0.0036) and the lag-2 mean was
+  positive (SN→DMN 0.091 and 0.073; DMN→SN 0.079 and 0.073; p ≤ 4e-9). SN→FPCN at lag 2 was −0.091 and −0.068 (p ≤ 3.7e-8).
+  DMN→FPCN at lag 2 was 0.049 and 0.041 and FPCN→DMN at lag 2 0.027 and 0.050. Of the 30 path × lag means, one differed between
+  sessions at p < 0.01 (FPCN→SN lag 2: −0.019 in REST1, +0.021 in REST2, paired p 0.0054).
+- *Asymmetry.* At lag 1 the reciprocal asymmetry of every pair had |mean| ≤ 0.013 (p ≥ 0.42). One
+  asymmetry was significant in both sessions: SN–FPCN at lag 2 (SN→FPCN minus FPCN→SN −0.073 and
+  −0.089; p 5.3e-6 and 6.6e-8), which arises from the negative SN→FPCN mean at lag 2. No other
+  asymmetry reached p < 0.05 in either session (36 asymmetry tests were run per session set).
+- *Hub quantity.* With the selected coefficient it was 0.1015 (p 5.6e-5) in REST1 and 0.1067
+  (p 2e-5) in REST2, and with the raw MCI value it was positive at all five lags in both sessions
+  (0.029 to 0.104).
+
+Reading: the group means that H1 found significant are not a one-session result. They are
+group-level features of these series that recur in both sessions, while individual coefficients
+do not recur (15.14b and the diagnostic above). The sign of the SN–DMN coefficients reverses
+between lag 1 (negative) and lag 2 (positive), so the frozen min-p rule, which takes whichever
+lag has the smallest p in each subject, averages opposite-signed lags and gives smaller means
+than either lag alone. The SN–DMN coefficients were negative at lag 1 in both directions with
+no asymmetry, a symmetric pattern that does not indicate a direction. The hub quantity was
+positive at every lag, including lag 1 where the signed asymmetries were about zero, so it
+arises from the size of the coefficients, not from a signed difference between directions. The
+coefficients that leave SN had larger between-subject SDs (0.241 and 0.218) than those that
+enter it (0.201 and 0.208) in 15.14a; whether that dispersion difference accounts for the hub
+was not tested. The data do not identify what produces the group-level lag structure.
+
+### 15.19 No-deconvolution variant (post hoc, exploratory; the without-deconvolution arm of H6(a))
+
+**Why.** 15.14b and 15.18 found the individual EC coefficients unreliable across sessions at every
+lag, and found group means with a sign that reverses between lag 1 and lag 2 and that recur in
+both sessions. The data do not say whether this structure belongs to the neural signal or to the
+HRF deconvolution and network averaging that produced the series. H6(a) in the registration
+compares analyses with and without deconvolution; `run_nodeconv_variant.py` (SHA-256 in
+Section 12) runs the part of that comparison that bears on these findings. It does not rerun
+H2–H5, whose gate is closed (15.17).
+
+**Method.** The four stored parcellated BOLD runs of each subject (`bold/REST{1,2}_{LR,RL}_1200x300.npy`,
+the input that rsHRF received) are z-scored per parcel within each run, concatenated in the order
+REST1_LR, REST1_RL, REST2_LR, REST2_RL (4,800 × 300), and averaged within each network
+(unweighted) with the column indices given by the row order of the frozen mapping CSV. For every
+subject the same indices applied to the stored deconvolved matrix must reproduce the stored
+`network_averaged_SN_FPCN_DMN.npy` (absolute tolerance 1e-8); the run stops before writing
+anything if one subject fails. The frozen PCMCI call is run on REST1 (2,400 frames), on REST2
+(2,400 frames) and on all 4,800 frames. The script reports (i) the REST1–REST2 reliability at
+each lag with the statistics and the positive control of 15.18, (ii) the group means by session
+of 15.18, (iii) the H1 tests of 15.11 on the 4,800-frame selected coefficients, and (iv) the
+Pearson correlation across subjects between the no-deconvolution and deconvolved values of the
+same session and path. It checks the SHA-256 of `run_pcmci.py`, `qc_fixed_lag_diagnostic.py`,
+`qc_group_mean_sessions.py` and `run_h1.py`, stops if the output exists, and reads no outcome,
+covariate or FC column. The z-scoring and the unweighted mean are the choices of this script; the
+registration does not fix them for the no-deconvolution series. The script is run first on the
+150-subject subset flagged `in_subset150` in the diagnostic file (seed 20261030) and then, if
+that is run, on all 864 subjects. It changes no registered rule and no result recorded in 15.17.
