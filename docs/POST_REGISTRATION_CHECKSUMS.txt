@@ -33,6 +33,12 @@ f55b206c14e17d5e97a8ca7e70dfd09927c95c9345cf1f1ca481f09195e776e1 E:\Projects\hcp
 c4c3f0f1356c966277d535a52d6a17df3fcb45407f2b1d49c0732b528bf44058 E:\Projects\hcp-rshrf-network-dynamics\docs\nodeconv_subset_report.txt
 4a15fa0570a6c1112a464daec8b77bdf19168c4cdf7f953bffff6bbee3d255e1 E:\Projects\hcp-rshrf-network-dynamics\pipeline\qc_nodeconv_fc_relation.py
 30414a6e7194cb5f4048d48141c78cd56a3ee4dfc670768d1bdc776a67cbc046 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_nodeconv_fc.py
+fdbadc2736a3a4308137c491067b3d2763c8df15939ab54834acf66b9ca02f5b E:\Projects\hcp-rshrf-network-dynamics\docs\nodeconv_subset_fc_relation.txt
+c8b61f8fc89a89c97b22194c1c2d7a89b7f9a786ff2b8f1f1b4820f0e2181d29 E:\Projects\hcp-rshrf-network-dynamics\docs\nodeconv_all_report.txt
+1c4b6e99bd8d6fcad18d884b933d852ea42d43b77f7ecb100c44aa833f13a92d E:\Projects\hcp-rshrf-network-dynamics\pipeline\make_nodeconv_fc.py
+88003cf261ccb7de61e071ab2b6ff5b8575a3d42aa4bd9882eca72f651925430 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_h6a_h3.py
+3843234a30d2175cdd84089c0eb9b38dd07ab809b5aafae78e7ed539d63f5be5 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_h6a.py
+
 
 
 

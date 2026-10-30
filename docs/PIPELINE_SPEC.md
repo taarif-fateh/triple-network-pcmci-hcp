@@ -7,6 +7,11 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-29 — H6(a) specified for H3 (Section 15.20).** The no-deconvolution H3 sensitivity analysis
+of registered item H6(a) was specified, with its features, procedure, decision rule and reporting rules,
+before any outcome was related to a no-deconvolution feature. `make_nodeconv_fc.py`,
+`run_h6a_h3.py` and `test_h6a.py` were added (Section 12). The primary H3 result and gate (15.17) are not changed.
+
 **2026-10-29 — no-deconvolution variant run on all 864 subjects and FC-relation check (Section 15.19).**
 `run_nodeconv_variant.py` was run on all 864 subjects (mapping check passed for every subject) and
 `qc_nodeconv_fc_relation.py` on the 150-subject subset. The lagged coefficients of the
@@ -388,6 +393,9 @@ pipeline/
   test_nodeconv.py            (synthetic-data checks for run_nodeconv_variant.py)
   qc_nodeconv_fc_relation.py  (post hoc: no-deconvolution coefficients against zero-lag FC, Section 15.19 -> docs/nodeconv_*_fc_relation.txt)
   test_nodeconv_fc.py         (synthetic-data checks for qc_nodeconv_fc_relation.py)
+  make_nodeconv_fc.py         (no-deconvolution FC edges for H6(a), Section 15.20 -> docs/nodeconv_fc_864.csv, local only)
+  run_h6a_h3.py               (H6(a): H3 on no-deconvolution features; writes docs/h6a_h3_results.json once)
+  test_h6a.py                 (synthetic-data checks for make_nodeconv_fc.py and run_h6a_h3.py)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -469,6 +477,14 @@ It was run on the 150-subject subset on 2026-10-29. FC-relation follow-up (2026-
 `30414a6e7194cb5f4048d48141c78cd56a3ee4dfc670768d1bdc776a67cbc046`.
 The subset report `docs/nodeconv_subset_report.txt` (SHA-256 `c4c3f0f1356c966277d535a52d6a17df3fcb45407f2b1d49c0732b528bf44058`) was hashed on 2026-10-29. The FC-relation
 check was run on the subset and the no-deconvolution variant on all 864 subjects on 2026-10-29.
+The reports `docs/nodeconv_subset_fc_relation.txt` (SHA-256 `fdbadc2736a3a4308137c491067b3d2763c8df15939ab54834acf66b9ca02f5b`)
+and `docs/nodeconv_all_report.txt` (SHA-256 `c8b61f8fc89a89c97b22194c1c2d7a89b7f9a786ff2b8f1f1b4820f0e2181d29`) were hashed on 2026-10-29.
+H6(a) scripts (2026-10-29, SHA-256): `make_nodeconv_fc.py`
+`1c4b6e99bd8d6fcad18d884b933d852ea42d43b77f7ecb100c44aa833f13a92d`;
+`run_h6a_h3.py`
+`88003cf261ccb7de61e071ab2b6ff5b8575a3d42aa4bd9882eca72f651925430`;
+`test_h6a.py`
+`3843234a30d2175cdd84089c0eb9b38dd07ab809b5aafae78e7ed539d63f5be5`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1174,3 +1190,51 @@ haemodynamic responses, which the deconvolution is meant to remove; these data d
 neural influence. Every path was negative at lag 1 and the reciprocal sums were more reliable than the asymmetries. The H1
 pattern in this series, which includes the hub and the FPCN→DMN suppression, is reported as exploratory and does not
 replace the H1 result of 15.18 or the H2/H3 results of 15.17.
+
+### 15.20 H6(a): the H3 test without HRF deconvolution (specified 2026-10-29, before any outcome was related to a no-deconvolution feature)
+
+**Basis.** The registration lists H6(a), with versus without HRF deconvolution, as a robustness
+comparison for the H3–H5 pattern, and makes H3 the gatekeeper for H4 and H5 (15.10). 15.17 recorded
+that H3 was not met and the gate is closed on the primary (deconvolved) features. 15.19 found that the
+deconvolved coefficients had no reliable between-subject differences while the no-deconvolution
+coefficients did. This section specifies the no-deconvolution H3 test. It is a sensitivity comparison and
+cannot change the primary result or the gate.
+
+**Scope.** Only the H3 test is run, on the full sample. H2, H4, H5 and the split halves are not run under
+the no-deconvolution condition, and no no-deconvolution estimate is presented as confirmatory for any of them.
+
+**Features.** FC: the three Fisher-z edges (SN–FPCN, FPCN–DMN, SN–DMN) of the no-deconvolution network
+series over the 4,800 concatenated frames, made by `make_nodeconv_fc.py` (SHA-256 in Section 12). The
+script first requires its FC function to reproduce the `fc_*` columns of the analysis table from the
+stored deconvolved series. EC: the six frozen min-p selected coefficients of the 4,800-frame
+no-deconvolution series (`ec_*` columns of `docs/nodeconv_all_report_subjects.csv`, written by
+`run_nodeconv_variant.py`). The series are built as in 15.19. Both feature files are hashed and the hashes
+are recorded in `docs/POST_REGISTRATION_CHECKSUMS.txt` before `run_h6a_h3.py` is run; the script aborts if
+either differs. The feature files are local only (`*.csv`). Model 1 uses the three FC edges; Model 2 uses
+the three FC edges and the six EC coefficients.
+
+**Procedure.** Sample N = 864; outcome DCCS; covariates, residualisation, nested ridge cross-validation,
+λ grid, seeds, 10 CV repeats, 1,000 permutations of the registered null and of the Freedman–Lane
+companion, outliers included and excluded: as in 15.3–15.10, using the frozen `analysis_core.py` and
+`permutation_driver.py`, whose hashes the script checks. The script reads `subject`, `sex`, `age_band`,
+`mean_fd_all`, `pmat24` and `dccs` from the analysis table and no other column. It stops if the output file
+exists. The run is made once; any rerun is logged in this section with its reason.
+
+**Decision and reporting rules.** The no-deconvolution H3 passes if, in both the outliers-included and
+outliers-excluded runs, the registered one-tailed p-value is below 0.05 and ΔR² is at least 0.02 (the rule
+of the primary gate). The Freedman–Lane p-value is reported as the companion; a statement that EC adds
+predictive value beyond FC would require it below 0.05 in both runs, as in 15.10.
+- If the no-deconvolution H3 is not met, the report states that the predicted improvement did not
+  emerge under either processing condition.
+- If it is met, the report states that the H3 result depends on the deconvolution choice, and does not
+  describe this as confirming or rescuing the primary H3, which remains not met.
+- The gate of 15.10 stays closed whatever the result. H4 and H5 stay uninterpreted. Any estimate
+  obtained under the no-deconvolution condition is labelled as a sensitivity result.
+- The Model 1 R² of this run is reported but is not an H2 test and is not compared with the H2 result of 15.17 as one.
+
+**Limits stated in advance.** 15.19 found the no-deconvolution coefficients strongly related to the FC of
+the same pair (r up to 0.86 for the SN–DMN sum), so Model 2 adds features that overlap Model 1; ridge regression
+handles the collinearity but the added ΔR² can be small. The calibration of 15.16a applies unchanged: a true ΔR² of 0.02
+would meet the criterion in about half of datasets, so a result that does not meet it does not exclude effects
+below 0.02. The no-deconvolution features were examined at group level and in reliability and FC analyses before
+this section was written (15.19); no outcome column was read in those analyses.
