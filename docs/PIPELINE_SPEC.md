@@ -7,6 +7,10 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-30 — H6(a) H3 run executed (Section 15.20).** `run_h6a_h3.py` was run once on N = 864 with the
+no-deconvolution features and wrote `docs/h6a_h3_results.json`. The H3 criterion was not met in
+either outlier variant. The primary H3 result and the closed gate (15.17) are unchanged.
+
 **2026-10-29 — H6(a) specified for H3 (Section 15.20).** The no-deconvolution H3 sensitivity analysis
 of registered item H6(a) was specified, with its features, procedure, decision rule and reporting rules,
 before any outcome was related to a no-deconvolution feature. `make_nodeconv_fc.py`,
@@ -485,6 +489,13 @@ H6(a) scripts (2026-10-29, SHA-256): `make_nodeconv_fc.py`
 `88003cf261ccb7de61e071ab2b6ff5b8575a3d42aa4bd9882eca72f651925430`;
 `test_h6a.py`
 `3843234a30d2175cdd84089c0eb9b38dd07ab809b5aafae78e7ed539d63f5be5`.
+H6(a) feature files (2026-10-30, SHA-256; local only, hashed before the run): `docs/nodeconv_fc_864.csv`
+`97ecdc80f44365941f9043695fed5945a303216e52806dc129c0941906a615e2`;
+`docs/nodeconv_all_report_subjects.csv`
+`ecdc10cbd0c6b579791a9bd24fd437bb474852aef0537bcdac31a087a85cc21b`.
+`docs/h6a_h3_results.json` (SHA-256, 2026-10-30) `85df75e913097b969d50007a19878f08da3d52da9f3de7567650673487887c53`.
+`run_h6a_h3.py` was run once on real data on 2026-10-30 (Section 15.20); it checked the hashes of
+`analysis_core.py`, `permutation_driver.py` and both feature files before reading an outcome.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1238,3 +1249,23 @@ handles the collinearity but the added ΔR² can be small. The calibration of 15
 would meet the criterion in about half of datasets, so a result that does not meet it does not exclude effects
 below 0.02. The no-deconvolution features were examined at group level and in reliability and FC analyses before
 this section was written (15.19); no outcome column was read in those analyses.
+
+**Result (run 2026-10-30, once, N = 864; `docs/h6a_h3_results.json`).** 1,000 permutations per null,
+10 CV repeats. R² values are pooled out-of-fold, averaged over repeats; p-values are one-tailed, (1 + #)/1,001.
+
+| Outliers | R² Model 1 (FC) | R² Model 2 (FC + EC) | ΔR² | H3 registered p | H3 Freedman–Lane p |
+|---|---:|---:|---:|---:|---:|
+| included | 0.0016 | 0.0001 | −0.0015 | 0.815 | 0.570 |
+| excluded | 0.0018 | −0.0005 | −0.0023 | 0.947 | 0.691 |
+
+The H3 criterion (p < 0.05 and ΔR² ≥ 0.02 in both variants) is not met: ΔR² was negative in both and
+far below 0.02. The Freedman–Lane p-values were 0.570 and 0.691, so the statement that EC adds
+predictive value beyond FC is not made. The predicted improvement did not emerge under either processing
+condition (deconvolved, 15.17; no deconvolution, this run). Model 1 R² of the no-deconvolution FC edges was
+about 0.002 in both variants; it is reported for completeness and is not an H2 test (15.20). The gate of 15.10 stays
+closed and H4 and H5 stay uninterpreted. The calibration of 15.16a applies: a true ΔR² of 0.02 would meet the
+criterion in about half of datasets, so the result does not exclude effects below 0.02.
+
+Reading: the no-deconvolution EC coefficients agreed across sessions (15.19) but did not predict DCCS
+beyond the three FC edges. Reliability of a feature across sessions was therefore not sufficient for it to add
+prediction of this outcome, and 15.19 found the reliable part of the coefficients to overlap the FC edges.

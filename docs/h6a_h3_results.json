@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "started": "2026-10-30 12:21:57",
+    "B": 1000,
+    "repeats": 10,
+    "jobs": 8,
+    "n": 864,
+    "sha256": {
+      "analysis_core": "c451932b31dadd9633722e18a928eedc6f78a62b04ad1cb85422bcc9f583fb33",
+      "permutation_driver": "f75d6fce32df51c55ee92a56e4221b31816c9578230b21068e7d2483787bfd9e",
+      "run_h6a_h3": "88003cf261ccb7de61e071ab2b6ff5b8575a3d42aa4bd9882eca72f651925430",
+      "nodeconv_fc": "97ecdc80f44365941f9043695fed5945a303216e52806dc129c0941906a615e2",
+      "nodeconv_ec": "ecdc10cbd0c6b579791a9bd24fd437bb474852aef0537bcdac31a087a85cc21b",
+      "analysis_table": "9b0fd0332dcef95827d0551d7b7730723b0c0fde793fc1b53e55783e6ef1e514"
+    }
+  },
+  "analyses": {
+    "outliers_included": {
+      "observed": {
+        "delta": -0.0014815831795120693,
+        "r": 0.04139437971512758,
+        "r2_m1": 0.0015686913546681502,
+        "r2_m2": 8.710817515608093e-05
+      },
+      "h3_registered_p": 0.8151848151848152,
+      "h3_freedman_lane_p": 0.5704295704295704,
+      "h3_criterion_delta_ge_0p02": false,
+      "h3_pass_registered": false,
+      "lambda_edges": {
+        "model1": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.02,
+          "between": 0.98
+        },
+        "model2": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.03,
+          "between": 0.97
+        },
+        "mean_drop_share": 0.0
+      },
+      "seconds": 402
+    },
+    "outliers_excluded": {
+      "observed": {
+        "delta": -0.002270595455880142,
+        "r": 0.05018539622475084,
+        "r2_m1": 0.0018081906822411732,
+        "r2_m2": -0.00046240477363896916
+      },
+      "h3_registered_p": 0.9470529470529471,
+      "h3_freedman_lane_p": 0.6913086913086913,
+      "h3_criterion_delta_ge_0p02": false,
+      "h3_pass_registered": false,
+      "lambda_edges": {
+        "model1": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.02,
+          "between": 0.98
+        },
+        "model2": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.04,
+          "between": 0.96
+        },
+        "mean_drop_share": 0.08037584407764356
+      },
+      "seconds": 898
+    }
+  },
+  "decision": {
+    "h6a_h3_pass": false,
+    "rule": "both outlier versions pass on N=864 (same rule as the primary gate, 15.10)",
+    "freedman_lane_both_below_0p05": false,
+    "primary_gate_unchanged": "the primary H3 gate of 15.17 stays closed whatever this result is"
+  }
+}
