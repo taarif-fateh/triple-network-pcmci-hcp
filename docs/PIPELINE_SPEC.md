@@ -7,6 +7,12 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-31 — H6(e), motion-adjustment and sex-stratified H3 variants specified (Section 15.22).** Four registered
+robustness analyses that use the primary features and the frozen analysis code were specified before any outcome was
+related to them: the structural-flag sensitivity sample (N = 820), the outcome adjustment without mean FD, and the
+female-only and male-only samples. `run_h6_variants.py` and `test_h6_variants.py` were added (Section 12). The primary
+H3 result and the closed gate are unchanged.
+
 **2026-10-31 — H6(b) parcel-level CPM run executed (Section 15.21).** `run_h6b_cpm.py` was run once on N = 864 and wrote
 `docs/h6b_cpm_results.json`. The H2-type criterion was not met. With H6(c) (REST1-only, REST2-only) and H6(d) (halves,
 15.17), the registered H6 comparisons are complete for the items specified in 15.21. The primary H3 result and the
@@ -423,6 +429,8 @@ pipeline/
   run_h6c_h3.py              (H6(c): H3 on REST1-only and REST2-only; writes docs/h6c_h3_results.json once)
   run_h6b_cpm.py             (H6(b): parcel-level CPM FC prediction; writes docs/h6b_cpm_results.json once)
   test_h6bc.py               (synthetic-data checks for the three H6(b)/(c) scripts)
+  run_h6_variants.py         (H6(e), motion-dropped, sex-stratified H3 on the primary features; one single-use docs/h6x_<variant>_results.json per variant)
+  test_h6_variants.py        (synthetic-data checks for run_h6_variants.py)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -540,6 +548,11 @@ real data and passed its reproduction checks): `docs/session_fc_864.csv`
 `docs/h6b_cpm_results.json` (SHA-256, 2026-10-31) `d7fe2efc83cdc824991cf1ff23ab389fa5a49b6ed8c0c86d1b3d3fc13b889e83`.
 `run_h6b_cpm.py` was run once on real data on 2026-10-31 (Section 15.21); it checked the hashes of `analysis_core.py`,
 `permutation_driver.py`, the session csv and the parcel matrix before reading an outcome.
+H6(e)/motion/sex-stratified scripts (2026-10-31, SHA-256, hashed after the tests passed and before any run): `run_h6_variants.py`
+`7e963409f32f128ec1afc127d44550c68d6dab0ab7351318f26a84ba1cba3aa4`;
+`test_h6_variants.py`
+`8decc9f5f80a2fcc8e872b7c1e5057a3e4947d99789b649403f15a8ee33a9189`.
+The analysis table holds 44 subjects with `structural_qc_flag` True and 820 with False; 463 female and 401 male (checked before the runs, flag and sex columns only).
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1424,3 +1437,36 @@ outliers excluded, 15.17; REST1-only, outliers excluded, by-product above), none
 15.10 stays closed; H4 and H5 stay uninterpreted. Not run: the deconvolution-algorithm comparison (Wiener versus
 Fourier), the sex-stratified analyses, the H6(e) structural-flag sensitivity re-run, the motion-covariate variants
 and the whole-connectome CPM replication check, all listed in the registration.
+
+
+### 15.22 H6(e), motion-adjustment variant and sex-stratified H3 (specified 2026-10-31, before any outcome was related to these samples)
+
+**Basis.** The registration lists, under Reliability and Robustness Testing, H6(e) (H3-H5 re-run without subjects carrying
+HCP QC_Issue code A and/or B, N = 820), motion (mean FD) as an additional covariate beyond the standard adjustment set,
+and sex-stratified sub-analyses (female N about 460, male N about 390). H3 is the gatekeeper (15.10) and its gate is
+closed on the primary analysis (15.17); these analyses are sensitivity checks of H3, reported without a gate and without
+multiplicity correction. H4 and H5 are not run (15.10). They cannot change the primary result.
+
+**Common procedure.** Primary (deconvolved, 4-run) features: the three `fc_*` and six `ec_*` columns of the analysis table.
+Outcome DCCS; the registered covariates unless stated; in-fold residualisation, nested ridge CV, 1,000 permutations of the
+registered null and of the Freedman-Lane companion, 10 CV repeats, outliers included and excluded, all through the frozen
+`analysis_core.py` and `permutation_driver.py` (hashes checked before reading an outcome). `run_h6_variants.py` runs one variant
+per call and writes one single-use file per variant. The decision rule is that of 15.10: both outlier versions with registered
+p < 0.05 and delta R2 >= 0.02.
+
+**Variants.** `h6e`: the 864 subjects without `structural_qc_flag`; the script stops unless exactly 44 are flagged, giving N = 820.
+`motion_drop`: all 864 with `mean_fd_all` removed from the outcome adjustment set (the second motion run of 15.2), implemented
+by passing a zero column to `build_covariates`, whose pseudo-inverse residualisation assigns it a zero coefficient (15.1).
+`sex_F`, `sex_M`: one sex each; the constant sex column is handled in the same way, a stratum under 300 subjects stops the
+script, and the stratum sizes are stored. Age band 36+ (6 subjects overall) can be empty within a fold or stratum; it receives
+a zero coefficient (15.7). The first motion variant of 15.2 (features residualised on `mean_fd_all` and its square within
+training folds) changes the model code and is specified separately.
+
+**Reading rules.** A variant meeting the H3 criterion is described as "the result depends on this sample or adjustment choice",
+not as rescuing the primary H3. A variant not meeting it is described as agreeing with the primary result. A true delta R2 of
+0.02 meets the criterion in about half of datasets at N = 864 (15.16a) and in fewer at the smaller sample sizes here, so a null
+result in the sex strata and in the N = 820 sample does not exclude effects below 0.02. The H2-type r and p returned by the script
+are stored as a by-product and carry no claim.
+
+**Testing.** `test_h6_variants.py` uses synthetic subjects: sample selection and its count checks, flag parsing, the zero-column
+equivalence to dropping the covariate, a planted effect detected, and single-use and hash guards.

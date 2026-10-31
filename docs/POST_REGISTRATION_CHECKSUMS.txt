@@ -48,6 +48,26 @@ b846f83c6c626c6e030ddec107075d79938da3d20299c2a69b30a4d65ab30c35 E:\Projects\hcp
 115ec698296208be614276f5ed77f5e74ba4cc19381e087d1c232c0cc8e9c295 E:\Projects\hcp-rshrf-network-dynamics\docs\session_fc_864.csv
 93fcf28926a727fada9a0505d9175ca61a103660440215e74f13531cec6b5ad6 E:\HCP\h6b\parcel_fc_864.npy
 fb10fdb3704deabe315b3e1cb74419444b0c2151d5cbd7c5739f9e849e10ff8f E:\Projects\hcp-rshrf-network-dynamics\docs\qc_fixed_lag_report_subjects.csv
+f54ae038efd4c16a48d47bb42ff8865d6d5754ef6fc7d912325143b51de2a47f E:\Projects\hcp-rshrf-network-dynamics\docs\h6c_h3_results.json
+d7fe2efc83cdc824991cf1ff23ab389fa5a49b6ed8c0c86d1b3d3fc13b889e83 E:\Projects\hcp-rshrf-network-dynamics\docs\h6b_cpm_results.json
+7e963409f32f128ec1afc127d44550c68d6dab0ab7351318f26a84ba1cba3aa4 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_h6_variants.py
+8decc9f5f80a2fcc8e872b7c1e5057a3e4947d99789b649403f15a8ee33a9189 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_h6_variants.py
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
