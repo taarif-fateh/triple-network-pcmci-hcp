@@ -7,6 +7,10 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-31 — H6(e), motion-dropped and sex-stratified H3 runs executed (Section 15.22).** `run_h6_variants.py` was run
+once per variant (`h6e`, `motion_drop`, `sex_F`, `sex_M`) and wrote one results file each. The H3 criterion was not met in
+any variant. The primary H3 result and the closed gate (15.17) are unchanged.
+
 **2026-10-31 — H6(e), motion-adjustment and sex-stratified H3 variants specified (Section 15.22).** Four registered
 robustness analyses that use the primary features and the frozen analysis code were specified before any outcome was
 related to them: the structural-flag sensitivity sample (N = 820), the outcome adjustment without mean FD, and the
@@ -553,6 +557,14 @@ H6(e)/motion/sex-stratified scripts (2026-10-31, SHA-256, hashed after the tests
 `test_h6_variants.py`
 `8decc9f5f80a2fcc8e872b7c1e5057a3e4947d99789b649403f15a8ee33a9189`.
 The analysis table holds 44 subjects with `structural_qc_flag` True and 820 with False; 463 female and 401 male (checked before the runs, flag and sex columns only).
+Results files (SHA-256, 2026-10-31; each variant run once): `docs/h6x_h6e_results.json`
+`1cb04890b2f24248e4b7889b7c98eb435e5cfd023c40cc72b367076dc9aa282d`;
+`docs/h6x_motion_drop_results.json`
+`765f5e85f913c1b77aa5fd26cba6c1c2306ce5bbce0b4ef5f84b15f783deb451`;
+`docs/h6x_sex_F_results.json`
+`927589370f8b7aeaa3343c0fd35326dba380563e0415cc023339dac207ffe099`;
+`docs/h6x_sex_M_results.json`
+`abe0148043696d766abcb3dc9415b68129aa0f6fcaa43dfb627f1e0deceab64c`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1470,3 +1482,36 @@ are stored as a by-product and carry no claim.
 
 **Testing.** `test_h6_variants.py` uses synthetic subjects: sample selection and its count checks, flag parsing, the zero-column
 equivalence to dropping the covariate, a planted effect detected, and single-use and hash guards.
+
+**Results (run 2026-10-31, each variant once; `docs/h6x_<variant>_results.json`).** 1,000 permutations per null, 10 CV repeats;
+R2 values are pooled out-of-fold, averaged over repeats; p-values are one-tailed, (1 + #) / 1,001.
+
+| Variant | N | Outliers | R2 Model 1 (FC) | R2 Model 2 (FC + EC) | delta R2 | H3 registered p | H3 Freedman-Lane p |
+|---|---:|---|---:|---:|---:|---:|---:|
+| H6(e), flagged subjects removed | 820 | included | -0.0017 | -0.0015 | 0.0002 | 0.375 | 0.241 |
+| H6(e), flagged subjects removed | 820 | excluded | -0.0024 | -0.0026 | -0.0002 | 0.556 | 0.324 |
+| Mean FD removed from adjustment | 864 | included | 0.0033 | -0.0013 | -0.0047 | 0.987 | 0.697 |
+| Mean FD removed from adjustment | 864 | excluded | 0.0026 | -0.0018 | -0.0044 | 0.989 | 0.669 |
+| Female only | 463 | included | -0.0008 | 0.0000 | 0.0008 | 0.282 | 0.292 |
+| Female only | 463 | excluded | -0.0012 | -0.0001 | 0.0011 | 0.208 | 0.216 |
+| Male only | 401 | included | 0.0061 | 0.0007 | -0.0054 | 0.956 | 0.484 |
+| Male only | 401 | excluded | -0.0016 | -0.0043 | -0.0027 | 0.859 | 0.402 |
+
+The H3 criterion (p < 0.05 and delta R2 >= 0.02 in both outlier variants) is not met in any of the four variants; the largest
+delta R2 is 0.0011. Each variant agrees with the primary result (15.17). The gate of 15.10 stays closed and H4 and H5 stay
+uninterpreted. The 15.16a calibration applies, and with N = 401 to 463 per stratum the power to detect a delta R2 of 0.02 is
+lower than at N = 864, so the strata do not exclude effects below 0.02.
+
+*By-product.* The H2-type Model 1 correlation and its permutation p, stored by the script although H2 was not a test of these
+runs: H6(e) r = 0.004 (p = 0.149) and -0.005 (p = 0.201); mean FD removed r = 0.059 (p = 0.020) and 0.054 (p = 0.026); female
+r = -0.096 (p = 0.888) and -0.045 (p = 0.719); male r = 0.079 (p = 0.026) and 0.039 (p = 0.063). These carry no claim and no
+multiplicity correction. The primary H2 test was not supported at the registered alpha (r = 0.024, p = 0.091 on the full sample,
+15.17). The pattern across 15.17, 15.21 and this section is a Model 1 correlation between about 0.02 and 0.08 in the samples
+and conditions where it is positive, with pooled R2 at or below 0.006. When mean FD is removed from the outcome adjustment the
+Model 1 r rises from 0.024 to 0.059 on the same 864 subjects; that is consistent with part of the FC-DCCS association in this
+sample running through motion, a reading not tested here.
+
+**Update to the list of unrun items at the end of 15.21.** H6(e), the second motion variant (mean FD removed from adjustment)
+and the sex-stratified analyses were run in this section. Not run at the time of writing: the first motion variant (features
+residualised on mean FD and its square in training folds), the whole-connectome CPM replication check, and the
+deconvolution-algorithm comparison (Wiener versus Fourier).

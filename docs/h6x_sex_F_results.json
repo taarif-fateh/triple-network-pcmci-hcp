@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "variant": "sex_F",
+    "started": "2026-10-31 15:13:13",
+    "B": 1000,
+    "repeats": 10,
+    "jobs": 8,
+    "n": 463,
+    "age_band_counts": {
+      "26-30": 203,
+      "31-35": 185,
+      "22-25": 71,
+      "36+": 4
+    },
+    "sex_counts": {
+      "F": 463
+    },
+    "sha256": {
+      "analysis_core": "c451932b31dadd9633722e18a928eedc6f78a62b04ad1cb85422bcc9f583fb33",
+      "permutation_driver": "f75d6fce32df51c55ee92a56e4221b31816c9578230b21068e7d2483787bfd9e",
+      "run_h6_variants": "7e963409f32f128ec1afc127d44550c68d6dab0ab7351318f26a84ba1cba3aa4",
+      "analysis_table": "9b0fd0332dcef95827d0551d7b7730723b0c0fde793fc1b53e55783e6ef1e514"
+    }
+  },
+  "analyses": {
+    "outliers_included": {
+      "observed": {
+        "delta": 0.0007886450583111327,
+        "r": -0.09579174771326808,
+        "r2_m1": -0.0007886728073052352,
+        "r2_m2": -2.7748994102516633e-08
+      },
+      "h3_registered_p": 0.2817182817182817,
+      "h3_freedman_lane_p": 0.2917082917082917,
+      "h2_p": 0.8881118881118881,
+      "h3_criterion_delta_ge_0p02": false,
+      "h3_pass_registered": false,
+      "lambda_edges": {
+        "model1": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.95,
+          "between": 0.05
+        },
+        "model2": {
+          "lower_edge": 0.0,
+          "upper_edge": 1.0,
+          "between": 0.0
+        },
+        "mean_drop_share": 0.0
+      },
+      "seconds": 363
+    },
+    "outliers_excluded": {
+      "observed": {
+        "delta": 0.0011319139294906576,
+        "r": -0.04529084108014569,
+        "r2_m1": -0.0012356596022710443,
+        "r2_m2": -0.00010374567278038649
+      },
+      "h3_registered_p": 0.2077922077922078,
+      "h3_freedman_lane_p": 0.21578421578421578,
+      "h2_p": 0.7192807192807192,
+      "h3_criterion_delta_ge_0p02": false,
+      "h3_pass_registered": false,
+      "lambda_edges": {
+        "model1": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.82,
+          "between": 0.18
+        },
+        "model2": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.98,
+          "between": 0.02
+        },
+        "mean_drop_share": 0.0667858789891164
+      },
+      "seconds": 824
+    }
+  },
+  "decision": {
+    "h3_pass": false,
+    "rule": "both outlier versions pass (rule of 15.10); reported only, no gate"
+  }
+}
