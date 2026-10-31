@@ -7,6 +7,10 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-31 — H6(b)/H6(c) features built (Section 15.21).** `make_h6_features.py` was run once on N = 864. Its
+reproduction checks (table FC, stored network series) passed for every subject. The session FC file, the parcel FC
+matrix and the diagnostic subjects file were hashed before any outcome was related to them.
+
 **2026-10-30 — H6(b), H6(c) and H6(d) specified (Section 15.21).** The remaining registered robustness items were
 specified before any outcome was related to a session-level or parcel-level feature: H6(c) as the H3 test on
 REST1-only and REST2-only data, H6(b) as the parcel-level FC arm (CPM on 145 parcels), H6(d) as a reading of the
@@ -514,6 +518,13 @@ H6(b)/H6(c) scripts (2026-10-30, SHA-256, hashed after the tests passed and befo
 `09abb3efd707cf9d39ea5110401adfa31a4b10a0e32782037b556400be07d516`;
 `test_h6bc.py`
 `9b60b24e1ea396c5a1da7f393bae24a579f1bf4e87b632902922d6b57c9cf507`.
+H6(b)/H6(c) feature files (2026-10-31, SHA-256; local only, hashed before the runs; `make_h6_features.py` was run once on
+real data and passed its reproduction checks): `docs/session_fc_864.csv`
+`115ec698296208be614276f5ed77f5e74ba4cc19381e087d1c232c0cc8e9c295`;
+`E:\HCP\h6b\parcel_fc_864.npy` (864 x 10,440, outside the repository)
+`93fcf28926a727fada9a0505d9175ca61a103660440215e74f13531cec6b5ad6`;
+`docs/qc_fixed_lag_report_subjects.csv` (the session EC source, first written by the 15.18 diagnostic)
+`fb10fdb3704deabe315b3e1cb74419444b0c2151d5cbd7c5739f9e849e10ff8f`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
