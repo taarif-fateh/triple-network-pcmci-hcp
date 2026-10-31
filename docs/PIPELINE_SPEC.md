@@ -7,6 +7,12 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-30 — H6(b), H6(c) and H6(d) specified (Section 15.21).** The remaining registered robustness items were
+specified before any outcome was related to a session-level or parcel-level feature: H6(c) as the H3 test on
+REST1-only and REST2-only data, H6(b) as the parcel-level FC arm (CPM on 145 parcels), H6(d) as a reading of the
+existing split-half results (15.17). `make_h6_features.py`, `run_h6c_h3.py`, `run_h6b_cpm.py` and `test_h6bc.py` were
+added (Section 12). The primary H3 result and the closed gate are not changed.
+
 **2026-10-30 — H6(a) H3 run executed (Section 15.20).** `run_h6a_h3.py` was run once on N = 864 with the
 no-deconvolution features and wrote `docs/h6a_h3_results.json`. The H3 criterion was not met in
 either outlier variant. The primary H3 result and the closed gate (15.17) are unchanged.
@@ -400,6 +406,10 @@ pipeline/
   make_nodeconv_fc.py         (no-deconvolution FC edges for H6(a), Section 15.20 -> docs/nodeconv_fc_864.csv, local only)
   run_h6a_h3.py               (H6(a): H3 on no-deconvolution features; writes docs/h6a_h3_results.json once)
   test_h6a.py                 (synthetic-data checks for make_nodeconv_fc.py and run_h6a_h3.py)
+  make_h6_features.py        (session FC for H6(c) and 145-parcel FC for H6(b), Section 15.21 -> docs/session_fc_864.csv, E:\HCP\h6b\parcel_fc_864.npy; local only)
+  run_h6c_h3.py              (H6(c): H3 on REST1-only and REST2-only; writes docs/h6c_h3_results.json once)
+  run_h6b_cpm.py             (H6(b): parcel-level CPM FC prediction; writes docs/h6b_cpm_results.json once)
+  test_h6bc.py               (synthetic-data checks for the three H6(b)/(c) scripts)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -496,6 +506,14 @@ H6(a) feature files (2026-10-30, SHA-256; local only, hashed before the run): `d
 `docs/h6a_h3_results.json` (SHA-256, 2026-10-30) `85df75e913097b969d50007a19878f08da3d52da9f3de7567650673487887c53`.
 `run_h6a_h3.py` was run once on real data on 2026-10-30 (Section 15.20); it checked the hashes of
 `analysis_core.py`, `permutation_driver.py` and both feature files before reading an outcome.
+H6(b)/H6(c) scripts (2026-10-30, SHA-256, hashed after the tests passed and before any run): `make_h6_features.py`
+`b846f83c6c626c6e030ddec107075d79938da3d20299c2a69b30a4d65ab30c35`;
+`run_h6c_h3.py`
+`3dc54bbf2db25b58e1a89fb0aab363376ad30f170ecbe012acddff7cd860f190`;
+`run_h6b_cpm.py`
+`09abb3efd707cf9d39ea5110401adfa31a4b10a0e32782037b556400be07d516`;
+`test_h6bc.py`
+`9b60b24e1ea396c5a1da7f393bae24a579f1bf4e87b632902922d6b57c9cf507`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1269,3 +1287,63 @@ criterion in about half of datasets, so the result does not exclude effects belo
 Reading: the no-deconvolution EC coefficients agreed across sessions (15.19) but did not predict DCCS
 beyond the three FC edges. Reliability of a feature across sessions was therefore not sufficient for it to add
 prediction of this outcome, and 15.19 found the reliable part of the coefficients to overlap the FC edges.
+
+
+### 15.21 H6(b), H6(c), H6(d) (specified 2026-10-30, before any outcome was related to a session-level or parcel-level feature)
+
+**Basis.** The registration lists, under H6, (b) 3-node network-level time series versus all 145 deconvolved
+parcel time series (SN 39, FPCN 48, DMN 58), with 10-fold CV x 1,000 shuffles at parcel level and CPM
+thresholding at p < 0.01 applying only there; (c) REST1-only versus REST2-only versus the concatenated 4-run
+series; (d) Split-Half A versus Split-Half B. H3 is the gatekeeper (15.10) and its gate is closed on the primary
+analysis (15.17). All three items are run and reported as sensitivity checks. None can reopen the gate, change the
+primary H3 result, or make H4 or H5 interpretable. No correction for multiplicity is applied across them.
+
+**H6(d).** No new run. `run_h2_h3.py` ran Split-Half A and B, each with outliers included and excluded (15.17). The
+H6(d) comparison is the half-sample rows of the 15.17 table, quoted without change in the manuscript.
+
+**H6(c): scope and features.** The H3 test only, on N = 864, separately for REST1 and REST2. Per session: Model 1 =
+the three Fisher-z FC edges of that session's 2,400 frames of the stored deconvolved network series (REST1 = rows
+1-2400, REST2 = rows 2401-4800), made by `make_h6_features.py`, which first requires its FC function to reproduce
+the `fc_*` columns of the analysis table on the full 4,800 frames (atol 1e-9). Model 2 = those edges + the six frozen
+min-p selected EC coefficients of that session (`sel_*__s1` / `__s2` of `docs/qc_fixed_lag_report_subjects.csv`,
+written by `qc_fixed_lag_diagnostic.py`, 15.18). Outcome DCCS; covariates sex, age_band, pmat24 and the same
+session's mean FD (`mean_fd_REST1` or `mean_fd_REST2`, as 15.2 states); nested ridge CV, 1,000 permutations of the
+registered null and of the Freedman-Lane companion, 10 CV repeats, outliers included and excluded, all through the
+frozen `analysis_core.py` and `permutation_driver.py`. The concatenated 4-run result is the primary analysis and is
+not rerun. Both feature files are hashed and recorded in `docs/POST_REGISTRATION_CHECKSUMS.txt` before
+`run_h6c_h3.py` is run; the script aborts if either differs. The output file is single-use.
+*Decision and reporting.* Per session, the H3 criterion is met if both outlier variants have registered p < 0.05
+and delta R2 >= 0.02 (the rule of 15.10). The result is reported as a comparison of the three data conditions. A
+session in which the criterion is met is described as "the result depends on the data window"; it is not described
+as rescuing the primary H3. If neither session meets it, the statement is that the predicted improvement did not
+emerge in either session. 15.18 found session-level EC coefficients to have about zero test-retest reliability, so
+a null result is expected, and the reliability finding is cited with it.
+
+**H6(b): scope and procedure.** The parcel-level FC arm only. The registration describes the parcel-level analysis
+as CPM with p < 0.01 thresholding inside the training fold, and gives no parcel-level EC procedure. A 145-node
+PCMCI (21,025 directed pair-lag coefficients per subject, 864 subjects) was judged infeasible and was not run; the
+parcel-level EC increment (the H3 analogue) is therefore not tested, which limits H6(b) to a comparison with the
+H2-type FC result (15.17). Features: the 10,440 Fisher-z edges of the 145 deconvolved parcel series over the 4,800
+frames, parcels ordered SN, FPCN, DMN and by mapping order within each network (`make_h6_features.py`, which first
+requires the unweighted mean of the 145 selected columns to reproduce the stored network series, atol 1e-8). The
+matrix is written outside the repository (`E:\HCP\h6b\parcel_fc_864.npy`) and is not committed or shared. The
+CPM implementation (`run_h6b_cpm.py`) is the following choices, fixed here because the registration leaves them
+open: edge selection by Pearson correlation with the in-fold covariate-residualised, standardised outcome on
+training rows, two-tailed p < 0.01; positive-set and negative-set edge sums as two features; OLS on training rows
+with an unpenalised intercept (an empty set gives a zero column; if both are empty the prediction is the training
+mean). Statistic: pooled out-of-fold Pearson r (and pooled R2, `analysis_core.pooled_r2`), averaged over 10 CV
+repeats with the fold assignment of `analysis_core.make_outer_folds`. Null: the raw outcome permuted across subjects
+(`permutation_driver.perm_indices`, 1,000 permutations), the whole procedure rerun on each; p = (1 + #{null >= observed})
+/ 1,001, one-tailed on r. Criterion: positive r with p < 0.05 (the H2 criterion applied to the parcel-level model).
+Outliers: included only; the registered +-3 SD and Cook's D screens are defined on the few model features and do not
+carry over to 10,440 edges, so the outlier-excluded variant is not run at parcel level. The CPM benchmark of Qu
+et al. (2025) is the separate whole-connectome check and is not tested here. The session csv and the npy are hashed
+and recorded before `run_h6b_cpm.py` is run; the script aborts if either differs. The output file is single-use.
+*Reporting.* Compared with the H2 result on the three network edges (15.17). A parcel-level r that is positive and
+significant while the network-level r is not is reported as "parcel-level FC carries signal that the three-edge
+model does not", with no claim about EC.
+
+**Testing.** `test_h6bc.py` uses synthetic subjects only: feature construction reproduces the table's FC and the
+stored network series and stops on a mismatch; the session split uses the right rows; a planted effect in one
+session is found in that session only; the CPM selection uses training rows only and recovers planted positive and
+negative edges; changed feature files and existing output files stop the runs.
