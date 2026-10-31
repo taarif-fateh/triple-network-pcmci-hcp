@@ -7,6 +7,11 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-31 — H6(b) parcel-level CPM run executed (Section 15.21).** `run_h6b_cpm.py` was run once on N = 864 and wrote
+`docs/h6b_cpm_results.json`. The H2-type criterion was not met. With H6(c) (REST1-only, REST2-only) and H6(d) (halves,
+15.17), the registered H6 comparisons are complete for the items specified in 15.21. The primary H3 result and the
+closed gate are unchanged.
+
 **2026-10-31 — H6(c) H3 run executed (Section 15.21).** `run_h6c_h3.py` was run once on N = 864 and wrote
 `docs/h6c_h3_results.json`. The H3 criterion was not met in either session. The primary H3 result and the closed
 gate (15.17) are unchanged.
@@ -532,6 +537,9 @@ real data and passed its reproduction checks): `docs/session_fc_864.csv`
 `docs/h6c_h3_results.json` (SHA-256, 2026-10-31) `f54ae038efd4c16a48d47bb42ff8865d6d5754ef6fc7d912325143b51de2a47f`.
 `run_h6c_h3.py` was run once on real data on 2026-10-31 (Section 15.21); it checked the hashes of `analysis_core.py`,
 `permutation_driver.py` and both feature files before reading an outcome.
+`docs/h6b_cpm_results.json` (SHA-256, 2026-10-31) `d7fe2efc83cdc824991cf1ff23ab389fa5a49b6ed8c0c86d1b3d3fc13b889e83`.
+`run_h6b_cpm.py` was run once on real data on 2026-10-31 (Section 15.21); it checked the hashes of `analysis_core.py`,
+`permutation_driver.py`, the session csv and the parcel matrix before reading an outcome.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1389,3 +1397,30 @@ outliers included) and 0.039 (p = 0.034, outliers excluded); REST2 r = -0.021 (p
 These are reported for completeness. They are not a registered H6(c) test, carry no correction for the number of
 conditions examined, and the one value below 0.05 is a small correlation (0.039) with R2 at zero; no claim is based
 on it.
+
+**H6(b) result (run 2026-10-31, once, N = 864; `docs/h6b_cpm_results.json`).** Parcel-level CPM on 10,440 edges of the
+145 triple-network parcels, outliers included, 1,000 permutations, 10 CV repeats, p < 0.01 edge selection inside each
+training fold.
+
+| Model | Pooled out-of-fold r | Permutation p (one-tailed) | Pooled R2 |
+|---|---:|---:|---:|
+| Parcel-level CPM, 145 parcels (this run) | 0.039 | 0.226 | -0.192 |
+| Network-level, 3 edges (H2, 15.17, full sample, outliers included) | 0.024 | 0.091 | 0.000 (Model 1) |
+
+The null distribution of r had mean -0.0003, SD 0.052 and 95th percentile 0.083; the observed r of 0.039 lies inside
+it. The H2-type criterion (positive r with p < 0.05) is not met at parcel level. On average 52 edges entered the
+positive set and 77 the negative set per training fold, against about 104 expected from the p < 0.01 threshold alone
+(1% of 10,440), so the selected edges are not more numerous than chance selection implies. The negative pooled R2
+shows that the CPM predictions were less accurate than the training-fold mean, in line with a prediction made of
+selected noise edges. Parcel-level FC did not predict DCCS better than the three network-level edges, and neither
+reached the registered threshold. The EC increment at parcel level was not run (15.21), so H6(b) does not bear on EC.
+The edge counts above are the means over folds and repeats as stored; they are descriptive, not a test.
+
+**Summary of the H6 comparisons run (15.17, 15.20, 15.21).** H3 was not met in the concatenated 4-run series
+(deconvolved), the no-deconvolution series, REST1-only, REST2-only, and both split halves, with outliers included and
+excluded where run. H2 was not met at the registered alpha at network level on the full sample and at parcel level.
+The only nominal p < 0.05 values in the H6 outputs are uncorrected H2-type correlations at or below 0.052 (Half B,
+outliers excluded, 15.17; REST1-only, outliers excluded, by-product above), none with a positive R2. The gate of
+15.10 stays closed; H4 and H5 stay uninterpreted. Not run: the deconvolution-algorithm comparison (Wiener versus
+Fourier), the sex-stratified analyses, the H6(e) structural-flag sensitivity re-run, the motion-covariate variants
+and the whole-connectome CPM replication check, all listed in the registration.

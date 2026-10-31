@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "started": "2026-10-31 12:57:30",
+    "B": 1000,
+    "repeats": 10,
+    "jobs": 8,
+    "n": 864,
+    "edges": 10440,
+    "p_edge": 0.01,
+    "sha256": {
+      "analysis_core": "c451932b31dadd9633722e18a928eedc6f78a62b04ad1cb85422bcc9f583fb33",
+      "permutation_driver": "f75d6fce32df51c55ee92a56e4221b31816c9578230b21068e7d2483787bfd9e",
+      "run_h6b_cpm": "09abb3efd707cf9d39ea5110401adfa31a4b10a0e32782037b556400be07d516",
+      "session_csv": "115ec698296208be614276f5ed77f5e74ba4cc19381e087d1c232c0cc8e9c295",
+      "parcel_npy": "93fcf28926a727fada9a0505d9175ca61a103660440215e74f13531cec6b5ad6",
+      "analysis_table": "9b0fd0332dcef95827d0551d7b7730723b0c0fde793fc1b53e55783e6ef1e514"
+    }
+  },
+  "observed": {
+    "r": 0.039240083065843104,
+    "r2": -0.1922549407301452,
+    "mean_pos_edges": 52.489999999999995,
+    "mean_neg_edges": 76.94
+  },
+  "p_one_tailed": 0.22577422577422576,
+  "null": {
+    "null_mean": -0.000339981080798733,
+    "null_sd": 0.05209727936498538,
+    "null_q95": 0.08278318045703364
+  },
+  "seconds": 9736,
+  "criterion": "positive out-of-sample r with permutation p < 0.05 (the H2 criterion applied to the parcel-level model)",
+  "h6b_h2_type_pass": false
+}
