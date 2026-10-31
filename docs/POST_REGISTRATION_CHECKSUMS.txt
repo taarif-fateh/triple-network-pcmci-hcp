@@ -52,7 +52,12 @@ f54ae038efd4c16a48d47bb42ff8865d6d5754ef6fc7d912325143b51de2a47f E:\Projects\hcp
 d7fe2efc83cdc824991cf1ff23ab389fa5a49b6ed8c0c86d1b3d3fc13b889e83 E:\Projects\hcp-rshrf-network-dynamics\docs\h6b_cpm_results.json
 7e963409f32f128ec1afc127d44550c68d6dab0ab7351318f26a84ba1cba3aa4 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_h6_variants.py
 8decc9f5f80a2fcc8e872b7c1e5057a3e4947d99789b649403f15a8ee33a9189 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_h6_variants.py
-
+1cb04890b2f24248e4b7889b7c98eb435e5cfd023c40cc72b367076dc9aa282d E:\Projects\hcp-rshrf-network-dynamics\docs\h6x_h6e_results.json
+765f5e85f913c1b77aa5fd26cba6c1c2306ce5bbce0b4ef5f84b15f783deb451 E:\Projects\hcp-rshrf-network-dynamics\docs\h6x_motion_drop_results.json
+abe0148043696d766abcb3dc9415b68129aa0f6fcaa43dfb627f1e0deceab64c E:\Projects\hcp-rshrf-network-dynamics\docs\h6x_sex_M_results.json
+0ced150e58470446b2db848077939510f8049486e6b2119fb1a33c9a59acbad6 E:\Projects\hcp-rshrf-network-dynamics\pipeline\make_wholebrain_fc.py
+944aaacd11af1a5b5d1b190493b604d479de3b06e295f547e0f33fa0e22cdd5b E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_cpm_whole.py
+00deb7a454a7208d5076ef0c13486147a58a42ea9252fb77e16922b207041fdb E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_cpm_whole.py
 
 
 
