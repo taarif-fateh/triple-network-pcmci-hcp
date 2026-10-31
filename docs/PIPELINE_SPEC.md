@@ -7,6 +7,10 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-31 — Whole-connectome features built (Section 15.23).** `make_wholebrain_fc.py` was run once on N = 864. The
+reproduction checks (stored network series, table FC, and the H6(a) no-deconvolution FC) passed for every subject in both
+arms. The two matrices were hashed before any outcome was related to them.
+
 **2026-10-31 — Whole-connectome CPM replication check specified (Section 15.23).** The registered check against the
 Qu et al. (2025) benchmark was specified before any outcome was related to a whole-connectome feature: CPM on all 44,850
 parcel edges in two arms (deconvolved series; no-deconvolution series). `make_wholebrain_fc.py`, `run_cpm_whole.py` and
@@ -579,6 +583,11 @@ Whole-connectome CPM scripts (2026-10-31, SHA-256, hashed after the tests passed
 `944aaacd11af1a5b5d1b190493b604d479de3b06e295f547e0f33fa0e22cdd5b`;
 `test_cpm_whole.py`
 `00deb7a454a7208d5076ef0c13486147a58a42ea9252fb77e16922b207041fdb`.
+Whole-connectome feature matrices (2026-10-31, SHA-256; 864 x 44,850, float32, outside the repository, hashed before the runs;
+`make_wholebrain_fc.py` was run once on real data and passed its reproduction checks): `E:\HCP\h6b\wholebrain_fc_deconv.npy`
+`74ff5a3de7197b9596393889b9fef6af4689ee112b20b4c0b77be3a40834ec5a`;
+`E:\HCP\h6b\wholebrain_fc_nodeconv.npy`
+`98ee2c5d39120670b54019ce8a64e4eae4a4d9accff0ad5d34d8be03c6d8ec1a`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
