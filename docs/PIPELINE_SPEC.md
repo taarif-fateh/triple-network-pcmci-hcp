@@ -7,6 +7,10 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-10-31 — H6(c) H3 run executed (Section 15.21).** `run_h6c_h3.py` was run once on N = 864 and wrote
+`docs/h6c_h3_results.json`. The H3 criterion was not met in either session. The primary H3 result and the closed
+gate (15.17) are unchanged.
+
 **2026-10-31 — H6(b)/H6(c) features built (Section 15.21).** `make_h6_features.py` was run once on N = 864. Its
 reproduction checks (table FC, stored network series) passed for every subject. The session FC file, the parcel FC
 matrix and the diagnostic subjects file were hashed before any outcome was related to them.
@@ -525,6 +529,9 @@ real data and passed its reproduction checks): `docs/session_fc_864.csv`
 `93fcf28926a727fada9a0505d9175ca61a103660440215e74f13531cec6b5ad6`;
 `docs/qc_fixed_lag_report_subjects.csv` (the session EC source, first written by the 15.18 diagnostic)
 `fb10fdb3704deabe315b3e1cb74419444b0c2151d5cbd7c5739f9e849e10ff8f`.
+`docs/h6c_h3_results.json` (SHA-256, 2026-10-31) `f54ae038efd4c16a48d47bb42ff8865d6d5754ef6fc7d912325143b51de2a47f`.
+`run_h6c_h3.py` was run once on real data on 2026-10-31 (Section 15.21); it checked the hashes of `analysis_core.py`,
+`permutation_driver.py` and both feature files before reading an outcome.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1358,3 +1365,27 @@ model does not", with no claim about EC.
 stored network series and stops on a mismatch; the session split uses the right rows; a planted effect in one
 session is found in that session only; the CPM selection uses training rows only and recovers planted positive and
 negative edges; changed feature files and existing output files stop the runs.
+
+**H6(c) result (run 2026-10-31, once, N = 864; `docs/h6c_h3_results.json`).** 1,000 permutations per null, 10 CV
+repeats; R2 values are pooled out-of-fold, averaged over repeats; p-values are one-tailed, (1 + #) / 1,001.
+
+| Session | Outliers | R2 Model 1 (FC) | R2 Model 2 (FC + EC) | delta R2 | H3 registered p | H3 Freedman-Lane p |
+|---|---|---:|---:|---:|---:|---:|
+| REST1 | included | 0.0001 | -0.0011 | -0.0011 | 0.818 | 0.398 |
+| REST1 | excluded | -0.0001 | -0.0022 | -0.0021 | 0.962 | 0.567 |
+| REST2 | included | -0.0017 | -0.0008 | 0.0009 | 0.154 | 0.152 |
+| REST2 | excluded | -0.0022 | -0.0019 | 0.0002 | 0.320 | 0.269 |
+
+The H3 criterion (p < 0.05 and delta R2 >= 0.02 in both outlier variants) is not met in either session; the largest
+delta R2 is 0.0009. The predicted improvement did not emerge in REST1-only, in REST2-only, or in the concatenated
+4-run series (15.17); the primary H3 result and the closed gate are unchanged, and H4 and H5 stay uninterpreted.
+Model 1 R2 is at or below zero in all four conditions, so delta R2 has almost no room to be positive; the 15.16a
+calibration applies and the result does not exclude effects below 0.02. This agrees with 15.18, which found
+session-level EC coefficients to have about zero test-retest reliability.
+
+*By-product.* The script's statistic function also returns the out-of-sample Pearson r of Model 1 and its permutation
+p, which were printed and stored although H2 was not specified as a test for this run: REST1 r = 0.027 (p = 0.075,
+outliers included) and 0.039 (p = 0.034, outliers excluded); REST2 r = -0.021 (p = 0.273) and -0.017 (p = 0.299).
+These are reported for completeness. They are not a registered H6(c) test, carry no correction for the number of
+conditions examined, and the one value below 0.05 is a small correlation (0.039) with R2 at zero; no claim is based
+on it.
