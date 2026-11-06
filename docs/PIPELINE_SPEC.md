@@ -7,6 +7,11 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-06 — Whole-connectome CPM replication runs recorded (Section 15.23).** `run_cpm_whole.py` was run once per arm
+on N = 864 (after the 2026-10-31 feature build; the start time of each run is in `meta.started` of its results file). The
+no-deconvolution arm showed an association (r = 0.108, p = 0.008); the deconvolved arm did not (r = 0.030, p = 0.300). Reading
+rule (ii) of 15.23 applies. The primary results and the closed gate (15.17) are unchanged.
+
 **2026-10-31 — Whole-connectome features built (Section 15.23).** `make_wholebrain_fc.py` was run once on N = 864. The
 reproduction checks (stored network series, table FC, and the H6(a) no-deconvolution FC) passed for every subject in both
 arms. The two matrices were hashed before any outcome was related to them.
@@ -588,6 +593,12 @@ Whole-connectome feature matrices (2026-10-31, SHA-256; 864 x 44,850, float32, o
 `74ff5a3de7197b9596393889b9fef6af4689ee112b20b4c0b77be3a40834ec5a`;
 `E:\HCP\h6b\wholebrain_fc_nodeconv.npy`
 `98ee2c5d39120670b54019ce8a64e4eae4a4d9accff0ad5d34d8be03c6d8ec1a`.
+Whole-connectome CPM results files (SHA-256, recorded 2026-11-06; each arm run once): `docs/cpm_whole_deconv_results.json`
+`4816b4e3d907c82d90308085291378407233f521eea1e8d9cbe8ddc1840c8886`;
+`docs/cpm_whole_nodeconv_results.json`
+`802d6a283e10e540f17e1171fa3d1c26544e8b55fb44ccf99a5c34a7615d5d04`.
+`run_cpm_whole.py` checked the hashes of `analysis_core.py`, `permutation_driver.py`, `run_h6b_cpm.py` and the matrix before reading
+an outcome. The scripts and matrices were committed and hashed before the runs (commits of 2026-10-31).
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1580,3 +1591,33 @@ as observed, without a mechanism claimed. Memory: each worker holds the matrix (
 **Testing.** `test_cpm_whole.py` uses synthetic subjects: both arms are built from the stored series with the reproduction checks,
 a changed H6(a) value or an existing output stops the builder before anything is written, a planted association is recovered
 with the interval and difference from 0.145 computed, and changed matrices, repeated arms and unknown arms stop the run.
+
+**Results (each arm run once, N = 864; `docs/cpm_whole_<arm>_results.json`).** 44,850 edges, p < 0.01 edge selection in each training
+fold, 10 CV repeats, 1,000 permutations, outliers included, one-tailed permutation p = (1 + #) / 1,001. The approximate interval
+ignores the dependence between CV folds.
+
+| Arm | Pooled out-of-fold r | Approx. 95% interval | Permutation p | Null mean / SD / 95th pct of r | Pooled R2 | Mean edges selected (positive / negative) |
+|---|---:|---|---:|---|---:|---:|
+| `deconv` (deconvolved parcel series) | 0.030 | -0.037 to 0.097 | 0.300 | 0.002 / 0.052 / 0.086 | -0.159 | 182 / 364 |
+| `nodeconv` (z-scored raw parcellated BOLD) | 0.108 | 0.042 to 0.174 | 0.008 | 0.002 / 0.047 / 0.078 | -0.029 | 261 / 2,041 |
+
+*Reading under the rules fixed above: case (ii).* The `nodeconv` arm shows an association (r > 0, p = 0.008) and the `deconv` arm does not
+(p = 0.300). The `nodeconv` interval (0.042 to 0.174) contains the benchmark of 0.145; the observed r is 0.037 below it. The `deconv`
+r of 0.030 lies inside its null distribution. A 1% threshold applied to 44,850 edges selects about 448 edges by chance alone; the
+`deconv` arm selected about 546 on average, close to that figure, and the `nodeconv` arm about 2,302, five times more, in line with the
+association found. These counts are descriptive and are not a test. Reading (ii) of 15.23 is that the deconvolved series, or the
+averaging of deconvolved parcels (15.19), removes between-subject information relevant to DCCS, so the primary null for FC and EC
+(15.17) is conditional on that step. The pipeline can recover a whole-connectome association of benchmark size in this sample from
+the series without deconvolution, which excludes "this sample, outcome and CPM code cannot detect FC prediction of DCCS" as the
+explanation of the primary nulls. Limits: two arms were run without a correction for two tests, the nodeconv p of 0.008 would remain
+below 0.05 after a Bonferroni factor of 2; pooled R2 is negative in both arms, so the CPM predictions are correlated with the outcome
+but not calibrated to its scale; the no-deconvolution features are not residualised for motion (15.2 adjusts the outcome only) and
+mean FC is higher in that arm (0.082 against 0.029), so a contribution of motion or global-signal variance to the association is not
+excluded here. The H6(a) result (15.20) is not contradicted: the three network-level edges without deconvolution carried almost no
+prediction (Model 1 R2 about 0.002) while the 44,850-edge connectome did, so the loss lies in the three-network summary as well as, or
+instead of, the deconvolution step. This check does not reopen the gate, change any registered result, or test EC.
+
+**Update to the list of unrun items.** Not run at the time of writing: the first motion variant (features residualised on mean FD
+and its square in training folds) and the deconvolution-algorithm comparison (Wiener versus Fourier). Analyses outside the
+registration that this result suggests (for example CPM on the 145 triple-network parcels without deconvolution) are exploratory
+and, if run, are labelled so and kept apart from the confirmatory results.
