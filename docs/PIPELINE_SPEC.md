@@ -7,8 +7,13 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-06 — FD-residualised motion variant specified (Section 15.24).** The first motion variant of 15.2 (features residualised on
+mean FD and its square in training folds) was specified for H3, and extended to the whole-connectome CPM of 15.23 (no-deconvolution
+arm) because the motion contribution to that association was left open. `run_motion_fdres.py` and `test_motion_fdres.py` were added
+(Section 12). No outcome was related to a residualised feature before this entry.
+
 **2026-11-06 — Whole-connectome CPM replication runs recorded (Section 15.23).** `run_cpm_whole.py` was run once per arm
-on N = 864 (after the 2026-10-31 feature build; the start time of each run is in `meta.started` of its results file). The
+on N = 864 (deconvolved arm started 2026-11-05 17:14, no-deconvolution arm 2026-11-06 03:48, per `meta.started` in the results files). The
 no-deconvolution arm showed an association (r = 0.108, p = 0.008); the deconvolved arm did not (r = 0.030, p = 0.300). Reading
 rule (ii) of 15.23 applies. The primary results and the closed gate (15.17) are unchanged.
 
@@ -452,6 +457,8 @@ pipeline/
   make_wholebrain_fc.py      (300-parcel FC, deconvolved and no-deconvolution arms, Section 15.23 -> E:\HCP\h6b\wholebrain_fc_{deconv,nodeconv}.npy; outside the repository)
   run_cpm_whole.py           (whole-connectome CPM replication check, one arm per call; writes docs/cpm_whole_<arm>_results.json once)
   test_cpm_whole.py          (synthetic-data checks for the two scripts above)
+  run_motion_fdres.py        (features residualised on mean FD and FD^2 in training folds: H3 and whole-connectome CPM, Section 15.24; one single-use docs/motion_fdres_<mode>_results.json per mode)
+  test_motion_fdres.py       (synthetic-data checks for run_motion_fdres.py)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -599,6 +606,10 @@ Whole-connectome CPM results files (SHA-256, recorded 2026-11-06; each arm run o
 `802d6a283e10e540f17e1171fa3d1c26544e8b55fb44ccf99a5c34a7615d5d04`.
 `run_cpm_whole.py` checked the hashes of `analysis_core.py`, `permutation_driver.py`, `run_h6b_cpm.py` and the matrix before reading
 an outcome. The scripts and matrices were committed and hashed before the runs (commits of 2026-10-31).
+FD-residualised motion scripts (2026-11-06, SHA-256, hashed after the tests passed and before any run): `run_motion_fdres.py`
+`7b206f73f75c4779263a9050338aeed653d7b8b9a2e1c8b42f16e896993200d2`;
+`test_motion_fdres.py`
+`09dfa17bcf2dcc5dfaf528b5e07210ae92435bb2855da6b486a34321438503b4`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1621,3 +1632,42 @@ instead of, the deconvolution step. This check does not reopen the gate, change 
 and its square in training folds) and the deconvolution-algorithm comparison (Wiener versus Fourier). Analyses outside the
 registration that this result suggests (for example CPM on the 145 triple-network parcels without deconvolution) are exploratory
 and, if run, are labelled so and kept apart from the confirmatory results.
+
+
+### 15.24 FD-residualised features: H3 and the whole-connectome CPM (specified 2026-11-06, before any outcome was related to a residualised feature)
+
+**Basis.** 15.2 records the registered motion item as two runs: features residualised on `mean_fd_all` and its square with coefficients
+fitted on training folds only, and a run without `mean_fd_all` in the outcome adjustment (the latter was run in 15.22). This section
+specifies the first. Its outcome adjustment is the primary one (sex, age band, `mean_fd_all`, `pmat24`, in-fold). Mean FD correlates
+with the FC features (15.14), and the whole-connectome CPM of 15.23 found an association in the no-deconvolution arm whose features are
+not motion-adjusted and whose mean FC is higher than the deconvolved arm's; a contribution of motion to that association was left
+open there. The same residualisation is therefore applied to that CPM. No result of either analysis reopens the gate of 15.10 or
+changes a registered result.
+
+**Procedure.** In every outer fold, each feature column is regressed on [1, `mean_fd_all`, `mean_fd_all`^2] by OLS (pseudo-inverse) on the
+outer training rows; the residuals replace the feature in training and test rows, the test rows being transformed with the training
+coefficients. Mode `h3`: the nine primary (deconvolved) features, Model 1 on the three FC residuals, Model 2 on all nine, nested ridge CV
+with the tuning routines of the frozen `analysis_core.py` (`run_cv_fdres` is a copy of `run_cv` with this step added and reproduces
+`run_cv` exactly when the step is switched off; the test file checks this), 1,000 permutations of the registered null and of the
+Freedman-Lane companion, 10 CV repeats, outliers included and excluded (the outlier rule acts on the residualised features). Mode
+`cpm_nodeconv`: the CPM of `run_h6b_cpm.py` unchanged, on the 44,850 no-deconvolution edges of `wholebrain_fc_nodeconv.npy`, each edge
+residualised as above in every training fold, 1,000 permutations of the registered null, 10 repeats, outliers included, the report of
+15.23. Choices made here, none of which touches the test rows: (i) the inner-fold lambda tuning sees features residualised on all
+outer-training rows and the residualisation is not refitted inside each inner fold, unlike the outcome adjustment (15.1); (ii) the
+Freedman-Lane companion regresses the outcome on the unresidualised FC edges; (iii) the outlier screen and Cook's distance use the
+residualised features. The script checks the hashes of `analysis_core.py`, `permutation_driver.py`, `run_h6b_cpm.py`, `run_h6a_h3.py`
+and, for the CPM mode, the matrix. One mode per call; each output is single-use.
+
+**Reading rules, fixed before the runs.** H3 (reported only, no gate): the criterion of 15.10 (p < 0.05 and delta R2 >= 0.02, both
+outlier versions); a null result is described as agreeing with the primary result. CPM: (a) r > 0 with permutation p < 0.05 after
+residualisation: the association of 15.23 is not explained by mean FD (linear or quadratic) in this sample; (b) otherwise: the association
+depends on variance related to mean FD, which is consistent with a contribution of motion and is reported as observed, with the
+change in r from 0.108 stated. Under (a) the observed r is compared with the unresidualised value without a test of the difference.
+Limits stated in advance: only between-subject mean FD is modelled, not frame-wise motion, global signal or other physiological
+confounds; a surviving association is not a claim of neural origin; the CPM selection, summary features and calibration remain as in
+15.21 and 15.23.
+
+**Testing.** `test_motion_fdres.py` uses synthetic subjects: `run_cv_fdres` equals `analysis_core.run_cv` exactly with the step off
+(outliers included and excluded) and differs with it on; training residuals are orthogonal to the design and test rows never enter the
+fit; a CPM association carried by a quadratic motion path is found without residualisation and removed with it, while a real
+association survives; a planted EC effect is detected in `h3` mode; and changed hashes, existing outputs and unknown modes stop the runs.
