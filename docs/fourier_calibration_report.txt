@@ -1,0 +1,16 @@
+Fourier deconvolution: synthetic calibration of rho (spec 15.25). No real data used.
+seed 20261107, N = 1200, repeats = 200, grid = 1e-04, 3e-04, 1e-03, 3e-03, 1e-02, 3e-02, 1e-01, 3e-01, 1e+00
+
+Mean Pearson r between recovered and true latent series; rows = scenarios, columns = rho:
+scenario                  BOLD   1e-04   3e-04   1e-03   3e-03   1e-02   3e-02   1e-01   3e-01   1e+00  Wiener
+events, kappa 0.5       -0.001   0.119   0.194   0.293   0.390   0.448   0.460   0.441   0.411   0.384   0.407
+events, kappa 1.0       -0.000   0.060   0.100   0.160   0.238   0.319   0.376   0.393   0.382   0.363   0.291
+events, kappa 2.0       -0.006   0.030   0.051   0.082   0.127   0.185   0.246   0.291   0.308   0.305   0.177
+ar1, kappa 0.5           0.010   0.116   0.209   0.348   0.507   0.626   0.675   0.672   0.643   0.612   0.616
+ar1, kappa 1.0           0.008   0.058   0.106   0.185   0.300   0.435   0.545   0.597   0.599   0.580   0.473
+ar1, kappa 2.0           0.007   0.031   0.055   0.097   0.161   0.251   0.354   0.440   0.482   0.488   0.247
+mean over scenarios      0.003   0.069   0.119   0.194   0.287   0.377   0.443   0.472   0.471   0.455
+
+Chosen rho (highest mean r, ties to the larger value): 1e-01
+Best rho per scenario (information only): 3e-02, 1e-01, 3e-01, 3e-02, 3e-01, 1e+00
+Wiener comparison: available = True, failures = 0 (information only, not used to choose rho)

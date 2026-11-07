@@ -69,7 +69,8 @@ abe0148043696d766abcb3dc9415b68129aa0f6fcaa43dfb627f1e0deceab64c E:\Projects\hcp
 314676f8f135f5f7fa38d02e7beaec1f98162f6ee2a3c1f827a143f0b7d1d473 E:\Projects\hcp-rshrf-network-dynamics\pipeline\fourier_deconv.py
 a52e08f28bfb0335bdcd69e939068bf0a1567704df49af06424803a3b022fa95 E:\Projects\hcp-rshrf-network-dynamics\pipeline\calibrate_fourier.py
 694d94fc2df0b46c6d15067e9f87f9aafa58d3bf74ddf4692808f8f0439c4d4c E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_fourier.py
-
+34ab1c22f46b9b113b39407a8048df8ffb599643788f1210686a34cab13ccbdf E:\Projects\hcp-rshrf-network-dynamics\docs\fourier_calibration_report.txt
+8ec3f01701d1d524eebcd4b02f88c56ba73737d6759c930abf5a6149820d9071 E:\Projects\hcp-rshrf-network-dynamics\docs\fourier_rho.json
 
 
 

@@ -7,6 +7,9 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-07 — Fourier regularisation constant fixed (Section 15.25).** `calibrate_fourier.py` was run once on synthetic data and gave rho = 0.1. The calibration
+report and `docs/fourier_rho.json` were hashed and recorded before any real-data Fourier script was written. No real data have been passed through a Fourier filter.
+
 **2026-11-07 — Fourier deconvolution comparison specified (Section 15.25).** The last registered robustness item, iterative Wiener (primary)
 versus closed-form Fourier deconvolution, was specified before any real data were passed through a Fourier filter: the filter, the rule
 that fixes its regularisation constant (synthetic calibration only), HRF normalisation, padding and boundary handling, per-run processing,
@@ -635,6 +638,10 @@ Fourier-deconvolution scripts (2026-11-07, SHA-256, hashed after the tests passe
 `a52e08f28bfb0335bdcd69e939068bf0a1567704df49af06424803a3b022fa95`;
 `test_fourier.py`
 `694d94fc2df0b46c6d15067e9f87f9aafa58d3bf74ddf4692808f8f0439c4d4c`.
+Fourier calibration outputs (2026-11-07, SHA-256; synthetic data only; the calibration was run once): `docs/fourier_calibration_report.txt`
+`34ab1c22f46b9b113b39407a8048df8ffb599643788f1210686a34cab13ccbdf`;
+`docs/fourier_rho.json`
+`8ec3f01701d1d524eebcd4b02f88c56ba73737d6759c930abf5a6149820d9071`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1787,3 +1794,11 @@ recorded in this section when added.
 condition. If it is met, the statement is that the H3 result depends on the deconvolution algorithm; it is not described as rescuing the primary H3, which stays
 negative. A Fourier reliability close to the Wiener value is described as indicating that the loss of reliability is not specific to the Wiener step; a Fourier
 reliability close to the no-deconvolution value as indicating that it is specific to the Wiener step. Either reading is limited by the synthetic design that fixed rho.
+
+**Calibration result (run 2026-11-07, once; `docs/fourier_calibration_report.txt`, `docs/fourier_rho.json`).** The mean latent-recovery r over the six scenarios was
+0.069, 0.119, 0.194, 0.287, 0.377, 0.443, 0.472, 0.471 and 0.455 for rho = 1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1 and 1. The rule of this section gives
+**rho = 0.1**; the optimum is flat (0.3 is within 0.001 of it). The raw BOLD correlated about 0.003 with the latent series, as expected for a convolved signal. The best rho
+per scenario ran from 0.03 to 1 (information only). For information, the installed Wiener routine scored 0.407, 0.291, 0.177, 0.616, 0.473 and 0.247 in the six scenarios
+(mean 0.369) against 0.441, 0.393, 0.291, 0.672, 0.597 and 0.440 (mean 0.472) for the Fourier filter at rho = 0.1. Wiener was scored on 30 repeats per scenario and Fourier on
+200; the synthetic design (linear convolution, white noise, zero-lag latent recovery) matches the Fourier model's assumptions and is not a verdict on either method for real
+data. rho = 0.1 is used for every parcel, run and subject in the stages below and is not changed after real data are examined.
