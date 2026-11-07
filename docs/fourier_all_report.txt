@@ -1,0 +1,243 @@
+Fourier deconvolution arm (all; n = 864; outcome-blind; spec 15.25). rho = 0.1 (frozen, docs\fourier_rho.json).
+Series: stored parcellated BOLD deconvolved per run and parcel with the stored effective HRF (peak-normalised), 4 runs concatenated,
+no scaling, unweighted network means, frozen PCMCI call. Mapping row order verified against the stored network series for every subject.
+
+-- Fourier deconvolution, all (n = 864) --
+Cross paths: raw MCI value at each lag (no thresholding, no selection), REST1 vs REST2:
+SN_FPCN lag 1            r  0.001 [-0.065, 0.068]  rho  0.008  ICC  0.001  SB r  0.003  ceiling 0.054  sign-agree  52.0%
+SN_FPCN lag 2            r -0.023 [-0.090, 0.043]  rho -0.013  ICC -0.023  SB r -0.048  ceiling 0.000  sign-agree  49.9%
+SN_FPCN lag 3            r  0.019 [-0.048, 0.085]  rho  0.059  ICC  0.019  SB r  0.037  ceiling 0.191  sign-agree  53.1%
+SN_FPCN lag 4            r  0.021 [-0.046, 0.087]  rho -0.002  ICC  0.020  SB r  0.041  ceiling 0.201  sign-agree  51.3%
+SN_FPCN lag 5            r  0.056 [-0.011, 0.122]  rho  0.058  ICC  0.056  SB r  0.106  ceiling 0.326  sign-agree  52.1%
+SN_FPCN SELECTED (frozen) r  0.004 [-0.063, 0.071]  rho  0.002  ICC  0.004  SB r  0.008  ceiling 0.089  sign-agree  52.1%
+
+SN_DMN lag 1             r  0.060 [-0.006, 0.127]  rho  0.064  ICC  0.060  SB r  0.114  ceiling 0.337  sign-agree  51.2%
+SN_DMN lag 2             r -0.010 [-0.076, 0.057]  rho  0.011  ICC -0.010  SB r -0.019  ceiling 0.000  sign-agree  57.6%
+SN_DMN lag 3             r -0.021 [-0.088, 0.045]  rho -0.001  ICC -0.021  SB r -0.044  ceiling 0.000  sign-agree  55.2%
+SN_DMN lag 4             r -0.033 [-0.099, 0.034]  rho -0.030  ICC -0.033  SB r -0.068  ceiling 0.000  sign-agree  50.6%
+SN_DMN lag 5             r -0.012 [-0.079, 0.054]  rho -0.001  ICC -0.012  SB r -0.025  ceiling 0.000  sign-agree  50.8%
+SN_DMN SELECTED (frozen) r  0.019 [-0.048, 0.086]  rho  0.037  ICC  0.019  SB r  0.037  ceiling 0.193  sign-agree  58.9%
+
+FPCN_SN lag 1            r -0.028 [-0.095, 0.038]  rho -0.030  ICC -0.028  SB r -0.059  ceiling 0.000  sign-agree  49.3%
+FPCN_SN lag 2            r -0.000 [-0.067, 0.066]  rho  0.003  ICC -0.000  SB r -0.001  ceiling 0.000  sign-agree  49.5%
+FPCN_SN lag 3            r -0.006 [-0.072, 0.061]  rho -0.003  ICC -0.006  SB r -0.012  ceiling 0.000  sign-agree  52.0%
+FPCN_SN lag 4            r -0.028 [-0.095, 0.038]  rho -0.023  ICC -0.028  SB r -0.059  ceiling 0.000  sign-agree  50.7%
+FPCN_SN lag 5            r -0.004 [-0.071, 0.063]  rho  0.006  ICC -0.004  SB r -0.008  ceiling 0.000  sign-agree  53.4%
+FPCN_SN SELECTED (frozen) r  0.024 [-0.043, 0.091]  rho  0.027  ICC  0.024  SB r  0.047  ceiling 0.217  sign-agree  52.1%
+
+FPCN_DMN lag 1           r  0.038 [-0.028, 0.105]  rho  0.026  ICC  0.038  SB r  0.074  ceiling 0.272  sign-agree  50.5%
+FPCN_DMN lag 2           r  0.047 [-0.020, 0.113]  rho  0.035  ICC  0.047  SB r  0.089  ceiling 0.299  sign-agree  53.6%
+FPCN_DMN lag 3           r  0.094 [ 0.028, 0.160]  rho  0.097  ICC  0.094  SB r  0.172  ceiling 0.415  sign-agree  59.4%
+FPCN_DMN lag 4           r  0.047 [-0.020, 0.113]  rho  0.022  ICC  0.046  SB r  0.090  ceiling 0.299  sign-agree  49.7%
+FPCN_DMN lag 5           r  0.039 [-0.028, 0.105]  rho  0.046  ICC  0.038  SB r  0.075  ceiling 0.274  sign-agree  52.9%
+FPCN_DMN SELECTED (frozen) r -0.013 [-0.080, 0.054]  rho -0.010  ICC -0.013  SB r -0.027  ceiling 0.000  sign-agree  50.9%
+
+DMN_SN lag 1             r  0.042 [-0.025, 0.109]  rho  0.017  ICC  0.042  SB r  0.081  ceiling 0.285  sign-agree  52.3%
+DMN_SN lag 2             r  0.026 [-0.041, 0.092]  rho  0.007  ICC  0.026  SB r  0.050  ceiling 0.224  sign-agree  51.5%
+DMN_SN lag 3             r  0.019 [-0.048, 0.085]  rho  0.002  ICC  0.019  SB r  0.037  ceiling 0.192  sign-agree  54.4%
+DMN_SN lag 4             r  0.017 [-0.050, 0.083]  rho  0.017  ICC  0.017  SB r  0.033  ceiling 0.181  sign-agree  53.4%
+DMN_SN lag 5             r  0.071 [ 0.005, 0.137]  rho  0.057  ICC  0.071  SB r  0.133  ceiling 0.365  sign-agree  52.3%
+DMN_SN SELECTED (frozen) r  0.043 [-0.024, 0.109]  rho  0.063  ICC  0.043  SB r  0.083  ceiling 0.287  sign-agree  59.6%
+
+DMN_FPCN lag 1           r  0.032 [-0.035, 0.099]  rho  0.035  ICC  0.032  SB r  0.062  ceiling 0.250  sign-agree  51.2%
+DMN_FPCN lag 2           r  0.064 [-0.003, 0.130]  rho  0.049  ICC  0.064  SB r  0.120  ceiling 0.346  sign-agree  57.8%
+DMN_FPCN lag 3           r  0.030 [-0.037, 0.096]  rho  0.024  ICC  0.030  SB r  0.058  ceiling 0.240  sign-agree  54.6%
+DMN_FPCN lag 4           r -0.013 [-0.080, 0.054]  rho -0.010  ICC -0.013  SB r -0.026  ceiling 0.000  sign-agree  50.1%
+DMN_FPCN lag 5           r  0.045 [-0.022, 0.111]  rho  0.067  ICC  0.044  SB r  0.085  ceiling 0.292  sign-agree  51.9%
+DMN_FPCN SELECTED (frozen) r -0.015 [-0.081, 0.052]  rho -0.010  ICC -0.015  SB r -0.030  ceiling 0.000  sign-agree  50.2%
+
+Positive control: autoregressive (diagonal) MCI values, REST1 vs REST2:
+SN_SN lag 1              r  0.005 [-0.062, 0.071]  rho  0.028  ICC  0.004  SB r  0.009  ceiling 0.095  sign-agree 100.0%
+SN_SN lag 2              r  0.030 [-0.037, 0.097]  rho  0.024  ICC  0.029  SB r  0.059  ceiling 0.242  sign-agree 100.0%
+SN_SN lag 3              r  0.054 [-0.013, 0.120]  rho  0.046  ICC  0.053  SB r  0.103  ceiling 0.321  sign-agree 100.0%
+FPCN_FPCN lag 1          r -0.040 [-0.106, 0.027]  rho -0.028  ICC -0.040  SB r -0.082  ceiling 0.000  sign-agree 100.0%
+FPCN_FPCN lag 2          r -0.052 [-0.118, 0.015]  rho -0.049  ICC -0.052  SB r -0.109  ceiling 0.000  sign-agree 100.0%
+FPCN_FPCN lag 3          r -0.023 [-0.089, 0.044]  rho -0.025  ICC -0.023  SB r -0.046  ceiling 0.000  sign-agree 100.0%
+DMN_DMN lag 1            r  0.028 [-0.039, 0.094]  rho  0.040  ICC  0.028  SB r  0.054  ceiling 0.232  sign-agree 100.0%
+DMN_DMN lag 2            r  0.043 [-0.024, 0.109]  rho  0.029  ICC  0.043  SB r  0.082  ceiling 0.286  sign-agree 100.0%
+DMN_DMN lag 3            r  0.054 [-0.013, 0.120]  rho  0.032  ICC  0.054  SB r  0.102  ceiling 0.319  sign-agree 100.0%
+
+Reciprocal asymmetry (ec_AB - ec_BA) and sum at lag 1, and with the frozen selection:
+asym SN-FPCN lag 1       r  0.073 [ 0.007, 0.139]  rho  0.066  ICC  0.073  SB r  0.137  ceiling 0.370  sign-agree  59.0%
+asym SN-FPCN SELECTED    r  0.014 [-0.052, 0.081]  rho  0.015  ICC  0.014  SB r  0.028  ceiling 0.168  sign-agree  52.2%
+sum SN-FPCN lag 1        r -0.021 [-0.088, 0.046]  rho -0.016  ICC -0.021  SB r -0.043  ceiling 0.000  sign-agree  50.2%
+sum SN-FPCN SELECTED     r  0.013 [-0.053, 0.080]  rho  0.025  ICC  0.013  SB r  0.027  ceiling 0.163  sign-agree  51.6%
+asym FPCN-DMN lag 1      r  0.031 [-0.035, 0.098]  rho  0.039  ICC  0.031  SB r  0.061  ceiling 0.247  sign-agree  52.7%
+asym FPCN-DMN SELECTED   r -0.042 [-0.109, 0.024]  rho -0.015  ICC -0.042  SB r -0.088  ceiling 0.000  sign-agree  51.4%
+sum FPCN-DMN lag 1       r  0.036 [-0.031, 0.102]  rho  0.026  ICC  0.036  SB r  0.069  ceiling 0.262  sign-agree  49.9%
+sum FPCN-DMN SELECTED    r  0.004 [-0.062, 0.071]  rho  0.002  ICC  0.004  SB r  0.009  ceiling 0.093  sign-agree  49.1%
+asym SN-DMN lag 1        r  0.024 [-0.042, 0.091]  rho  0.032  ICC  0.024  SB r  0.048  ceiling 0.218  sign-agree  60.3%
+asym SN-DMN SELECTED     r  0.021 [-0.045, 0.088]  rho  0.015  ICC  0.021  SB r  0.042  ceiling 0.204  sign-agree  50.3%
+sum SN-DMN lag 1         r  0.053 [-0.014, 0.119]  rho  0.039  ICC  0.052  SB r  0.100  ceiling 0.317  sign-agree  52.1%
+sum SN-DMN SELECTED      r  0.040 [-0.027, 0.106]  rho  0.043  ICC  0.040  SB r  0.077  ceiling 0.277  sign-agree  58.6%
+
+-- Wiener deconvolution (primary), same 864 subjects (n = 864) --
+Cross paths: raw MCI value at each lag (no thresholding, no selection), REST1 vs REST2:
+SN_FPCN lag 1            r -0.016 [-0.083, 0.051]  rho -0.015  ICC -0.016  SB r -0.033  ceiling 0.000  sign-agree  49.0%
+SN_FPCN lag 2            r -0.036 [-0.102, 0.031]  rho -0.050  ICC -0.036  SB r -0.074  ceiling 0.000  sign-agree  50.3%
+SN_FPCN lag 3            r -0.063 [-0.129, 0.004]  rho -0.087  ICC -0.063  SB r -0.135  ceiling 0.000  sign-agree  45.1%
+SN_FPCN lag 4            r -0.011 [-0.077, 0.056]  rho -0.017  ICC -0.011  SB r -0.022  ceiling 0.000  sign-agree  48.4%
+SN_FPCN lag 5            r -0.057 [-0.123, 0.010]  rho -0.039  ICC -0.057  SB r -0.120  ceiling 0.000  sign-agree  49.1%
+SN_FPCN SELECTED (frozen) r  0.026 [-0.041, 0.092]  rho  0.031  ICC  0.026  SB r  0.051  ceiling 0.225  sign-agree  49.6%
+
+SN_DMN lag 1             r -0.002 [-0.068, 0.065]  rho  0.002  ICC -0.002  SB r -0.003  ceiling 0.000  sign-agree  50.9%
+SN_DMN lag 2             r -0.020 [-0.087, 0.046]  rho -0.020  ICC -0.020  SB r -0.042  ceiling 0.000  sign-agree  53.7%
+SN_DMN lag 3             r -0.026 [-0.093, 0.040]  rho -0.024  ICC -0.026  SB r -0.054  ceiling 0.000  sign-agree  49.2%
+SN_DMN lag 4             r -0.005 [-0.072, 0.061]  rho  0.003  ICC -0.005  SB r -0.011  ceiling 0.000  sign-agree  49.5%
+SN_DMN lag 5             r -0.002 [-0.069, 0.065]  rho -0.025  ICC -0.002  SB r -0.004  ceiling 0.000  sign-agree  48.6%
+SN_DMN SELECTED (frozen) r -0.034 [-0.100, 0.033]  rho -0.030  ICC -0.034  SB r -0.070  ceiling 0.000  sign-agree  49.3%
+
+FPCN_SN lag 1            r -0.041 [-0.108, 0.026]  rho -0.031  ICC -0.041  SB r -0.086  ceiling 0.000  sign-agree  49.4%
+FPCN_SN lag 2            r -0.028 [-0.095, 0.038]  rho -0.030  ICC -0.028  SB r -0.059  ceiling 0.000  sign-agree  49.5%
+FPCN_SN lag 3            r -0.014 [-0.080, 0.053]  rho -0.001  ICC -0.014  SB r -0.028  ceiling 0.000  sign-agree  52.1%
+FPCN_SN lag 4            r  0.014 [-0.053, 0.081]  rho  0.045  ICC  0.014  SB r  0.028  ceiling 0.167  sign-agree  54.5%
+FPCN_SN lag 5            r  0.002 [-0.065, 0.069]  rho  0.014  ICC  0.002  SB r  0.004  ceiling 0.065  sign-agree  51.6%
+FPCN_SN SELECTED (frozen) r -0.070 [-0.136,-0.003]  rho -0.074  ICC -0.070  SB r -0.150  ceiling 0.000  sign-agree  48.2%
+
+FPCN_DMN lag 1           r  0.019 [-0.048, 0.086]  rho  0.016  ICC  0.019  SB r  0.038  ceiling 0.194  sign-agree  48.8%
+FPCN_DMN lag 2           r  0.031 [-0.036, 0.097]  rho  0.029  ICC  0.030  SB r  0.059  ceiling 0.243  sign-agree  52.0%
+FPCN_DMN lag 3           r  0.037 [-0.030, 0.103]  rho  0.035  ICC  0.036  SB r  0.071  ceiling 0.266  sign-agree  51.5%
+FPCN_DMN lag 4           r  0.002 [-0.064, 0.069]  rho -0.007  ICC  0.002  SB r  0.005  ceiling 0.070  sign-agree  47.9%
+FPCN_DMN lag 5           r -0.036 [-0.102, 0.031]  rho -0.031  ICC -0.036  SB r -0.074  ceiling 0.000  sign-agree  50.2%
+FPCN_DMN SELECTED (frozen) r  0.038 [-0.029, 0.105]  rho  0.042  ICC  0.038  SB r  0.073  ceiling 0.271  sign-agree  52.4%
+
+DMN_SN lag 1             r -0.049 [-0.116, 0.018]  rho -0.046  ICC -0.049  SB r -0.104  ceiling 0.000  sign-agree  50.2%
+DMN_SN lag 2             r -0.017 [-0.083, 0.050]  rho -0.033  ICC -0.017  SB r -0.034  ceiling 0.000  sign-agree  53.8%
+DMN_SN lag 3             r -0.026 [-0.092, 0.041]  rho -0.038  ICC -0.026  SB r -0.053  ceiling 0.000  sign-agree  48.6%
+DMN_SN lag 4             r -0.015 [-0.082, 0.052]  rho -0.005  ICC -0.015  SB r -0.030  ceiling 0.000  sign-agree  50.7%
+DMN_SN lag 5             r  0.001 [-0.066, 0.068]  rho -0.002  ICC  0.001  SB r  0.002  ceiling 0.045  sign-agree  50.1%
+DMN_SN SELECTED (frozen) r  0.005 [-0.062, 0.072]  rho  0.008  ICC  0.005  SB r  0.010  ceiling 0.099  sign-agree  49.9%
+
+DMN_FPCN lag 1           r  0.054 [-0.013, 0.120]  rho  0.054  ICC  0.054  SB r  0.103  ceiling 0.321  sign-agree  52.0%
+DMN_FPCN lag 2           r  0.036 [-0.031, 0.102]  rho  0.032  ICC  0.036  SB r  0.069  ceiling 0.262  sign-agree  51.9%
+DMN_FPCN lag 3           r  0.079 [ 0.012, 0.145]  rho  0.083  ICC  0.079  SB r  0.146  ceiling 0.382  sign-agree  52.3%
+DMN_FPCN lag 4           r  0.041 [-0.025, 0.108]  rho  0.043  ICC  0.041  SB r  0.080  ceiling 0.282  sign-agree  52.9%
+DMN_FPCN lag 5           r -0.047 [-0.113, 0.020]  rho -0.038  ICC -0.047  SB r -0.098  ceiling 0.000  sign-agree  49.1%
+DMN_FPCN SELECTED (frozen) r  0.007 [-0.060, 0.073]  rho  0.001  ICC  0.007  SB r  0.013  ceiling 0.115  sign-agree  50.7%
+
+Positive control: autoregressive (diagonal) MCI values, REST1 vs REST2:
+SN_SN lag 1              r  0.069 [ 0.003, 0.136]  rho  0.048  ICC  0.069  SB r  0.130  ceiling 0.360  sign-agree 100.0%
+SN_SN lag 2              r  0.008 [-0.059, 0.074]  rho  0.034  ICC  0.008  SB r  0.015  ceiling 0.124  sign-agree  90.2%
+SN_SN lag 3              r -0.033 [-0.100, 0.034]  rho -0.047  ICC -0.033  SB r -0.068  ceiling 0.000  sign-agree  48.8%
+FPCN_FPCN lag 1          r -0.005 [-0.072, 0.062]  rho -0.003  ICC -0.005  SB r -0.010  ceiling 0.000  sign-agree 100.0%
+FPCN_FPCN lag 2          r  0.018 [-0.049, 0.084]  rho  0.009  ICC  0.018  SB r  0.035  ceiling 0.186  sign-agree  89.9%
+FPCN_FPCN lag 3          r  0.046 [-0.020, 0.113]  rho  0.033  ICC  0.046  SB r  0.089  ceiling 0.298  sign-agree  51.7%
+DMN_DMN lag 1            r  0.047 [-0.019, 0.114]  rho  0.021  ICC  0.047  SB r  0.090  ceiling 0.300  sign-agree 100.0%
+DMN_DMN lag 2            r  0.000 [-0.066, 0.067]  rho  0.017  ICC  0.000  SB r  0.001  ceiling 0.026  sign-agree  90.0%
+DMN_DMN lag 3            r -0.004 [-0.070, 0.063]  rho -0.018  ICC -0.004  SB r -0.007  ceiling 0.000  sign-agree  52.3%
+
+Reciprocal asymmetry (ec_AB - ec_BA) and sum at lag 1, and with the frozen selection:
+asym SN-FPCN lag 1       r -0.015 [-0.081, 0.052]  rho -0.014  ICC -0.015  SB r -0.030  ceiling 0.000  sign-agree  50.6%
+asym SN-FPCN SELECTED    r  0.010 [-0.056, 0.077]  rho  0.009  ICC  0.010  SB r  0.021  ceiling 0.144  sign-agree  51.0%
+sum SN-FPCN lag 1        r -0.033 [-0.099, 0.034]  rho -0.035  ICC -0.033  SB r -0.068  ceiling 0.000  sign-agree  49.0%
+sum SN-FPCN SELECTED     r -0.033 [-0.099, 0.034]  rho -0.035  ICC -0.033  SB r -0.068  ceiling 0.000  sign-agree  49.0%
+asym FPCN-DMN lag 1      r  0.019 [-0.048, 0.086]  rho  0.025  ICC  0.019  SB r  0.037  ceiling 0.193  sign-agree  52.2%
+asym FPCN-DMN SELECTED   r -0.011 [-0.078, 0.056]  rho -0.009  ICC -0.011  SB r -0.022  ceiling 0.000  sign-agree  49.9%
+sum FPCN-DMN lag 1       r  0.047 [-0.019, 0.114]  rho  0.052  ICC  0.047  SB r  0.091  ceiling 0.301  sign-agree  52.9%
+sum FPCN-DMN SELECTED    r  0.046 [-0.020, 0.113]  rho  0.050  ICC  0.046  SB r  0.089  ceiling 0.298  sign-agree  51.0%
+asym SN-DMN lag 1        r  0.048 [-0.019, 0.114]  rho  0.047  ICC  0.048  SB r  0.092  ceiling 0.303  sign-agree  49.9%
+asym SN-DMN SELECTED     r  0.020 [-0.047, 0.087]  rho  0.020  ICC  0.020  SB r  0.039  ceiling 0.198  sign-agree  51.6%
+sum SN-DMN lag 1         r -0.063 [-0.129, 0.003]  rho -0.066  ICC -0.063  SB r -0.135  ceiling 0.000  sign-agree  47.8%
+sum SN-DMN SELECTED      r -0.043 [-0.109, 0.024]  rho -0.053  ICC -0.043  SB r -0.090  ceiling 0.000  sign-agree  49.2%
+
+Group means by session (uncorrected, descriptive). 'sel' = frozen min-p rule; L1-L5 = raw MCI at that lag.
+
+Cross paths:
+SN_FPCN sel                REST1  0.0180 (p 0.00025)   REST2  0.0064 (p 0.22)   same sign yes   R1-R2  0.0116 (paired p 0.1)
+SN_FPCN L1                 REST1  0.0203 (p 9.1e-06)   REST2  0.0113 (p 0.021)   same sign yes   R1-R2  0.0090 (paired p 0.18)
+SN_FPCN L2                 REST1 -0.0079 (p 0.051)   REST2 -0.0043 (p 0.3)   same sign yes   R1-R2 -0.0036 (paired p 0.54)
+SN_FPCN L3                 REST1  0.0028 (p 0.32)   REST2 -0.0031 (p 0.23)   same sign NO    R1-R2  0.0059 (paired p 0.12)
+SN_FPCN L4                 REST1  0.0051 (p 0.0041)   REST2  0.0066 (p 1.5e-05)   same sign yes   R1-R2 -0.0015 (paired p 0.51)
+SN_FPCN L5                 REST1 -0.0040 (p 0.00054)   REST2 -0.0041 (p 7.4e-05)   same sign yes   R1-R2  0.0001 (paired p 0.97)
+
+SN_DMN sel                 REST1 -0.0596 (p 3.3e-28)   REST2 -0.0465 (p 3.9e-16)   same sign yes   R1-R2 -0.0131 (paired p 0.083)
+SN_DMN L1                  REST1 -0.0238 (p 2.4e-07)   REST2 -0.0053 (p 0.28)   same sign yes   R1-R2 -0.0185 (paired p 0.0042)
+SN_DMN L2                  REST1 -0.0484 (p 1.8e-27)   REST2 -0.0583 (p 2.3e-34)   same sign yes   R1-R2  0.0099 (paired p 0.12)
+SN_DMN L3                  REST1  0.0357 (p 1.6e-28)   REST2  0.0375 (p 7.7e-28)   same sign yes   R1-R2 -0.0018 (paired p 0.7)
+SN_DMN L4                  REST1 -0.0000 (p 0.99)   REST2 -0.0048 (p 0.02)   same sign yes   R1-R2  0.0048 (paired p 0.097)
+SN_DMN L5                  REST1  0.0017 (p 0.21)   REST2  0.0021 (p 0.13)   same sign yes   R1-R2 -0.0004 (paired p 0.85)
+
+FPCN_SN sel                REST1 -0.0031 (p 0.52)   REST2 -0.0034 (p 0.5)   same sign yes   R1-R2  0.0003 (paired p 0.97)
+FPCN_SN L1                 REST1 -0.0170 (p 0.00019)   REST2 -0.0175 (p 0.00025)   same sign yes   R1-R2  0.0005 (paired p 0.94)
+FPCN_SN L2                 REST1  0.0085 (p 0.021)   REST2  0.0073 (p 0.048)   same sign yes   R1-R2  0.0012 (paired p 0.81)
+FPCN_SN L3                 REST1  0.0148 (p 1.3e-10)   REST2  0.0101 (p 2.3e-05)   same sign yes   R1-R2  0.0047 (paired p 0.15)
+FPCN_SN L4                 REST1  0.0060 (p 5e-05)   REST2  0.0074 (p 1.2e-06)   same sign yes   R1-R2 -0.0014 (paired p 0.51)
+FPCN_SN L5                 REST1 -0.0077 (p 4.4e-14)   REST2 -0.0081 (p 3.6e-14)   same sign yes   R1-R2  0.0004 (paired p 0.79)
+
+FPCN_DMN sel               REST1  0.0057 (p 0.23)   REST2  0.0093 (p 0.054)   same sign yes   R1-R2 -0.0036 (paired p 0.6)
+FPCN_DMN L1                REST1  0.0166 (p 0.00019)   REST2  0.0207 (p 3.7e-06)   same sign yes   R1-R2 -0.0041 (paired p 0.51)
+FPCN_DMN L2                REST1 -0.0221 (p 6.3e-10)   REST2 -0.0273 (p 1e-13)   same sign yes   R1-R2  0.0052 (paired p 0.29)
+FPCN_DMN L3                REST1  0.0222 (p 9.3e-20)   REST2  0.0230 (p 1.5e-17)   same sign yes   R1-R2 -0.0008 (paired p 0.82)
+FPCN_DMN L4                REST1  0.0019 (p 0.21)   REST2 -0.0000 (p 0.99)   same sign NO    R1-R2  0.0019 (paired p 0.42)
+FPCN_DMN L5                REST1 -0.0053 (p 5.4e-07)   REST2 -0.0033 (p 0.0097)   same sign yes   R1-R2 -0.0021 (paired p 0.2)
+
+DMN_SN sel                 REST1 -0.0619 (p 3.7e-26)   REST2 -0.0584 (p 8.8e-24)   same sign yes   R1-R2 -0.0034 (paired p 0.66)
+DMN_SN L1                  REST1 -0.0570 (p 2e-32)   REST2 -0.0346 (p 6.1e-13)   same sign yes   R1-R2 -0.0224 (paired p 0.00055)
+DMN_SN L2                  REST1 -0.0080 (p 0.11)   REST2 -0.0239 (p 1.6e-06)   same sign yes   R1-R2  0.0160 (paired p 0.021)
+DMN_SN L3                  REST1  0.0305 (p 3.2e-12)   REST2  0.0390 (p 3.5e-20)   same sign yes   R1-R2 -0.0085 (paired p 0.15)
+DMN_SN L4                  REST1 -0.0199 (p 1.5e-11)   REST2 -0.0146 (p 9e-07)   same sign yes   R1-R2 -0.0053 (paired p 0.2)
+DMN_SN L5                  REST1 -0.0087 (p 2.2e-06)   REST2 -0.0033 (p 0.096)   same sign yes   R1-R2 -0.0054 (paired p 0.035)
+
+DMN_FPCN sel               REST1 -0.0014 (p 0.77)   REST2 -0.0067 (p 0.17)   same sign yes   R1-R2  0.0053 (paired p 0.44)
+DMN_FPCN L1                REST1  0.0194 (p 9.2e-06)   REST2  0.0226 (p 5.4e-07)   same sign yes   R1-R2 -0.0032 (paired p 0.6)
+DMN_FPCN L2                REST1 -0.0328 (p 1.4e-17)   REST2 -0.0350 (p 6.1e-20)   same sign yes   R1-R2  0.0022 (paired p 0.67)
+DMN_FPCN L3                REST1  0.0157 (p 1.6e-08)   REST2  0.0169 (p 1.6e-09)   same sign yes   R1-R2 -0.0012 (paired p 0.76)
+DMN_FPCN L4                REST1  0.0022 (p 0.26)   REST2  0.0022 (p 0.25)   same sign yes   R1-R2  0.0000 (paired p 1)
+DMN_FPCN L5                REST1 -0.0045 (p 0.00021)   REST2 -0.0068 (p 3.1e-08)   same sign yes   R1-R2  0.0023 (paired p 0.17)
+
+Reciprocal asymmetry (A->B minus B->A):
+SN-FPCN asym sel           REST1  0.0211 (p 0.0012)   REST2  0.0098 (p 0.15)   same sign yes   R1-R2  0.0113 (paired p 0.22)
+SN-FPCN asym L1            REST1  0.0373 (p 4.6e-43)   REST2  0.0288 (p 1.3e-23)   same sign yes   R1-R2  0.0085 (paired p 0.019)
+SN-FPCN asym L2            REST1 -0.0163 (p 1.4e-07)   REST2 -0.0115 (p 0.00031)   same sign yes   R1-R2 -0.0048 (paired p 0.27)
+SN-FPCN asym L3            REST1 -0.0121 (p 4.2e-05)   REST2 -0.0132 (p 6.6e-06)   same sign yes   R1-R2  0.0012 (paired p 0.78)
+SN-FPCN asym L4            REST1 -0.0009 (p 0.68)   REST2 -0.0008 (p 0.69)   same sign yes   R1-R2 -0.0001 (paired p 0.97)
+SN-FPCN asym L5            REST1  0.0037 (p 0.014)   REST2  0.0040 (p 0.0052)   same sign yes   R1-R2 -0.0003 (paired p 0.87)
+
+FPCN-DMN asym sel          REST1  0.0071 (p 0.25)   REST2  0.0160 (p 0.0074)   same sign yes   R1-R2 -0.0089 (paired p 0.31)
+FPCN-DMN asym L1           REST1 -0.0027 (p 0.21)   REST2 -0.0019 (p 0.39)   same sign yes   R1-R2 -0.0008 (paired p 0.79)
+FPCN-DMN asym L2           REST1  0.0107 (p 7.3e-05)   REST2  0.0076 (p 0.0074)   same sign yes   R1-R2  0.0030 (paired p 0.44)
+FPCN-DMN asym L3           REST1  0.0065 (p 0.018)   REST2  0.0061 (p 0.04)   same sign yes   R1-R2  0.0004 (paired p 0.92)
+FPCN-DMN asym L4           REST1 -0.0003 (p 0.9)   REST2 -0.0022 (p 0.4)   same sign yes   R1-R2  0.0019 (paired p 0.57)
+FPCN-DMN asym L5           REST1 -0.0008 (p 0.6)   REST2  0.0035 (p 0.042)   same sign NO    R1-R2 -0.0044 (paired p 0.055)
+
+SN-DMN asym sel            REST1  0.0022 (p 0.75)   REST2  0.0120 (p 0.13)   same sign yes   R1-R2 -0.0097 (paired p 0.35)
+SN-DMN asym L1             REST1  0.0332 (p 7e-52)   REST2  0.0293 (p 1.3e-39)   same sign yes   R1-R2  0.0039 (paired p 0.18)
+SN-DMN asym L2             REST1 -0.0405 (p 3.3e-30)   REST2 -0.0344 (p 4.7e-24)   same sign yes   R1-R2 -0.0061 (paired p 0.18)
+SN-DMN asym L3             REST1  0.0052 (p 0.19)   REST2 -0.0015 (p 0.71)   same sign NO    R1-R2  0.0067 (paired p 0.22)
+SN-DMN asym L4             REST1  0.0198 (p 3.7e-09)   REST2  0.0097 (p 0.0054)   same sign yes   R1-R2  0.0101 (paired p 0.036)
+SN-DMN asym L5             REST1  0.0104 (p 6.7e-06)   REST2  0.0054 (p 0.023)   same sign yes   R1-R2  0.0051 (paired p 0.12)
+
+Reciprocal sum (A->B plus B->A):
+SN-FPCN sum sel            REST1  0.0149 (p 0.04)   REST2  0.0029 (p 0.7)   same sign yes   R1-R2  0.0119 (paired p 0.26)
+SN-FPCN sum L1             REST1  0.0033 (p 0.7)   REST2 -0.0062 (p 0.5)   same sign NO    R1-R2  0.0095 (paired p 0.46)
+SN-FPCN sum L2             REST1  0.0006 (p 0.93)   REST2  0.0030 (p 0.67)   same sign yes   R1-R2 -0.0024 (paired p 0.81)
+SN-FPCN sum L3             REST1  0.0176 (p 2.7e-05)   REST2  0.0070 (p 0.084)   same sign yes   R1-R2  0.0106 (paired p 0.066)
+SN-FPCN sum L4             REST1  0.0110 (p 3.2e-06)   REST2  0.0139 (p 4.1e-10)   same sign yes   R1-R2 -0.0029 (paired p 0.35)
+SN-FPCN sum L5             REST1 -0.0118 (p 2.3e-13)   REST2 -0.0122 (p 2.8e-15)   same sign yes   R1-R2  0.0005 (paired p 0.83)
+
+FPCN-DMN sum sel           REST1  0.0043 (p 0.56)   REST2  0.0025 (p 0.74)   same sign yes   R1-R2  0.0017 (paired p 0.87)
+FPCN-DMN sum L1            REST1  0.0360 (p 2.6e-05)   REST2  0.0433 (p 6.4e-07)   same sign yes   R1-R2 -0.0073 (paired p 0.54)
+FPCN-DMN sum L2            REST1 -0.0549 (p 2.1e-15)   REST2 -0.0623 (p 2.7e-19)   same sign yes   R1-R2  0.0074 (paired p 0.43)
+FPCN-DMN sum L3            REST1  0.0379 (p 1.8e-17)   REST2  0.0399 (p 6e-18)   same sign yes   R1-R2 -0.0020 (paired p 0.75)
+FPCN-DMN sum L4            REST1  0.0041 (p 0.13)   REST2  0.0022 (p 0.43)   same sign yes   R1-R2  0.0019 (paired p 0.62)
+FPCN-DMN sum L5            REST1 -0.0098 (p 3.3e-09)   REST2 -0.0101 (p 1.5e-08)   same sign yes   R1-R2  0.0003 (paired p 0.92)
+
+SN-DMN sum sel             REST1 -0.1215 (p 5.3e-43)   REST2 -0.1049 (p 3.3e-35)   same sign yes   R1-R2 -0.0166 (paired p 0.15)
+SN-DMN sum L1              REST1 -0.0808 (p 1.2e-18)   REST2 -0.0398 (p 2.2e-05)   same sign yes   R1-R2 -0.0409 (paired p 0.0012)
+SN-DMN sum L2              REST1 -0.0564 (p 8.9e-11)   REST2 -0.0823 (p 2.7e-19)   same sign yes   R1-R2  0.0259 (paired p 0.037)
+SN-DMN sum L3              REST1  0.0662 (p 1.1e-23)   REST2  0.0765 (p 1e-31)   same sign yes   R1-R2 -0.0103 (paired p 0.26)
+SN-DMN sum L4              REST1 -0.0199 (p 8.1e-08)   REST2 -0.0194 (p 2.4e-07)   same sign yes   R1-R2 -0.0005 (paired p 0.93)
+SN-DMN sum L5              REST1 -0.0070 (p 0.0023)   REST2 -0.0011 (p 0.64)   same sign yes   R1-R2 -0.0058 (paired p 0.073)
+
+Hub quantity (|SN->FPCN|+|SN->DMN|) minus (|FPCN->SN|+|DMN->SN|):
+hub sel                    REST1 -0.0123 (p 0.0016)   REST2 -0.0030 (p 0.49)   same sign yes   R1-R2 -0.0093 (paired p 0.1)
+hub L1                     REST1 -0.0084 (p 0.013)   REST2  0.0005 (p 0.89)   same sign NO    R1-R2 -0.0089 (paired p 0.074)
+hub L2                     REST1  0.0009 (p 0.84)   REST2  0.0102 (p 0.019)   same sign yes   R1-R2 -0.0093 (paired p 0.11)
+hub L3                     REST1 -0.0247 (p 9.4e-10)   REST2 -0.0223 (p 4.7e-07)   same sign yes   R1-R2 -0.0024 (paired p 0.67)
+hub L4                     REST1 -0.0211 (p 2.8e-14)   REST2 -0.0217 (p 1.2e-13)   same sign yes   R1-R2  0.0006 (paired p 0.87)
+hub L5                     REST1 -0.0099 (p 7.8e-09)   REST2 -0.0139 (p 5.5e-14)   same sign yes   R1-R2  0.0040 (paired p 0.12)
+
+Agreement of the Fourier network series with the stored Wiener network series (per-subject Pearson r over 4800 frames):
+SN    mean  0.891  SD  0.048  min  0.503  max  0.971
+FPCN  mean  0.864  SD  0.058  min  0.498  max  0.960
+DMN   mean  0.871  SD  0.058  min  0.411  max  0.960

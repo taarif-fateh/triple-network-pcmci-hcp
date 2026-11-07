@@ -7,6 +7,10 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-07 — Fourier Stage 2 features built (Section 15.25).** `run_fourier_variant.py` was run once in mode `all` (864 subjects, no outcome read). The REST1-REST2
+reliability of the Fourier-deconvolved EC coefficients was about zero on all 864 subjects, as it had been on the 150-subject subset and as it is for the Wiener coefficients of the same
+subjects. The feature file was hashed and recorded before the H3 run (Section 12). The H3 run on these features is still to be made. The primary results and the closed gate (15.17) are unchanged.
+
 **2026-11-07 — Fourier Stage 1 run (Section 15.25).** The three stage scripts were hashed after their tests passed and committed (commit a9bb371) before any real-data run.
 `run_fourier_variant.py` was run once in mode `subset` (150 subjects, no outcome read). The Fourier-deconvolved EC coefficients had about zero REST1-REST2
 reliability, as the Wiener coefficients had; the no-deconvolution coefficients remain the only reliable set. Stage 2 (all 864 subjects, then H3) is still to be run.
@@ -654,6 +658,12 @@ Fourier calibration outputs (2026-11-07, SHA-256; synthetic data only; the calib
 `34ab1c22f46b9b113b39407a8048df8ffb599643788f1210686a34cab13ccbdf`;
 `docs/fourier_rho.json`
 `8ec3f01701d1d524eebcd4b02f88c56ba73737d6759c930abf5a6149820d9071`.
+Fourier real-data outputs (2026-11-07, SHA-256; outcome-blind; each mode run once): `docs/fourier_subset_report.txt`
+`cc9d44769f5f193d2858eb12fbcba7fc9a52ad771ef87ed4670c9bab1a259477`;
+`docs/fourier_all_report.txt`
+`bf0423190827800af0fc4f42adf056fd527592434a870da02a003d3807d03b24`;
+`docs/fourier_all_report_subjects.csv` (Stage 2 features, local and gitignored)
+`d50b515bbffd7ed9021a3d23bfd0c16b0fd33dd85398bcb4a673c3808cdffc9c`.
 Fourier stage scripts (2026-11-07, SHA-256, hashed after the tests passed and before any real-data run; commit a9bb371): `run_fourier_variant.py`
 `40ffa72e5746957549099fadafb536853ab0ba0af1a1efbcb9d745333d32b05e`;
 `run_fourier_h3.py`
@@ -1847,3 +1857,15 @@ not specific to the Wiener step. With n = 150 each interval has a half-width of 
 Fourier from Wiener at the 0.1 level; the comparison between the two is therefore read as "both near zero", not as a ranking. The SN to DMN lag-1 value is a single interval in a set of 30
 and is not interpreted. The group means by session printed in the report are descriptive and are not interpreted here. rho was fixed by synthetic calibration and the reading is limited
 by that design (above). Stage 2 follows whatever Stage 1 showed.
+
+**Stage 2 features (run 2026-11-07, once, mode `all`, 864 subjects, rho = 0.1; `docs/fourier_all_report.txt`, `docs/fourier_all_report_subjects.csv`; no outcome, covariate or FC column read).** The mapping
+check passed for every subject. REST1-versus-REST2 reliability (Pearson r, 95% CI) of the frozen selected coefficient, Fourier against Wiener on the same 864 subjects: SN to FPCN 0.004 [-0.063, 0.071]
+against 0.026; SN to DMN 0.019 [-0.048, 0.086] against -0.034; FPCN to SN 0.024 against -0.070 [-0.136, -0.003]; FPCN to DMN -0.013 against 0.038; DMN to SN 0.043 against 0.005; DMN to FPCN -0.015 against
+0.007. Every Fourier interval includes zero (mean of the six values 0.010; Wiener -0.005). The no-deconvolution values of 15.19 for the same paths were 0.288, 0.497, 0.085, 0.141, 0.370 and 0.269. Of the 30 raw
+cross-path values at lags 1 to 5, two Fourier intervals excluded zero (FPCN to DMN lag 3, r = 0.094 [0.028, 0.160]; DMN to SN lag 5, r = 0.071 [0.005, 0.137]) and one Wiener interval did (DMN to FPCN lag 3,
+r = 0.079); about 1.5 are expected by chance. Among the asymmetry and sum measures one Fourier interval excluded zero (SN-FPCN asymmetry, lag 1, r = 0.073 [0.007, 0.139]). The SN to DMN lag-1 value that
+reached 0.213 on the 150-subject subset was 0.060 [-0.006, 0.127] on 864 subjects, which is the expected shrinkage of a chance maximum. The autoregressive positive control was near zero (SN lag 1 0.005,
+FPCN -0.040, DMN 0.028; Wiener 0.069, -0.005, 0.047). The per-subject agreement between the Fourier and the stored Wiener network series was 0.891 (SN), 0.864 (FPCN) and 0.871 (DMN), minimum 0.411 (DMN).
+*Reading.* The Stage 1 reading holds on the full sample: Fourier and Wiener coefficients both have reliability indistinguishable from zero, with a half-width of about 0.07. The Fourier intervals exclude the no-deconvolution
+value on five of six paths; the exception is FPCN to SN, where the no-deconvolution value (0.085) lies inside the Fourier interval. The loss of reliability is therefore not specific to the Wiener step. The group means by session
+printed in the report are descriptive and not interpreted. The H3 run on these features (`run_fourier_h3.py`) follows; it is reported only and gates nothing.
