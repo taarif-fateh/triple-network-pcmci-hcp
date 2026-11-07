@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "mode": "cpm_nodeconv",
+    "started": "2026-11-06 06:16:35",
+    "B": 1000,
+    "repeats": 10,
+    "jobs": 4,
+    "n": 864,
+    "sha256": {
+      "analysis_core": "c451932b31dadd9633722e18a928eedc6f78a62b04ad1cb85422bcc9f583fb33",
+      "permutation_driver": "f75d6fce32df51c55ee92a56e4221b31816c9578230b21068e7d2483787bfd9e",
+      "run_h6b_cpm": "09abb3efd707cf9d39ea5110401adfa31a4b10a0e32782037b556400be07d516",
+      "run_motion_fdres": "7b206f73f75c4779263a9050338aeed653d7b8b9a2e1c8b42f16e896993200d2",
+      "analysis_table": "9b0fd0332dcef95827d0551d7b7730723b0c0fde793fc1b53e55783e6ef1e514",
+      "matrix": "98ee2c5d39120670b54019ce8a64e4eae4a4d9accff0ad5d34d8be03c6d8ec1a"
+    }
+  },
+  "observed": {
+    "r": 0.11029493034259966,
+    "r2": -0.02806656614367813,
+    "mean_pos_edges": 270.18,
+    "mean_neg_edges": 2095.6600000000003
+  },
+  "p_one_tailed": 0.006993006993006993,
+  "null": {
+    "null_mean": 0.002068898126896295,
+    "null_sd": 0.0473123507115602,
+    "null_q95": 0.07783430553386485
+  },
+  "seconds": 85278,
+  "ci95_approx": [
+    0.04392057310147989,
+    0.1756998675601012
+  ],
+  "benchmark": 0.145,
+  "difference_from_benchmark": -0.034705069657400334,
+  "association_present": true
+}

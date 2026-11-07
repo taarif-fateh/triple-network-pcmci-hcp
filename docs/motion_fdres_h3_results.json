@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "mode": "h3",
+    "started": "2026-11-07 06:07:17",
+    "B": 1000,
+    "repeats": 10,
+    "jobs": 8,
+    "n": 864,
+    "sha256": {
+      "analysis_core": "c451932b31dadd9633722e18a928eedc6f78a62b04ad1cb85422bcc9f583fb33",
+      "permutation_driver": "f75d6fce32df51c55ee92a56e4221b31816c9578230b21068e7d2483787bfd9e",
+      "run_h6b_cpm": "09abb3efd707cf9d39ea5110401adfa31a4b10a0e32782037b556400be07d516",
+      "run_motion_fdres": "7b206f73f75c4779263a9050338aeed653d7b8b9a2e1c8b42f16e896993200d2",
+      "analysis_table": "9b0fd0332dcef95827d0551d7b7730723b0c0fde793fc1b53e55783e6ef1e514"
+    }
+  },
+  "analyses": {
+    "outliers_included": {
+      "observed": {
+        "delta": -0.0013353340494341114,
+        "r": 0.02425429337611188,
+        "r2_m1": 5.740848460573655e-05,
+        "r2_m2": -0.001277925564828375
+      },
+      "h3_registered_p": 0.8371628371628371,
+      "h3_freedman_lane_p": 0.4565434565434565,
+      "h3_pass_registered": false,
+      "seconds": 564
+    },
+    "outliers_excluded": {
+      "observed": {
+        "delta": -0.001559360847724589,
+        "r": 0.02135646517072341,
+        "r2_m1": -0.0005977293380092341,
+        "r2_m2": -0.0021570901857338232
+      },
+      "h3_registered_p": 0.8951048951048951,
+      "h3_freedman_lane_p": 0.5324675324675324,
+      "h3_pass_registered": false,
+      "seconds": 1073
+    }
+  },
+  "decision": {
+    "h3_pass": false,
+    "rule": "both outlier versions pass (rule of 15.10); reported only, no gate"
+  }
+}

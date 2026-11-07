@@ -7,6 +7,10 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-07 — FD-residualised motion variants executed (Section 15.24).** `run_motion_fdres.py` was run once per mode on N = 864. The
+whole-connectome CPM association of 15.23 remained after residualisation (r = 0.110, p = 0.007; reading rule (a)). The H3 criterion
+was not met in either outlier variant. The primary results and the closed gate (15.17) are unchanged.
+
 **2026-11-06 — FD-residualised motion variant specified (Section 15.24).** The first motion variant of 15.2 (features residualised on
 mean FD and its square in training folds) was specified for H3, and extended to the whole-connectome CPM of 15.23 (no-deconvolution
 arm) because the motion contribution to that association was left open. `run_motion_fdres.py` and `test_motion_fdres.py` were added
@@ -610,6 +614,12 @@ FD-residualised motion scripts (2026-11-06, SHA-256, hashed after the tests pass
 `7b206f73f75c4779263a9050338aeed653d7b8b9a2e1c8b42f16e896993200d2`;
 `test_motion_fdres.py`
 `09dfa17bcf2dcc5dfaf528b5e07210ae92435bb2855da6b486a34321438503b4`.
+FD-residualised results files (SHA-256, recorded 2026-11-07; each mode run once): `docs/motion_fdres_cpm_nodeconv_results.json`
+`518f00d4a3be4b2afa34b588679353e27c536f1eb62f5e2eaf308ec0671d3424`;
+`docs/motion_fdres_h3_results.json`
+`52f67b44b1d55105b4f2d76ae5bfbc0428bec53413028ed2c6604dac377d1baf`.
+`run_motion_fdres.py` checked the hashes of `analysis_core.py`, `permutation_driver.py`, `run_h6b_cpm.py`, `run_h6a_h3.py` and, for the CPM
+mode, the matrix before reading an outcome. The scripts were committed and hashed before the runs (commit of 2026-11-07).
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1671,3 +1681,33 @@ confounds; a surviving association is not a claim of neural origin; the CPM sele
 (outliers included and excluded) and differs with it on; training residuals are orthogonal to the design and test rows never enter the
 fit; a CPM association carried by a quadratic motion path is found without residualisation and removed with it, while a real
 association survives; a planted EC effect is detected in `h3` mode; and changed hashes, existing outputs and unknown modes stop the runs.
+
+**Results (each mode run once, N = 864; `docs/motion_fdres_<mode>_results.json`).**
+
+*Whole-connectome CPM, no-deconvolution edges residualised on mean FD and mean FD squared in every training fold* (44,850 edges, p < 0.01
+selection, 10 CV repeats, 1,000 permutations, outliers included):
+
+| Condition | Pooled out-of-fold r | Approx. 95% interval | Permutation p | Null mean / SD / 95th pct of r | Pooled R2 | Mean edges selected (positive / negative) |
+|---|---:|---|---:|---|---:|---:|
+| Unresidualised (15.23) | 0.108 | 0.042 to 0.174 | 0.008 | 0.002 / 0.047 / 0.078 | -0.029 | 261 / 2,041 |
+| Residualised on mean FD and FD^2 (this run) | 0.110 | 0.044 to 0.176 | 0.007 | 0.002 / 0.047 / 0.078 | -0.028 | 270 / 2,096 |
+
+Reading rule (a) of this section applies: r > 0 with p < 0.05 after residualisation. The association of 15.23 is not explained by
+between-subject mean FD, linear or quadratic, in this sample; r changed by 0.002. The limits fixed above stand: frame-wise motion, global
+signal and other physiological variance were not modelled, and an association that survives is not a claim of neural origin. This does not
+conflict with the H6 result of 15.22, where removing mean FD from the outcome adjustment raised the three-edge FC correlation: that change
+concerns the outcome side, which the primary analysis already adjusts, and the feature side examined here leaves the result unchanged.
+
+*H3 on the primary (deconvolved) features residualised on mean FD and FD^2* (1,000 permutations per null, 10 repeats):
+
+| Outliers | R2 Model 1 (FC) | R2 Model 2 (FC + EC) | delta R2 | H3 registered p | H3 Freedman-Lane p |
+|---|---:|---:|---:|---:|---:|
+| included | 0.0001 | -0.0013 | -0.0013 | 0.837 | 0.457 |
+| excluded | -0.0006 | -0.0022 | -0.0016 | 0.895 | 0.532 |
+
+The H3 criterion is not met; delta R2 matches the primary run of 15.17 (-0.0013 and -0.0016) to the reported precision. The motion variant
+agrees with the primary result and the gate of 15.10 stays closed. The three-edge Model 1 correlation was 0.024 (included) and 0.021
+(excluded), stored as a by-product with no claim attached.
+
+**Update to the list of unrun items.** Not run at the time of writing: the deconvolution-algorithm comparison (Wiener versus Fourier).
+The first motion variant of 15.2 and the whole-connectome check are now run (this section and 15.23). H4 and H5 are not run, as 15.10 requires.
