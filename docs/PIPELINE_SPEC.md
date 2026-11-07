@@ -7,6 +7,12 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-07 — Fourier deconvolution comparison specified (Section 15.25).** The last registered robustness item, iterative Wiener (primary)
+versus closed-form Fourier deconvolution, was specified before any real data were passed through a Fourier filter: the filter, the rule
+that fixes its regularisation constant (synthetic calibration only), HRF normalisation, padding and boundary handling, per-run processing,
+numerical validation, and the reporting criteria for an outcome-blind reliability diagnostic and an H3-only sensitivity run. `fourier_deconv.py`,
+`calibrate_fourier.py` and `test_fourier.py` were added (Section 12). The primary results and the closed gate are unchanged.
+
 **2026-11-07 — FD-residualised motion variants executed (Section 15.24).** `run_motion_fdres.py` was run once per mode on N = 864. The
 whole-connectome CPM association of 15.23 remained after residualisation (r = 0.110, p = 0.007; reading rule (a)). The H3 criterion
 was not met in either outlier variant. The primary results and the closed gate (15.17) are unchanged.
@@ -463,6 +469,9 @@ pipeline/
   test_cpm_whole.py          (synthetic-data checks for the two scripts above)
   run_motion_fdres.py        (features residualised on mean FD and FD^2 in training folds: H3 and whole-connectome CPM, Section 15.24; one single-use docs/motion_fdres_<mode>_results.json per mode)
   test_motion_fdres.py       (synthetic-data checks for run_motion_fdres.py)
+  fourier_deconv.py          (regularised Fourier inverse filter for the Wiener-versus-Fourier comparison, Section 15.25; library, reads no data)
+  calibrate_fourier.py       (synthetic calibration of the regularisation constant; writes docs/fourier_calibration_report.txt and docs/fourier_rho.json once)
+  test_fourier.py            (checks of the filter and of the calibration)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -620,6 +629,12 @@ FD-residualised results files (SHA-256, recorded 2026-11-07; each mode run once)
 `52f67b44b1d55105b4f2d76ae5bfbc0428bec53413028ed2c6604dac377d1baf`.
 `run_motion_fdres.py` checked the hashes of `analysis_core.py`, `permutation_driver.py`, `run_h6b_cpm.py`, `run_h6a_h3.py` and, for the CPM
 mode, the matrix before reading an outcome. The scripts were committed and hashed before the runs (commit of 2026-11-07).
+Fourier-deconvolution scripts (2026-11-07, SHA-256, hashed after the tests passed and before the calibration was run): `fourier_deconv.py`
+`314676f8f135f5f7fa38d02e7beaec1f98162f6ee2a3c1f827a143f0b7d1d473`;
+`calibrate_fourier.py`
+`a52e08f28bfb0335bdcd69e939068bf0a1567704df49af06424803a3b022fa95`;
+`test_fourier.py`
+`694d94fc2df0b46c6d15067e9f87f9aafa58d3bf74ddf4692808f8f0439c4d4c`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -729,6 +744,7 @@ repeat r and outer fold k use `default_rng([20261026, r, k])`.
 | Permutation testing | 20261028 |
 | Bootstrap procedures | 20261029 |
 | Subsampling for the outcome-blind QC (15.14) | 20261030 |
+| Synthetic calibration of the Fourier regularisation constant (15.25) | 20261107 |
 
 Two readings of the registration exist: "1,000 shuffles" under H2, H3 and H6(b) as 1,000
 label permutations, and H5's "1,000 CV iterations" as 1,000 CV repeats. The first governs
@@ -1711,3 +1727,63 @@ agrees with the primary result and the gate of 15.10 stays closed. The three-edg
 
 **Update to the list of unrun items.** Not run at the time of writing: the deconvolution-algorithm comparison (Wiener versus Fourier).
 The first motion variant of 15.2 and the whole-connectome check are now run (this section and 15.23). H4 and H5 are not run, as 15.10 requires.
+
+
+### 15.25 Wiener versus Fourier deconvolution (specified 2026-11-07, before any real data were passed through a Fourier filter)
+
+**Basis and scope.** The registration lists "iterative Wiener deconvolution (primary) vs. closed-form Fourier deconvolution (sensitivity comparison), both
+using the same canon2dd HRF estimation". The primary analyses (15.17 and following) used the registered primary method, the installed rsHRF iterative
+Wiener routine (`rsHRF_iterative_wiener_deconv`, rsHRF 1.7.0). The Fourier arm is the remaining sensitivity comparison; it does not replace or reopen
+any primary result or the gate of 15.10. The scope is an outcome-blind reliability diagnostic followed by an H3-only run. H2, H4, H5, the halves and the
+other registered robustness items are not repeated under the Fourier condition, and no Fourier estimate is presented as confirmatory.
+15.19 found the no-deconvolution EC coefficients more reliable across sessions (selected SN to DMN coefficient r = 0.497, 864 subjects) while the
+Wiener-deconvolved coefficients had about zero reliability, and that the no-deconvolution coefficients track same-session FC; the comparison asks whether
+the loss of reliability is specific to the Wiener step or arises elsewhere in the processing.
+
+**No library routine.** rsHRF 1.7.0 (the confirmatory environment, checked by listing its modules in a second environment with the same version) and 1.8.0
+contain the iterative Wiener routine and a band-pass filter. They contain no closed-form Fourier deconvolution; `fourier_bf` is an HRF-estimation basis. The
+registration gives no regularisation or implementation detail. The filter below is therefore written and specified here, and uses numpy and scipy only. The
+version of rsHRF recorded for the confirmatory pipeline (1.7.0, Section 3) is unchanged; the Fourier branch calls no rsHRF routine, and the stored canon2dd
+HRFs it reuses were estimated by that version. The synthetic calibration may also call the installed Wiener routine for information (below).
+
+**Filter (`fourier_deconv.py`).** Per parcel and run (N frames, TR = 0.72 s; y the BOLD series, h the effective HRF sampled at the TR): (1) h is divided by
+its maximum absolute value, so the gain does not depend on the HRF amplitude; (2) the mean of y is removed (as in the installed Wiener routine); (3) Y and H are
+the real FFTs of y and h, zero-padded to 2,048 points, which exceeds N + len(h) - 1, so the model y = h * x is a linear convolution of a zero-padded x with no
+circular wrap-around; (4) X(f) = conj(H(f)) Y(f) / (|H(f)|^2 + rho max_f |H(f)|^2); (5) x is the inverse transform truncated to the first N points. No taper,
+band limit, detrending or z-scoring is applied. The BOLD after the last acquired frame is taken as zero, so the last frames are recovered less accurately;
+this boundary behaviour is accepted and not corrected.
+
+**Regularisation rule.** rho is one constant for all parcels, runs and subjects, relative to the peak power gain of each parcel's HRF. It is fixed by synthetic
+calibration (`calibrate_fourier.py`, seed 20261107, no real data) and by nothing else: it is not chosen to maximise test-retest reliability, H1 significance,
+H3 prediction or any other real-data statistic, and it is not changed after real data are examined. Synthetic design: double-gamma HRF (SPM form) at the TR over
+24 s with a random time scale U(0.8, 1.25), lag of 0 to 2 samples and amplitude U(0.5, 2); latent series either sparse events (probability 0.08 per frame, amplitude
+U(0.5, 1.5)) or AR(1) with phi = 0.5; BOLD = (h * x) plus white Gaussian noise with SD equal to 0.5, 1 or 2 times the SD of the noiseless BOLD; N = 1,200; six
+scenarios, 200 repeats each. Criterion: the mean over scenarios of the mean Pearson r between the recovered and the true latent series on the grid
+rho = 1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1, 1 (the larger value wins ties). The installed Wiener routine, called as in the pipeline, is scored on the
+first 30 repeats of each scenario for information; it does not enter the choice. The chosen value is stored in `docs/fourier_rho.json`; that file, the calibration
+report and the scripts are hashed and recorded in `docs/POST_REGISTRATION_CHECKSUMS.txt` before any real-data Fourier script is written or run. If the
+calibration cannot be run or its result is not recorded, the comparison is recorded as not performed and no value of rho is substituted.
+
+**Numerical validation (`test_fourier.py`).** On synthetic data: exact recovery of a zero-mean latent series from its full convolution at a negligible rho
+(r > 0.999); invariance to the HRF amplitude, to the mean of the series and to trailing zeros of the HRF; output SD falling as rho rises for white-noise input;
+the matrix version equal to the column version; errors on a zero HRF, non-positive rho, non-finite input, too small an FFT length and mismatched shapes; and a
+deterministic calibration that recovers the latent series better than the raw BOLD.
+
+**Per-run processing and concatenation (stages below).** Input: the stored parcellated BOLD that the Wiener step received
+(`bold/REST{1,2}_{LR,RL}_1200x300.npy`) and the stored effective HRFs of the same run (`hrf/REST*_effective_hrf.npy`, one zero-padded column per parcel).
+Each run and parcel is deconvolved separately; the outputs are concatenated in the order REST1_LR, REST1_RL, REST2_LR, REST2_RL (4,800 x 300, as in the Wiener
+pipeline), and the network series are the unweighted means of the SN, FPCN and DMN parcels by the frozen mapping file. No scaling is applied between the filter
+and the network average, as in the Wiener pipeline. REST1 is rows 1 to 2,400 and REST2 rows 2,401 to 4,800. PCMCI, the lag rule and the Sidak per-lag threshold are
+the frozen ones (`run_pcmci.py`); FC edges are Fisher-z of the Pearson correlation over the 4,800 frames.
+
+**Stages.** Stage 1 (outcome-blind): REST1-versus-REST2 reliability of the Fourier-deconvolved EC coefficients on the fixed 150-subject subset (seed 20261030, the
+subset of 15.18), with the statistics of 15.18 (Pearson r with 95% CI, ICC(2,1), Spearman-Brown projection, sign agreement; the frozen selected coefficient and the
+raw values at lags 1 to 5), compared with the Wiener values of 15.18 and the no-deconvolution values of 15.19. Stage 2: the H3 test of 15.20 with the Fourier FC and
+EC features on N = 864, both outlier variants, registered and Freedman-Lane nulls, 1,000 permutations, 10 CV repeats, the rule of 15.10; reported only, no gate.
+Stage 2 is run whatever Stage 1 shows, because the comparison is registered. The scripts for the two stages are specified, tested and hashed before use and are
+recorded in this section when added.
+
+**Reporting.** If the Stage 2 criterion is not met, the statement is that the predicted improvement did not emerge under the Wiener, no-deconvolution or Fourier
+condition. If it is met, the statement is that the H3 result depends on the deconvolution algorithm; it is not described as rescuing the primary H3, which stays
+negative. A Fourier reliability close to the Wiener value is described as indicating that the loss of reliability is not specific to the Wiener step; a Fourier
+reliability close to the no-deconvolution value as indicating that it is specific to the Wiener step. Either reading is limited by the synthetic design that fixed rho.

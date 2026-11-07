@@ -64,8 +64,11 @@ abe0148043696d766abcb3dc9415b68129aa0f6fcaa43dfb627f1e0deceab64c E:\Projects\hcp
 802d6a283e10e540f17e1171fa3d1c26544e8b55fb44ccf99a5c34a7615d5d04 E:\Projects\hcp-rshrf-network-dynamics\docs\cpm_whole_nodeconv_results.json
 7b206f73f75c4779263a9050338aeed653d7b8b9a2e1c8b42f16e896993200d2 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_motion_fdres.py
 09dfa17bcf2dcc5dfaf528b5e07210ae92435bb2855da6b486a34321438503b4 E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_motion_fdres.py
-
-
+518f00d4a3be4b2afa34b588679353e27c536f1eb62f5e2eaf308ec0671d3424 E:\Projects\hcp-rshrf-network-dynamics\docs\motion_fdres_cpm_nodeconv_results.json
+52f67b44b1d55105b4f2d76ae5bfbc0428bec53413028ed2c6604dac377d1baf E:\Projects\hcp-rshrf-network-dynamics\docs\motion_fdres_h3_results.json
+314676f8f135f5f7fa38d02e7beaec1f98162f6ee2a3c1f827a143f0b7d1d473 E:\Projects\hcp-rshrf-network-dynamics\pipeline\fourier_deconv.py
+a52e08f28bfb0335bdcd69e939068bf0a1567704df49af06424803a3b022fa95 E:\Projects\hcp-rshrf-network-dynamics\pipeline\calibrate_fourier.py
+694d94fc2df0b46c6d15067e9f87f9aafa58d3bf74ddf4692808f8f0439c4d4c E:\Projects\hcp-rshrf-network-dynamics\pipeline\test_fourier.py
 
 
 
