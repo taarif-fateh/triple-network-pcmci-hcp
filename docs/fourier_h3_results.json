@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "started": "2026-11-07 16:01:58",
+    "B": 1000,
+    "repeats": 10,
+    "jobs": 8,
+    "n": 864,
+    "sha256": {
+      "analysis_core": "c451932b31dadd9633722e18a928eedc6f78a62b04ad1cb85422bcc9f583fb33",
+      "permutation_driver": "f75d6fce32df51c55ee92a56e4221b31816c9578230b21068e7d2483787bfd9e",
+      "run_h6a_h3": "88003cf261ccb7de61e071ab2b6ff5b8575a3d42aa4bd9882eca72f651925430",
+      "run_fourier_h3": "cc1d998c0cf00e1b6620068fd712c4d1ad49c1c60673617e6d200389489a42fb",
+      "features": "d50b515bbffd7ed9021a3d23bfd0c16b0fd33dd85398bcb4a673c3808cdffc9c",
+      "analysis_table": "9b0fd0332dcef95827d0551d7b7730723b0c0fde793fc1b53e55783e6ef1e514"
+    }
+  },
+  "analyses": {
+    "outliers_included": {
+      "observed": {
+        "delta": -0.0026707560217276495,
+        "r": 0.04718398295962203,
+        "r2_m1": 0.002163265155653282,
+        "r2_m2": -0.0005074908660743672
+      },
+      "h3_registered_p": 0.9660339660339661,
+      "h3_freedman_lane_p": 0.5744255744255744,
+      "h2_p": 0.030969030969030968,
+      "h3_criterion_delta_ge_0p02": false,
+      "h3_pass_registered": false,
+      "lambda_edges": {
+        "model1": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.02,
+          "between": 0.98
+        },
+        "model2": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.06,
+          "between": 0.94
+        },
+        "mean_drop_share": 0.0
+      },
+      "seconds": 397
+    },
+    "outliers_excluded": {
+      "observed": {
+        "delta": -0.0022095517421280575,
+        "r": 0.05806790215054145,
+        "r2_m1": 0.0030755588402742394,
+        "r2_m2": 0.0008660070981461821
+      },
+      "h3_registered_p": 0.9630369630369631,
+      "h3_freedman_lane_p": 0.5364635364635365,
+      "h2_p": 0.01998001998001998,
+      "h3_criterion_delta_ge_0p02": false,
+      "h3_pass_registered": false,
+      "lambda_edges": {
+        "model1": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.0,
+          "between": 1.0
+        },
+        "model2": {
+          "lower_edge": 0.0,
+          "upper_edge": 0.0,
+          "between": 1.0
+        },
+        "mean_drop_share": 0.06437769021316579
+      },
+      "seconds": 1001
+    }
+  },
+  "decision": {
+    "fourier_h3_pass": false,
+    "rule": "both outlier versions pass (rule of 15.10); reported only, no gate",
+    "primary_gate_unchanged": "the primary H3 gate of 15.17 stays closed whatever this result is"
+  }
+}

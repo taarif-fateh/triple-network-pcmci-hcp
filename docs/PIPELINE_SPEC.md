@@ -7,6 +7,10 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-07 — Fourier H3 run (Section 15.25).** `run_fourier_h3.py` was run once on N = 864 with the Fourier FC and EC features (1,000 permutations per null, 10 repeats). The H3 criterion
+was not met in either outlier variant (delta R2 = -0.0027 and -0.0022; registered p = 0.966 and 0.963). With this result every registered robustness item has been run; H4 and H5 stay
+uninterpreted because the gate of 15.10 stays closed. The primary results are unchanged.
+
 **2026-11-07 — Fourier Stage 2 features built (Section 15.25).** `run_fourier_variant.py` was run once in mode `all` (864 subjects, no outcome read). The REST1-REST2
 reliability of the Fourier-deconvolved EC coefficients was about zero on all 864 subjects, as it had been on the 150-subject subset and as it is for the Wiener coefficients of the same
 subjects. The feature file was hashed and recorded before the H3 run (Section 12). The H3 run on these features is still to be made. The primary results and the closed gate (15.17) are unchanged.
@@ -1869,3 +1873,18 @@ FPCN -0.040, DMN 0.028; Wiener 0.069, -0.005, 0.047). The per-subject agreement 
 *Reading.* The Stage 1 reading holds on the full sample: Fourier and Wiener coefficients both have reliability indistinguishable from zero, with a half-width of about 0.07. The Fourier intervals exclude the no-deconvolution
 value on five of six paths; the exception is FPCN to SN, where the no-deconvolution value (0.085) lies inside the Fourier interval. The loss of reliability is therefore not specific to the Wiener step. The group means by session
 printed in the report are descriptive and not interpreted. The H3 run on these features (`run_fourier_h3.py`) follows; it is reported only and gates nothing.
+
+**Stage 2 H3 result (run 2026-11-07, once; `docs/fourier_h3_results.json`; N = 864; 1,000 permutations per null; 10 CV repeats; features hashed before the run).**
+| Outliers | R² M1 | R² M2 | delta R² | H3 registered p | H3 Freedman-Lane p | H2-type r | H2-type p |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| included | 0.0022 | -0.0005 | -0.0027 | 0.966 | 0.574 | 0.047 | 0.031 |
+| excluded | 0.0031 | 0.0009 | -0.0022 | 0.963 | 0.536 | 0.058 | 0.020 |
+The criterion of 15.10 (p < 0.05 and delta R2 >= 0.02 in both outlier variants) is not met: delta R2 is negative in both, so adding the six EC coefficients to the Fourier FC edges made prediction
+slightly worse, as in the primary run (15.17). The statement fixed above applies: the predicted improvement did not emerge under the Wiener, no-deconvolution or Fourier condition. The primary gate of
+15.17 stays closed.
+*By-product, not a test.* The Model 1 correlation (three Fourier FC edges and covariates against DCCS) was r = 0.047 (permutation p = 0.031) and r = 0.058 (p = 0.020), against r = 0.024 (p = 0.091) and
+0.020 (p = 0.080) for the primary FC in 15.17. Model 1 R2 was 0.002 and 0.003, so at most about 0.3% of the variance. H2 was not a test of this run, the H2 result of 15.17 is not replaced by it, and
+the same rule as in 15.20 applies: it is reported, not compared with the primary H2 as a test. It is one of several by-product p-values across the sensitivity runs (15.20 to 15.25) and no correction was
+applied across them. Its direction is the one the registration predicts for H2, and its size is far below any useful prediction.
+**Status of the registered robustness items.** With the Fourier comparison, every registered robustness item (15.18 to 15.25) has been run. The only registered analyses not interpreted are H4 and H5,
+because their condition (a significant H3 under 15.10) was not met. Earlier lists of unrun items in 15.21 to 15.24 describe the state at the time they were written.
