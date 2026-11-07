@@ -7,6 +7,9 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-07 — Final status of the registered analyses (Section 15.26).** The hash of `docs/fourier_h3_results.json` was recorded (Section 12), and Section 15.26 was added: one table of every
+registered item with its section and result, and the list of departures from the registration. No analysis was run or changed in this entry.
+
 **2026-11-07 — Fourier H3 run (Section 15.25).** `run_fourier_h3.py` was run once on N = 864 with the Fourier FC and EC features (1,000 permutations per null, 10 repeats). The H3 criterion
 was not met in either outlier variant (delta R2 = -0.0027 and -0.0022; registered p = 0.966 and 0.963). With this result every registered robustness item has been run; H4 and H5 stay
 uninterpreted because the gate of 15.10 stays closed. The primary results are unchanged.
@@ -667,7 +670,9 @@ Fourier real-data outputs (2026-11-07, SHA-256; outcome-blind; each mode run onc
 `docs/fourier_all_report.txt`
 `bf0423190827800af0fc4f42adf056fd527592434a870da02a003d3807d03b24`;
 `docs/fourier_all_report_subjects.csv` (Stage 2 features, local and gitignored)
-`d50b515bbffd7ed9021a3d23bfd0c16b0fd33dd85398bcb4a673c3808cdffc9c`.
+`d50b515bbffd7ed9021a3d23bfd0c16b0fd33dd85398bcb4a673c3808cdffc9c`;
+`docs/fourier_h3_results.json` (H3 on the Fourier features; the run was made once)
+`a9b08c5190e0fab564f32c2357d0fb5d02a28f5552915c153b3de6bc86355150`.
 Fourier stage scripts (2026-11-07, SHA-256, hashed after the tests passed and before any real-data run; commit a9bb371): `run_fourier_variant.py`
 `40ffa72e5746957549099fadafb536853ab0ba0af1a1efbcb9d745333d32b05e`;
 `run_fourier_h3.py`
@@ -1888,3 +1893,44 @@ the same rule as in 15.20 applies: it is reported, not compared with the primary
 applied across them. Its direction is the one the registration predicts for H2, and its size is far below any useful prediction.
 **Status of the registered robustness items.** With the Fourier comparison, every registered robustness item (15.18 to 15.25) has been run. The only registered analyses not interpreted are H4 and H5,
 because their condition (a significant H3 under 15.10) was not met. Earlier lists of unrun items in 15.21 to 15.24 describe the state at the time they were written.
+
+### 15.26 Final status of the registered analyses and departures (compiled 2026-11-07; no analysis was run for this section)
+
+All figures are quoted from the sections named. Outlier variants are "incl." (outliers included) and "excl." (outliers excluded). Out-of-fold R² and delta R² are pooled over 10 CV repeats; p-values are
+one-tailed (1 + #)/1,001 from 1,000 permutations, unless stated.
+
+| Registered item | Section | Result | Status |
+|---|---|---|---|
+| H1 (group means of the six paths, hub quantity) | 15.18 | Significant after Holm (alpha 0.01): SN to DMN (d = -0.28), DMN to SN (d = -0.36), FPCN to SN (d = 0.16), hub (d = 0.13). Not significant: FPCN to DMN (suppression), SN to FPCN, DMN to FPCN. Of the three registered links only SN to DMN is present. | Run; post hoc relative to the H2/H3 run |
+| H2 (network-level FC, three edges) | 15.17 | r = 0.024 (p = 0.091) incl.; r = 0.020 (p = 0.080) excl. | Run; not supported at the registered alpha |
+| H3 (EC increment over FC) | 15.17 | delta R2 = -0.0013 (p = 0.828) incl., -0.0016 (p = 0.899) excl.; Freedman-Lane p = 0.456 and 0.534 | Run; criterion not met; gate closed |
+| H4, H5 | 15.10, 15.12, 15.13 | Not run | Condition (a significant H3) not met; uninterpreted |
+| H6(a) without deconvolution, H3 | 15.20 | delta R2 = -0.0015 (p = 0.815) incl., -0.0023 (p = 0.947) excl. | Run; criterion not met |
+| H6(a) without deconvolution, whole-connectome CPM | 15.23 | r = 0.108 (p = 0.008); with deconvolution r = 0.030 (p = 0.300); after FD and FD squared residualisation r = 0.110 (p = 0.007) (15.24) | Run; association without deconvolution only |
+| H6(b) parcel-level CPM, 145 parcels | 15.21 | r = 0.039 (p = 0.226) | Run; criterion not met |
+| H6(c) REST1-only, REST2-only, H3 | 15.21 | delta R2 between -0.0021 and 0.0009 across sessions and variants; criterion not met | Run |
+| H6(d) halves A and B | 15.17, 15.21 | delta R2 between -0.0043 and -0.0005 | Quoted from 15.17; no new run |
+| H6(e) structural-flag sample, N = 820 | 15.22 | delta R2 = 0.0002 (p = 0.375) incl., -0.0002 (p = 0.556) excl. | Run; criterion not met |
+| Motion: mean FD removed from the adjustment | 15.22 | delta R2 = -0.0047 incl., -0.0044 excl. | Run; criterion not met |
+| Motion: features residualised on FD and FD squared | 15.24 | delta R2 = -0.0013 (p = 0.837) incl., -0.0016 (p = 0.895) excl. | Run; criterion not met |
+| Sex-stratified H3 | 15.22 | Female (N = 463): 0.0008 and 0.0011; male (N = 401): -0.0054 and -0.0027 | Run; criterion not met |
+| Wiener versus Fourier deconvolution, reliability | 15.25 | Fourier selected-coefficient reliability -0.015 to 0.043 on 864 subjects; Wiener -0.070 to 0.038; no deconvolution 0.085 to 0.497 | Run; outcome-blind |
+| Wiener versus Fourier deconvolution, H3 | 15.25 | delta R2 = -0.0027 (p = 0.966) incl., -0.0022 (p = 0.963) excl. | Run; criterion not met |
+
+**Departures from the registration and its update, to be stated in the manuscript.**
+1. The H2/H3 run (15.17) was made before the REST1/REST2 test-retest and HRF-lag comparisons of 15.14 had been run, which reverses the order stated in 15.14 and 15.16. The reliability diagnostics
+(15.14b, 15.18) and every later analysis are post hoc relative to it. They changed no feature, exclusion or registered analysis.
+2. The test-retest QC of 15.14b used the stored network-averaged series because the ptseries file of the first subject was missing (the first script wrote no output).
+3. The registration names closed-form Fourier deconvolution without an implementation. The filter, its regularisation constant (rho = 0.1, fixed on synthetic data only) and its HRF normalisation are
+specified in 15.25. rsHRF 1.7.0 contains no such routine.
+4. The no-deconvolution variant (15.19), the whole-connectome CPM (15.23), the FD-residualised variants (15.24) and the Fourier comparison (15.25) are sensitivity or exploratory analyses of registered
+H6 items. None is confirmatory, and none can reopen the gate of 15.10.
+5. No correction for multiplicity was applied across the sensitivity analyses (15.20 to 15.25). The by-product H2-type p-values stored by several of these runs (for example 0.020 to 0.031 in 15.22 and 15.25)
+are not H2 tests and do not replace the H2 result of 15.17.
+6. The EC increment at parcel level was not run (15.21), because PCMCI on 21,025 directed pair-lag coefficients per subject was judged infeasible.
+7. The per-frame censoring threshold of 0.5 mm (0.25 mm tried first and disclosed) and the PCMCI choices left open by the registration are as recorded in the 2026-10-21 update and Sections 7 and 9.
+
+**Reading for the manuscript.** Across the primary run and 11 sensitivity variants (no deconvolution, REST1, REST2, halves A and B, H6(e), mean FD removed, female, male, FD-residualised, Fourier), adding the six EC coefficients to the three FC edges did not improve out-of-fold prediction of DCCS: delta R2 stayed
+between -0.0054 and 0.0011, far below the 0.02 criterion. The calibration of 15.16a applies throughout: a true delta R2 of 0.02 would meet the criterion in about half of datasets, so these results do not
+exclude effects below 0.02. The only association with DCCS found in any arm is the whole-connectome CPM without deconvolution (r about 0.11), which is present with FC from series that were not deconvolved
+and absent with deconvolved series, and which is FC and not EC.
