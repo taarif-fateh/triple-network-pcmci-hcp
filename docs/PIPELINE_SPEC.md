@@ -7,6 +7,15 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-07 — Fourier Stage 1 run (Section 15.25).** The three stage scripts were hashed after their tests passed and committed (commit a9bb371) before any real-data run.
+`run_fourier_variant.py` was run once in mode `subset` (150 subjects, no outcome read). The Fourier-deconvolved EC coefficients had about zero REST1-REST2
+reliability, as the Wiener coefficients had; the no-deconvolution coefficients remain the only reliable set. Stage 2 (all 864 subjects, then H3) is still to be run.
+The primary results and the closed gate (15.17) are unchanged.
+
+**2026-11-07 — Fourier stage scripts specified (Section 15.25).** After the regularisation constant was frozen and recorded, the scripts for the two stages were
+written: `run_fourier_variant.py` (features and the outcome-blind reliability report), `run_fourier_h3.py` (the H3 test) and `test_fourier_variant.py` (Section 12). No real data have
+been passed through a Fourier filter.
+
 **2026-11-07 — Fourier regularisation constant fixed (Section 15.25).** `calibrate_fourier.py` was run once on synthetic data and gave rho = 0.1. The calibration
 report and `docs/fourier_rho.json` were hashed and recorded before any real-data Fourier script was written. No real data have been passed through a Fourier filter.
 
@@ -475,6 +484,9 @@ pipeline/
   fourier_deconv.py          (regularised Fourier inverse filter for the Wiener-versus-Fourier comparison, Section 15.25; library, reads no data)
   calibrate_fourier.py       (synthetic calibration of the regularisation constant; writes docs/fourier_calibration_report.txt and docs/fourier_rho.json once)
   test_fourier.py            (checks of the filter and of the calibration)
+  run_fourier_variant.py     (Fourier arm: series, PCMCI, reliability report and per-subject features; modes subset and all; Section 15.25 -> docs/fourier_<mode>_report.txt, _subjects.csv local)
+  run_fourier_h3.py          (Fourier arm: H3 on N = 864; writes docs/fourier_h3_results.json once)
+  test_fourier_variant.py    (synthetic-data checks for the two scripts above)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -642,6 +654,12 @@ Fourier calibration outputs (2026-11-07, SHA-256; synthetic data only; the calib
 `34ab1c22f46b9b113b39407a8048df8ffb599643788f1210686a34cab13ccbdf`;
 `docs/fourier_rho.json`
 `8ec3f01701d1d524eebcd4b02f88c56ba73737d6759c930abf5a6149820d9071`.
+Fourier stage scripts (2026-11-07, SHA-256, hashed after the tests passed and before any real-data run; commit a9bb371): `run_fourier_variant.py`
+`40ffa72e5746957549099fadafb536853ab0ba0af1a1efbcb9d745333d32b05e`;
+`run_fourier_h3.py`
+`cc1d998c0cf00e1b6620068fd712c4d1ad49c1c60673617e6d200389489a42fb`;
+`test_fourier_variant.py`
+`7e7477e41863f5cd97ec0c0ea60c2f2d9042c95e79d2106b44a743ecac547e2b`.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1802,3 +1820,30 @@ per scenario ran from 0.03 to 1 (information only). For information, the install
 (mean 0.369) against 0.441, 0.393, 0.291, 0.672, 0.597 and 0.440 (mean 0.472) for the Fourier filter at rho = 0.1. Wiener was scored on 30 repeats per scenario and Fourier on
 200; the synthetic design (linear convolution, white noise, zero-lag latent recovery) matches the Fourier model's assumptions and is not a verdict on either method for real
 data. rho = 0.1 is used for every parcel, run and subject in the stages below and is not changed after real data are examined.
+
+**Stage scripts (written after the constant was frozen).** `run_fourier_variant.py` applies the filter of this section to the stored parcellated BOLD and stored effective HRFs of
+each subject with rho read from `docs/fourier_rho.json`, builds the 4,800 x 300 series (four runs, no scaling) and the unweighted network means by the frozen mapping, checks
+the mapping against the stored deconvolved matrix and network series for every subject (atol 1e-8), and runs the frozen PCMCI call on REST1, REST2 and all 4,800 frames. Mode
+`subset` (the 150 subjects of 15.18) writes the Stage 1 report: REST1-versus-REST2 reliability of the Fourier coefficients (`qc_fixed_lag_diagnostic.report_block`), the same block for
+the Wiener coefficients of the same subjects from `docs/qc_fixed_lag_report_subjects.csv`, group means by session, and the per-subject Pearson r between the Fourier network series
+and the stored Wiener network series over the 4,800 frames (descriptive). Mode `all` (864 subjects) writes the same report and a per-subject file whose `fc_*` and `ec_*` columns are the
+Stage 2 features. The script aborts, writing nothing, if a frozen script (`run_pcmci.py`, `qc_fixed_lag_diagnostic.py`, `qc_group_mean_sessions.py`, `run_nodeconv_variant.py`,
+`make_h6_features.py`, `fourier_deconv.py`) or `fourier_rho.json` differs from its recorded hash, if an output exists, or on any missing file, shape mismatch or non-finite value. It
+reads no outcome, covariate or FC column of the analysis table. `run_fourier_h3.py` is the H3 test of 15.20 on those features (loader of `run_h6a_h3.py`, hash-checked), writing a single-use
+results file. The feature CSV is hashed and recorded before the H3 run. The same `*_subjects.csv` files are local and gitignored.
+
+**Stage 1 result (run 2026-11-07, once, mode `subset`, 150 subjects, rho = 0.1; `docs/fourier_subset_report.txt`; no outcome, covariate or FC column read).** The mapping check against
+the stored deconvolved series passed for every subject. REST1-versus-REST2 reliability (Pearson r, 95% CI) of the frozen selected coefficient, Fourier against Wiener on the same
+subjects: SN to FPCN -0.038 [-0.197, 0.123] against 0.062; SN to DMN 0.117 [-0.044, 0.272] against -0.109; FPCN to SN 0.021 against -0.012; FPCN to DMN 0.034 against 0.072; DMN to SN
+0.069 against 0.088; DMN to FPCN 0.076 against 0.002. Every Fourier interval includes zero (mean of the six Fourier values 0.047, of the six Wiener values 0.017). The no-deconvolution
+values of 15.19 for the same six paths (864 subjects) were 0.288, 0.497, 0.085, 0.141, 0.370 and 0.269. Of the 30 raw cross-path values at lags 1 to 5 under Fourier, one interval
+excluded zero (SN to DMN, lag 1, r = 0.213 [0.055, 0.361]; about 1.5 of 30 are expected by chance at the 5% level, and the frozen selected SN to DMN coefficient was 0.117). The lag-1
+SN-DMN asymmetry (r = 0.182 [0.023, 0.333]) was the only other interval excluding zero among the asymmetry and sum measures. The autoregressive positive control did not recover under
+Fourier (SN to SN lag 1 r = -0.139, FPCN lag 1 -0.035, DMN lag 1 0.030), and was only weakly reproducible under Wiener (0.199, 0.069, 0.044). The Fourier network series agreed with the stored
+Wiener network series over the 4,800 frames (per-subject Pearson r, mean 0.893 SN, 0.863 FPCN, 0.872 DMN; minimum 0.498 FPCN), so the two deconvolutions produce similar series but
+neither gives session-stable PCMCI coefficients.
+*Reading under the rule of this section.* The Fourier reliability is close to the Wiener value and far from the no-deconvolution value. The statement is that the loss of reliability is
+not specific to the Wiener step. With n = 150 each interval has a half-width of about 0.16, which is enough to exclude the no-deconvolution values of 0.3 to 0.5 but not to separate
+Fourier from Wiener at the 0.1 level; the comparison between the two is therefore read as "both near zero", not as a ranking. The SN to DMN lag-1 value is a single interval in a set of 30
+and is not interpreted. The group means by session printed in the report are descriptive and are not interpreted here. rho was fixed by synthetic calibration and the reading is limited
+by that design (above). Stage 2 follows whatever Stage 1 showed.
