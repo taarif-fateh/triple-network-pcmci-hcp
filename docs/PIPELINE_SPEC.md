@@ -7,6 +7,11 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-28 - Scaling confound identified; diagnostic specified (Section 15.27).** A review of the reliability results found that the no-deconvolution arm of 15.19 and 15.23 z-scores each parcel
+within each run, whereas the Wiener (primary) and Fourier arms are not scaled, so those comparisons differ in scaling as well as in deconvolution. The size of the between-subject spread of the Wiener
+coefficients was also noted to exceed what the effective sample size of the series would give. The readings of 15.18, 15.19, 15.23 and 15.25 were corrected (marked "Correction 2026-11-28" in place), and
+Section 15.27 specifies a post hoc, outcome-blind diagnostic (`run_diag27.py`) that separates signal from scaling. No analysis was run or changed in this entry; the registered results are unchanged.
+
 **2026-11-07 — Final status of the registered analyses (Section 15.26).** The hash of `docs/fourier_h3_results.json` was recorded (Section 12), and Section 15.26 was added: one table of every
 registered item with its section and result, and the list of departures from the registration. No analysis was run or changed in this entry.
 
@@ -498,6 +503,7 @@ pipeline/
   run_fourier_variant.py     (Fourier arm: series, PCMCI, reliability report and per-subject features; modes subset and all; Section 15.25 -> docs/fourier_<mode>_report.txt, _subjects.csv local)
   run_fourier_h3.py          (Fourier arm: H3 on N = 864; writes docs/fourier_h3_results.json once)
   test_fourier_variant.py    (synthetic-data checks for the two scripts above)
+  run_diag27.py              (scaling and amplitude diagnostic, 3 signals x 3 scalings, Section 15.27; modes selftest, subset, all -> docs/diag27_<mode>_report.txt, _subjects.csv local, docs/diag27_plots local)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -1274,6 +1280,11 @@ coefficients that leave SN had larger between-subject SDs (0.241 and 0.218) than
 enter it (0.201 and 0.208) in 15.14a; whether that dispersion difference accounts for the hub
 was not tested. The data do not identify what produces the group-level lag structure.
 
+*Correction 2026-11-28 (to the reading of the diagnostic above).* The sentence that the between-subject differences were "mostly estimation noise" describes the lack of agreement across
+sessions; it does not explain the size of the between-subject spread of the deconvolved coefficients, which a later review found to be many times that of the no-deconvolution coefficients and larger than the
+effective sample size of the series would give (15.27). The autoregressive positive control, which did not recover across sessions (r <= 0.07), should have prompted a check of the series themselves. That
+check is specified in 15.27. The results of this section are unchanged.
+
 ### 15.19 No-deconvolution variant (post hoc, exploratory; the without-deconvolution arm of H6(a))
 
 **Why.** 15.14b and 15.18 found the individual EC coefficients unreliable across sessions at every
@@ -1331,8 +1342,8 @@ and descriptive.
 Reading: in this subset the lagged coefficients of the no-deconvolution series agreed across
 sessions, while those of the deconvolved series did not (15.14b, 15.18), and the two sets of
 coefficients were unrelated across subjects. The difference between the series therefore lies in
-the deconvolution step, the network averaging of the deconvolved parcels, or both, not in the
-sessions or the subjects. Agreement across sessions does not show that the coefficients measure
+the deconvolution step, the network averaging of the deconvolved parcels, the scaling of the parcel series (the no-deconvolution series are z-scored per parcel and run, the deconvolved series are not),
+or a combination, not in the sessions or the subjects. *Correction 2026-11-28:* the scaling difference was not named when this reading was written; the three factors are not separated by this variant (15.27). Agreement across sessions does not show that the coefficients measure
 directed influence: the no-deconvolution coefficients were negative on every path at lag 1 and the
 reciprocal sums were far more reliable than the asymmetries, a pattern that a shared
 zero-lag relationship between the networks would also produce. The H1 pattern in this series is
@@ -1375,8 +1386,8 @@ reliability of SN→DMN fell from 0.477 to 0.224, of DMN→SN from 0.427 to 0.24
   no-deconvolution and deconvolved values of a path, lag and session had an absolute value of 0.085 or less in every entry.
 
 Reading: in all 864 subjects the lagged coefficients of the no-deconvolution series were reliable across sessions and the
-deconvolved coefficients of the same subjects were unrelated to them, so the deconvolution step, or the averaging of
-deconvolved parcels, removed the between-subject differences that the raw series carry. The reliable part of the
+deconvolved coefficients of the same subjects were unrelated to them, so the deconvolution step, the averaging of
+deconvolved parcels, or the difference in scaling between the two series (see the correction under 15.19, Section 15.27) removed the between-subject differences that the raw series carry. The reliable part of the
 SN–DMN coefficients is largely a re-expression of the zero-lag FC of the pair (r 0.7–0.86 with FC); the FC fitted out
 here was itself measured with error (reliability 0.59 at 2,400 frames), so the remaining residual reliability is an upper
 bound on what lies beyond FC. The asymmetries were weakly related to FC and kept a reliability of 0.15–0.20 after FC was
@@ -1686,9 +1697,9 @@ ignores the dependence between CV folds.
 (p = 0.300). The `nodeconv` interval (0.042 to 0.174) contains the benchmark of 0.145; the observed r is 0.037 below it. The `deconv`
 r of 0.030 lies inside its null distribution. A 1% threshold applied to 44,850 edges selects about 448 edges by chance alone; the
 `deconv` arm selected about 546 on average, close to that figure, and the `nodeconv` arm about 2,302, five times more, in line with the
-association found. These counts are descriptive and are not a test. Reading (ii) of 15.23 is that the deconvolved series, or the
-averaging of deconvolved parcels (15.19), removes between-subject information relevant to DCCS, so the primary null for FC and EC
-(15.17) is conditional on that step. The pipeline can recover a whole-connectome association of benchmark size in this sample from
+association found. These counts are descriptive and are not a test. Reading (ii) of 15.23 is that the deconvolved series differ from the no-deconvolution series in a way that removes between-subject information relevant to DCCS, so the primary null for FC and EC
+(15.17) is conditional on how those series were built. *Correction 2026-11-28:* the two arms differ in the deconvolution and in scaling (the `nodeconv` series are z-scored per parcel and run before the runs are concatenated,
+the `deconv` series are not, which changes the weight each run carries in a concatenated correlation). The comparison does not isolate deconvolution; a scaled deconvolved arm of the whole-connectome analysis was not run (15.27). The pipeline can recover a whole-connectome association of benchmark size in this sample from
 the series without deconvolution, which excludes "this sample, outcome and CPM code cannot detect FC prediction of DCCS" as the
 explanation of the primary nulls. Limits: two arms were run without a correction for two tests, the nodeconv p of 0.008 would remain
 below 0.05 after a Bonferroni factor of 2; pooled R2 is negative in both arms, so the CPM predictions are correlated with the outcome
@@ -1876,7 +1887,7 @@ r = 0.079); about 1.5 are expected by chance. Among the asymmetry and sum measur
 reached 0.213 on the 150-subject subset was 0.060 [-0.006, 0.127] on 864 subjects, which is the expected shrinkage of a chance maximum. The autoregressive positive control was near zero (SN lag 1 0.005,
 FPCN -0.040, DMN 0.028; Wiener 0.069, -0.005, 0.047). The per-subject agreement between the Fourier and the stored Wiener network series was 0.891 (SN), 0.864 (FPCN) and 0.871 (DMN), minimum 0.411 (DMN).
 *Reading.* The Stage 1 reading holds on the full sample: Fourier and Wiener coefficients both have reliability indistinguishable from zero, with a half-width of about 0.07. The Fourier intervals exclude the no-deconvolution
-value on five of six paths; the exception is FPCN to SN, where the no-deconvolution value (0.085) lies inside the Fourier interval. The loss of reliability is therefore not specific to the Wiener step. The group means by session
+value on five of six paths; the exception is FPCN to SN, where the no-deconvolution value (0.085) lies inside the Fourier interval. The loss of reliability is therefore not specific to the Wiener step. *Correction 2026-11-28:* the contrast with the no-deconvolution values is confounded by scaling (15.27); the Wiener and Fourier arms share the absence of scaling, so their agreement does not separate deconvolution from scaling. The group means by session
 printed in the report are descriptive and not interpreted. The H3 run on these features (`run_fourier_h3.py`) follows; it is reported only and gates nothing.
 
 **Stage 2 H3 result (run 2026-11-07, once; `docs/fourier_h3_results.json`; N = 864; 1,000 permutations per null; 10 CV repeats; features hashed before the run).**
@@ -1929,8 +1940,75 @@ H6 items. None is confirmatory, and none can reopen the gate of 15.10.
 are not H2 tests and do not replace the H2 result of 15.17.
 6. The EC increment at parcel level was not run (15.21), because PCMCI on 21,025 directed pair-lag coefficients per subject was judged infeasible.
 7. The per-frame censoring threshold of 0.5 mm (0.25 mm tried first and disclosed) and the PCMCI choices left open by the registration are as recorded in the 2026-10-21 update and Sections 7 and 9.
+8. The no-deconvolution arms of 15.19 and 15.23 are z-scored per parcel and run whereas the deconvolved arms are not, so those comparisons do not isolate deconvolution (identified 2026-11-28; the diagnostic of 15.27 separates the factors). The manuscript describes the arms as differing in deconvolution and scaling, and does not attribute the difference to deconvolution alone unless 15.27 supports that.
 
 **Reading for the manuscript.** Across the primary run and 11 sensitivity variants (no deconvolution, REST1, REST2, halves A and B, H6(e), mean FD removed, female, male, FD-residualised, Fourier), adding the six EC coefficients to the three FC edges did not improve out-of-fold prediction of DCCS: delta R2 stayed
 between -0.0054 and 0.0011, far below the 0.02 criterion. The calibration of 15.16a applies throughout: a true delta R2 of 0.02 would meet the criterion in about half of datasets, so these results do not
 exclude effects below 0.02. The only association with DCCS found in any arm is the whole-connectome CPM without deconvolution (r about 0.11), which is present with FC from series that were not deconvolved
-and absent with deconvolved series, and which is FC and not EC.
+and absent with deconvolved series (the two sets of series also differ in scaling, 15.27), and which is FC and not EC.
+
+### 15.27 Scaling confound and amplitude structure of the deconvolved series (specified 2026-11-28; post hoc, exploratory; no outcome, covariate or FC column read)
+
+**Why.** (1) The no-deconvolution series of 15.19 and 15.23 are z-scored per parcel within each run; the Wiener (primary) and Fourier series are not scaled (15.25: no scaling between the filter and the network
+average). The comparisons therefore differ in scaling as well as in deconvolution. A correlation or partial correlation does not depend on the scale of a whole series, so scaling can act only through (a) the
+weight each parcel carries in an unscaled network mean, (b) the weight each run carries in a concatenated series (2,400-frame sessions are two runs; the whole-connectome analysis concatenates four), and (c) the
+share of variance held by a few high-amplitude frames. (2) A review of the stored outputs reported that, for single-session cross-network coefficients at lags 1 to 3, the between-subject SD was 0.25-0.44 for
+Wiener, 0.07-0.14 for Fourier and 0.03-0.05 without deconvolution; that 25-31% of Wiener lag-1 values on three paths exceeded 0.5 in size and none did without deconvolution; that the Wiener lag-1 autoregressive
+value ranged from about 0.29 to 0.97 (5th to 95th percentile) and did not repeat across sessions; and that the Fourier lag-1 autoregressive value was about 0.94 for nearly everyone. These figures were not
+produced by a script in this repository and are to be reproduced by section A of the report, not accepted. For orientation: an autoregressive value of 0.94 gives an effective sample of about
+N(1 - rho^2)/(1 + rho^2) = 150 of 2,400 frames and a sampling SE of about 0.08, which is of the size of the Fourier spread; a Wiener spread of 0.25-0.44 would correspond to an effective sample of 5-16 frames,
+which smoothness does not give and which points to a few high-leverage points or to one run dominating. That is a hypothesis, not a finding.
+
+**Status.** Post hoc and exploratory, devised after the results of 15.17 to 15.25 were known. It changes no feature, exclusion, lag rule or registered analysis. The H3 results stand as recorded. No arm is
+chosen by its DCCS result; every arm is reported. Any later outcome analysis on a new arm would be a separate, labelled exploratory analysis, specified and hashed before it is run, and could not revise H3.
+
+**Arms.** Three signals times three scalings, with identical network averaging (unweighted mean by the frozen mapping CSV) and the frozen PCMCI call (tau 1 to 5, ParCorr analytic, `pc_alpha` None, Sidak
+per-lag alpha 0.00201, smallest-p lag, zero if not significant), per 2,400-frame session (REST1 = LR + RL, REST2 = LR + RL).
+| Signal | Definition |
+|---|---|
+| `raw` | stored parcellated BOLD (`bold/REST*_1200x300.npy`) with the mean of each parcel and run removed (the Wiener and Fourier routines also remove the mean); no other scaling |
+| `wiener` | stored deconvolved parcels (`REST1_deconvolved_2400x300.npy`, `REST2_deconvolved_2400x300.npy`, runs LR then RL); no change |
+| `fourier` | the filter of 15.25 on the stored BOLD and stored effective HRFs, rho from `docs/fourier_rho.json` (0.1); no change |
+
+| Scaling | Definition |
+|---|---|
+| `U` | none |
+| `P` | each parcel z-scored within each run before the network average (the scaling of the 15.19 arm) |
+| `N` | parcels unscaled; each network series z-scored within each run after the average (equalises the weight of runs, leaves parcel weighting unchanged) |
+Arms `wiener|U` and `fourier|U` are the registered and the Fourier pipelines; `raw|P` is the 15.19 arm.
+
+**Reported (per arm, all subjects).** (A) For the six cross paths, REST1-versus-REST2 Pearson r (95% CI, Fisher z) of the frozen selected coefficient and the share of nonzero selections; for lags 1 to 3 the
+raw MCI between-subject SD, REST1-REST2 r and the share with |value| > 0.5; the autoregressive MCI at lag 1 (percentiles; REST1-REST2 r); session FC (Fisher z, 2,400 frames) between-subject SD and REST1-REST2 r.
+(B) Series diagnostics per network: SD ratio between the largest and smallest run; excess kurtosis of the session series; share of the session variance held by the 1% of frames with the largest squared
+deviation; edge ratio (mean square of the first and last 20 frames of a run over the run mean square); lag-1 autocorrelation (mean of the runs of a session); N_eff = 2,400(1 - a^2)/(1 + a^2) and the implied
+SE 1/sqrt(N_eff). (C) Parcel amplitude heterogeneity of the series that enter the unscaled mean: participation ratio of parcel SD per network, max/median parcel SD, and the per-parcel SD ratio between the
+largest and smallest run. (D) The labels below. Percentiles are descriptive; no threshold is set for the diagnostics of (B) and (C). Plots of the unscaled network series (three signals, four runs, run
+boundaries marked) and of the run SDs are written for 10 subjects drawn with seed 20261128 (`--plots`).
+
+**Reproduction checks (the report is not interpreted if one fails).** (i) The unscaled network mean of the stored Wiener parcels equals the stored `network_averaged_SN_FPCN_DMN.npy` (atol 1e-8) for every
+subject. (ii) The selected-coefficient r of the six cross paths reproduces, to 0.0006, the values already recorded: `wiener|U` (15.18 on 864; 15.25 Stage 1 on the 150-subject subset), `fourier|U` (15.25 Stage 2
+on 864; Stage 1 on the subset) and `raw|P` (15.19 on 864). The script re-implements the frozen PCMCI call and the lag rule; it does not import `run_pcmci.py`, whose SHA-256 and that of `fourier_deconv.py` and
+`fourier_rho.json` it checks against `docs/POST_REGISTRATION_CHECKSUMS.txt`. A pass of (ii) is the evidence that the re-implementation equals the frozen code.
+
+**Labels, fixed before the run.** M = mean over the six cross paths of the REST1-REST2 r of the frozen selected coefficient. For each of `wiener` and `fourier`: S1 if M of `P` or of `N` is at least 0.15; S2
+if M of `U`, `P` and `N` are all below 0.05; S3 otherwise. B1 if `raw|U` has M below 0.05 while `raw|P` has M of at least 0.15. The values 0.05 and 0.15 are set from the recorded values (about 0 for the
+unscaled deconvolved arms; 0.275 for `raw|P`) and are descriptive cut points, not tests.
+
+**Reading and reporting rules, fixed before the run.**
+- S1: part of the loss of reliability in the unscaled pipeline is attributable to scaling (run or parcel weighting). The registered pipeline and its H3 result are unchanged and are described as having used
+features that were not reliable as built. A scaled deconvolved arm would then be needed before any statement about deconvolution itself.
+- S2: scaling does not account for the loss. The deconvolved series carry no session-stable PCMCI structure under either algorithm and any of the three scalings; the cause is not identified.
+- S3: reported as a partial effect, with the arms and values.
+- B1: the reliability of the raw series itself depends on scaling, and the 15.19 comparison is described as confounded in that direction.
+- Whatever the label, 15.19 and 15.23 are described in the manuscript as arms that differ in deconvolution and in scaling. The whole-connectome comparison of 15.23 is not rerun in this section; if S1 holds, its
+statement that deconvolution removes DCCS-relevant information is withdrawn until a scaled deconvolved arm has been run.
+- If the series diagnostics of (B) and (C) show amplitude structure in the Wiener series (large run SD ratios, high kurtosis or top-1% shares, edge effects) compared with `raw` and `fourier`, that is
+reported as a property of those series with the percentiles; it is not given a cause beyond what the data show.
+
+**Procedure.** Self-test (`--mode selftest`), then record the SHA-256 of `run_diag27.py` in Section 12 and `docs/POST_REGISTRATION_CHECKSUMS.txt` and commit before any real-data run; run `--mode subset` (150
+subjects of 15.18, seed 20261030), then `--mode all` whatever the subset shows, then record the hashes of the report and subject files. Outputs are single use; a run whose reproduction check fails is kept
+(moved to `docs/failed_runs`), logged here with its reason, and the corrected script is hashed again before it is rerun.
+
+**Limits.** Reliability is not validity. The arms share the same subjects, so the r values of different arms are not independent, and the intervals ignore the dependence between paths. `raw|U` is defined with
+the per-run mean removed, which the task requires but which is itself a choice. N_eff from an AR(1) fit is approximate. rho = 0.1 was fixed on synthetic data (15.25). A sample of 150 gives intervals of about
++-0.16 and is used for the first run only.

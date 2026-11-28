@@ -78,4 +78,19 @@ cc9d44769f5f193d2858eb12fbcba7fc9a52ad771ef87ed4670c9bab1a259477 E:\Projects\hcp
 d50b515bbffd7ed9021a3d23bfd0c16b0fd33dd85398bcb4a673c3808cdffc9c E:\Projects\hcp-rshrf-network-dynamics\docs\fourier_all_report_subjects.csv
 bf0423190827800af0fc4f42adf056fd527592434a870da02a003d3807d03b24 E:\Projects\hcp-rshrf-network-dynamics\docs\fourier_all_report.txt
 a9b08c5190e0fab564f32c2357d0fb5d02a28f5552915c153b3de6bc86355150 E:\Projects\hcp-rshrf-network-dynamics\docs\fourier_h3_results.json
-927589370f8b7aeaa3343c0fd35326dba380563e0415cc023339dac207ffe099  E:\Projects\hcp-rshrf-network-dynamics\docs\h6x_sex_F_results.json
+927589370f8b7aeaa3343c0fd35326dba380563e0415cc023339dac207ffe099 E:\Projects\hcp-rshrf-network-dynamics\docs\h6x_sex_F_results.json
+bc2ccdbb917e60f6abadc69f9497c4f4799420fac321902bc693ca534fa2a6c2 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_diag27.py
+
+
+
+
+
+
+
+
+
+
+
+
+
+
