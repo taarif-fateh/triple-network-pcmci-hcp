@@ -24,6 +24,7 @@ Modes:
   --mode subset   the 150 subjects of 15.18 (seed 20261030)
   --mode all      all 864 subjects
   --mode selftest synthetic tests, no real data
+Run from the repository root as:  python pipeline\run_diag27.py --mode subset --plots --workers 6
 Optional: --plots writes network-series plots for 10 subjects (seed 20261128).
 
 Outputs (single use; the script stops if they exist):
@@ -64,7 +65,7 @@ SIGNALS = ["raw", "wiener", "fourier"]
 SCALINGS = ["U", "P", "N"]
 ARMS = [f"{s}|{c}" for s in SIGNALS for c in SCALINGS]
 NFFT = 2048
-FROZEN_SCRIPTS = ["run_pcmci.py", "fourier_deconv.py"]
+FROZEN_SCRIPTS = ["pipeline/run_pcmci.py", "pipeline/fourier_deconv.py"]
 FROZEN_JSON = "docs/fourier_rho.json"
 
 # Values already recorded in the spec; used as reproduction checks (Pearson r of the frozen
@@ -383,7 +384,11 @@ def sha256(path):
 
 
 def check_frozen(repo):
-    text = (repo / "docs" / "POST_REGISTRATION_CHECKSUMS.txt").read_text(errors="replace")
+    text = ""
+    for name in ("POST_REGISTRATION_CHECKSUMS.txt", "FROZEN_CHECKSUMS.txt"):
+        fp = repo / "docs" / name
+        if fp.exists():
+            text += "\n" + fp.read_text(errors="replace")
     low = text.lower()
     problems = []
     for rel in FROZEN_SCRIPTS + [FROZEN_JSON]:
@@ -398,7 +403,7 @@ def check_frozen(repo):
             if digest in window:
                 ok = True; break
         if not ok:
-            problems.append(f"hash of {rel} ({digest}) not found next to its name in POST_REGISTRATION_CHECKSUMS.txt")
+            problems.append(f"hash of {rel} ({digest}) not found next to its name in docs/POST_REGISTRATION_CHECKSUMS.txt or docs/FROZEN_CHECKSUMS.txt")
     return problems
 
 
@@ -439,7 +444,7 @@ def index_subjects(hcp_root, subjects):
             s = next(iter(hit))
             if s in found:
                 raise ValueError(f"subject {s} found in two places: {found[s]} and {os.path.dirname(p)}")
-            found[s] = os.path.dirname(p)
+            found[s] = os.path.dirname(os.path.dirname(p))      # .../rsHRF_Schaefer300_TR072 (parent of 'combined')
     missing = sorted(wanted - set(found))
     if missing:
         raise FileNotFoundError(f"no network_averaged file under {hcp_root} for {len(missing)} subjects, e.g. {missing[:5]}")
@@ -579,7 +584,7 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["subset", "all", "selftest"], required=True)
-    ap.add_argument("--repo", default=".")
+    ap.add_argument("--repo", default=None, help="repository root; default: the parent of the folder holding this script if that is 'pipeline', else the current folder")
     ap.add_argument("--hcp-root", default=r"E:\HCP")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--plots", action="store_true")
@@ -589,7 +594,8 @@ def main():
     if a.mode == "selftest":
         sys.exit(selftest())
 
-    repo = Path(a.repo).resolve()
+    here = Path(__file__).resolve().parent
+    repo = Path(a.repo).resolve() if a.repo else (here.parent if here.name == "pipeline" else Path.cwd())
     rep_path = repo / "docs" / f"diag27_{a.mode}_report.txt"
     csv_path = repo / "docs" / f"diag27_{a.mode}_subjects.csv"
     if rep_path.exists() or csv_path.exists():

@@ -1,0 +1,279 @@
+Section 15.27 diagnostic, mode all, N = 864, rho = 0.1
+Script SHA-256: 2989f9d69fa1d9b49b072e64ff1c3071f523d1d4ef8c0b41c9750275690e0f9b
+No outcome, covariate or FC column of the analysis table was read.
+
+Mapping check (unscaled network mean of the stored Wiener parcels vs stored network series): max abs diff 0.00e+00 -> PASS
+Reproduction of values already recorded in the spec (selected-coefficient r, tolerance 0.0006):
+  wiener|U   vs 15.18: max abs diff 0.0000 -> PASS
+  fourier|U  vs 15.25 Stage 2: max abs diff 0.0002 -> PASS
+  raw|P      vs 15.19: max abs diff 0.0005 -> PASS
+
+=== A. Arms (identical averaging and frozen PCMCI in every arm) ===
+
+[raw|U]  mean selected-coefficient r +0.277; mean FC REST1-REST2 r +0.523
+  Selected coefficient (frozen lag rule), REST1 vs REST2, Pearson r [95% CI]:
+    SN->FPCN   +0.284 [+0.221, +0.344]
+    SN->DMN    +0.522 [+0.471, +0.569]
+    FPCN->SN   +0.101 [+0.035, +0.167]
+    FPCN->DMN  +0.115 [+0.049, +0.180]
+    DMN->SN    +0.412 [+0.355, +0.466]
+    DMN->FPCN  +0.225 [+0.161, +0.288]
+    mean of six: +0.277 (paths with variance in both sessions: 6 of 6)
+    share of selected coefficients that are nonzero: 0.682
+  Raw MCI (partial correlation), six cross paths, both sessions:
+    lag 1: between-subject SD mean 0.047 (paths 0.039-0.058); REST1-REST2 r mean +0.426 (paths +0.347 to +0.541); share |value|>0.5: 0.000
+    lag 2: between-subject SD mean 0.036 (paths 0.030-0.039); REST1-REST2 r mean +0.198 (paths +0.108 to +0.338); share |value|>0.5: 0.000
+    lag 3: between-subject SD mean 0.032 (paths 0.030-0.034); REST1-REST2 r mean +0.121 (paths +0.055 to +0.198); share |value|>0.5: 0.000
+  Autoregressive MCI lag 1 (pooled networks and sessions) p5/p50/p95: 0.452 / 0.543 / 0.629; REST1-REST2 r: SN +0.546, FPCN +0.543, DMN +0.613
+  FC (Fisher z of Pearson r per 2,400-frame session): between-subject SD / REST1-REST2 r:
+    SN-FPCN   SD 0.157   r +0.546
+    SN-DMN    SD 0.233   r +0.589
+    FPCN-DMN  SD 0.152   r +0.433
+
+[raw|P]  mean selected-coefficient r +0.275; mean FC REST1-REST2 r +0.521
+  Selected coefficient (frozen lag rule), REST1 vs REST2, Pearson r [95% CI]:
+    SN->FPCN   +0.288 [+0.226, +0.348]
+    SN->DMN    +0.497 [+0.445, +0.546]
+    FPCN->SN   +0.085 [+0.019, +0.151]
+    FPCN->DMN  +0.141 [+0.075, +0.206]
+    DMN->SN    +0.370 [+0.311, +0.426]
+    DMN->FPCN  +0.269 [+0.206, +0.330]
+    mean of six: +0.275 (paths with variance in both sessions: 6 of 6)
+    share of selected coefficients that are nonzero: 0.752
+  Raw MCI (partial correlation), six cross paths, both sessions:
+    lag 1: between-subject SD mean 0.046 (paths 0.039-0.054); REST1-REST2 r mean +0.401 (paths +0.326 to +0.506); share |value|>0.5: 0.000
+    lag 2: between-subject SD mean 0.038 (paths 0.032-0.043); REST1-REST2 r mean +0.200 (paths +0.080 to +0.369); share |value|>0.5: 0.000
+    lag 3: between-subject SD mean 0.033 (paths 0.031-0.035); REST1-REST2 r mean +0.119 (paths +0.060 to +0.180); share |value|>0.5: 0.000
+  Autoregressive MCI lag 1 (pooled networks and sessions) p5/p50/p95: 0.464 / 0.55 / 0.632; REST1-REST2 r: SN +0.536, FPCN +0.540, DMN +0.597
+  FC (Fisher z of Pearson r per 2,400-frame session): between-subject SD / REST1-REST2 r:
+    SN-FPCN   SD 0.146   r +0.549
+    SN-DMN    SD 0.209   r +0.577
+    FPCN-DMN  SD 0.141   r +0.436
+
+[raw|N]  mean selected-coefficient r +0.269; mean FC REST1-REST2 r +0.521
+  Selected coefficient (frozen lag rule), REST1 vs REST2, Pearson r [95% CI]:
+    SN->FPCN   +0.280 [+0.217, +0.340]
+    SN->DMN    +0.489 [+0.437, +0.539]
+    FPCN->SN   +0.068 [+0.001, +0.134]
+    FPCN->DMN  +0.117 [+0.050, +0.182]
+    DMN->SN    +0.414 [+0.357, +0.468]
+    DMN->FPCN  +0.244 [+0.180, +0.305]
+    mean of six: +0.269 (paths with variance in both sessions: 6 of 6)
+    share of selected coefficients that are nonzero: 0.680
+  Raw MCI (partial correlation), six cross paths, both sessions:
+    lag 1: between-subject SD mean 0.047 (paths 0.039-0.057); REST1-REST2 r mean +0.422 (paths +0.342 to +0.532); share |value|>0.5: 0.000
+    lag 2: between-subject SD mean 0.035 (paths 0.031-0.038); REST1-REST2 r mean +0.192 (paths +0.109 to +0.347); share |value|>0.5: 0.000
+    lag 3: between-subject SD mean 0.032 (paths 0.030-0.034); REST1-REST2 r mean +0.114 (paths +0.035 to +0.224); share |value|>0.5: 0.000
+  Autoregressive MCI lag 1 (pooled networks and sessions) p5/p50/p95: 0.449 / 0.542 / 0.627; REST1-REST2 r: SN +0.555, FPCN +0.541, DMN +0.625
+  FC (Fisher z of Pearson r per 2,400-frame session): between-subject SD / REST1-REST2 r:
+    SN-FPCN   SD 0.155   r +0.544
+    SN-DMN    SD 0.228   r +0.585
+    FPCN-DMN  SD 0.150   r +0.434
+
+[wiener|U]  mean selected-coefficient r -0.005; mean FC REST1-REST2 r +0.344
+  Selected coefficient (frozen lag rule), REST1 vs REST2, Pearson r [95% CI]:
+    SN->FPCN   +0.026 [-0.041, +0.092]
+    SN->DMN    -0.034 [-0.100, +0.033]
+    FPCN->SN   -0.070 [-0.136, -0.003]
+    FPCN->DMN  +0.038 [-0.029, +0.105]
+    DMN->SN    +0.005 [-0.062, +0.072]
+    DMN->FPCN  +0.007 [-0.060, +0.073]
+    mean of six: -0.005 (paths with variance in both sessions: 6 of 6)
+    share of selected coefficients that are nonzero: 0.970
+  Raw MCI (partial correlation), six cross paths, both sessions:
+    lag 1: between-subject SD mean 0.412 (paths 0.358-0.440); REST1-REST2 r mean -0.006 (paths -0.049 to +0.054); share |value|>0.5: 0.262
+    lag 2: between-subject SD mean 0.339 (paths 0.292-0.366); REST1-REST2 r mean -0.006 (paths -0.036 to +0.036); share |value|>0.5: 0.157
+    lag 3: between-subject SD mean 0.288 (paths 0.254-0.314); REST1-REST2 r mean -0.002 (paths -0.063 to +0.079); share |value|>0.5: 0.103
+  Autoregressive MCI lag 1 (pooled networks and sessions) p5/p50/p95: 0.345 / 0.846 / 0.969; REST1-REST2 r: SN +0.069, FPCN -0.005, DMN +0.047
+  FC (Fisher z of Pearson r per 2,400-frame session): between-subject SD / REST1-REST2 r:
+    SN-FPCN   SD 0.147   r +0.328
+    SN-DMN    SD 0.212   r +0.396
+    FPCN-DMN  SD 0.145   r +0.309
+
+[wiener|P]  mean selected-coefficient r +0.005; mean FC REST1-REST2 r +0.424
+  Selected coefficient (frozen lag rule), REST1 vs REST2, Pearson r [95% CI]:
+    SN->FPCN   +0.054 [-0.013, +0.120]
+    SN->DMN    +0.024 [-0.042, +0.091]
+    FPCN->SN   -0.024 [-0.091, +0.042]
+    FPCN->DMN  -0.010 [-0.076, +0.057]
+    DMN->SN    -0.011 [-0.077, +0.056]
+    DMN->FPCN  -0.006 [-0.073, +0.061]
+    mean of six: +0.005 (paths with variance in both sessions: 6 of 6)
+    share of selected coefficients that are nonzero: 0.973
+  Raw MCI (partial correlation), six cross paths, both sessions:
+    lag 1: between-subject SD mean 0.426 (paths 0.383-0.447); REST1-REST2 r mean +0.011 (paths -0.030 to +0.045); share |value|>0.5: 0.285
+    lag 2: between-subject SD mean 0.348 (paths 0.313-0.389); REST1-REST2 r mean +0.017 (paths -0.038 to +0.067); share |value|>0.5: 0.164
+    lag 3: between-subject SD mean 0.298 (paths 0.267-0.337); REST1-REST2 r mean +0.022 (paths -0.027 to +0.059); share |value|>0.5: 0.110
+  Autoregressive MCI lag 1 (pooled networks and sessions) p5/p50/p95: 0.448 / 0.873 / 0.97; REST1-REST2 r: SN +0.011, FPCN +0.055, DMN +0.007
+  FC (Fisher z of Pearson r per 2,400-frame session): between-subject SD / REST1-REST2 r:
+    SN-FPCN   SD 0.144   r +0.446
+    SN-DMN    SD 0.211   r +0.480
+    FPCN-DMN  SD 0.145   r +0.346
+
+[wiener|N]  mean selected-coefficient r -0.003; mean FC REST1-REST2 r +0.357
+  Selected coefficient (frozen lag rule), REST1 vs REST2, Pearson r [95% CI]:
+    SN->FPCN   +0.013 [-0.054, +0.079]
+    SN->DMN    -0.008 [-0.075, +0.059]
+    FPCN->SN   -0.056 [-0.122, +0.011]
+    FPCN->DMN  +0.031 [-0.036, +0.098]
+    DMN->SN    +0.017 [-0.049, +0.084]
+    DMN->FPCN  -0.016 [-0.082, +0.051]
+    mean of six: -0.003 (paths with variance in both sessions: 6 of 6)
+    share of selected coefficients that are nonzero: 0.970
+  Raw MCI (partial correlation), six cross paths, both sessions:
+    lag 1: between-subject SD mean 0.418 (paths 0.370-0.441); REST1-REST2 r mean -0.013 (paths -0.048 to +0.033); share |value|>0.5: 0.274
+    lag 2: between-subject SD mean 0.341 (paths 0.296-0.369); REST1-REST2 r mean -0.005 (paths -0.041 to +0.023); share |value|>0.5: 0.157
+    lag 3: between-subject SD mean 0.294 (paths 0.258-0.318); REST1-REST2 r mean -0.007 (paths -0.023 to +0.012); share |value|>0.5: 0.109
+  Autoregressive MCI lag 1 (pooled networks and sessions) p5/p50/p95: 0.371 / 0.851 / 0.971; REST1-REST2 r: SN +0.032, FPCN -0.005, DMN +0.027
+  FC (Fisher z of Pearson r per 2,400-frame session): between-subject SD / REST1-REST2 r:
+    SN-FPCN   SD 0.144   r +0.342
+    SN-DMN    SD 0.209   r +0.410
+    FPCN-DMN  SD 0.144   r +0.318
+
+[fourier|U]  mean selected-coefficient r +0.010; mean FC REST1-REST2 r +0.490
+  Selected coefficient (frozen lag rule), REST1 vs REST2, Pearson r [95% CI]:
+    SN->FPCN   +0.004 [-0.063, +0.071]
+    SN->DMN    +0.019 [-0.048, +0.086]
+    FPCN->SN   +0.024 [-0.043, +0.091]
+    FPCN->DMN  -0.013 [-0.080, +0.054]
+    DMN->SN    +0.043 [-0.024, +0.109]
+    DMN->FPCN  -0.015 [-0.081, +0.052]
+    mean of six: +0.010 (paths with variance in both sessions: 6 of 6)
+    share of selected coefficients that are nonzero: 0.791
+  Raw MCI (partial correlation), six cross paths, both sessions:
+    lag 1: between-subject SD mean 0.135 (paths 0.130-0.138); REST1-REST2 r mean +0.024 (paths -0.028 to +0.060); share |value|>0.5: 0.000
+    lag 2: between-subject SD mean 0.120 (paths 0.105-0.145); REST1-REST2 r mean +0.017 (paths -0.023 to +0.064); share |value|>0.5: 0.000
+    lag 3: between-subject SD mean 0.087 (paths 0.068-0.124); REST1-REST2 r mean +0.022 (paths -0.021 to +0.094); share |value|>0.5: 0.000
+  Autoregressive MCI lag 1 (pooled networks and sessions) p5/p50/p95: 0.918 / 0.939 / 0.952; REST1-REST2 r: SN +0.005, FPCN -0.040, DMN +0.028
+  FC (Fisher z of Pearson r per 2,400-frame session): between-subject SD / REST1-REST2 r:
+    SN-FPCN   SD 0.162   r +0.511
+    SN-DMN    SD 0.244   r +0.565
+    FPCN-DMN  SD 0.160   r +0.392
+
+[fourier|P]  mean selected-coefficient r +0.011; mean FC REST1-REST2 r +0.472
+  Selected coefficient (frozen lag rule), REST1 vs REST2, Pearson r [95% CI]:
+    SN->FPCN   +0.016 [-0.051, +0.082]
+    SN->DMN    +0.004 [-0.063, +0.071]
+    FPCN->SN   +0.030 [-0.037, +0.096]
+    FPCN->DMN  +0.011 [-0.055, +0.078]
+    DMN->SN    +0.030 [-0.037, +0.097]
+    DMN->FPCN  -0.027 [-0.093, +0.040]
+    mean of six: +0.011 (paths with variance in both sessions: 6 of 6)
+    share of selected coefficients that are nonzero: 0.868
+  Raw MCI (partial correlation), six cross paths, both sessions:
+    lag 1: between-subject SD mean 0.157 (paths 0.153-0.164); REST1-REST2 r mean +0.018 (paths -0.039 to +0.057); share |value|>0.5: 0.000
+    lag 2: between-subject SD mean 0.137 (paths 0.119-0.167); REST1-REST2 r mean +0.009 (paths -0.030 to +0.056); share |value|>0.5: 0.000
+    lag 3: between-subject SD mean 0.102 (paths 0.080-0.145); REST1-REST2 r mean +0.017 (paths -0.011 to +0.061); share |value|>0.5: 0.000
+  Autoregressive MCI lag 1 (pooled networks and sessions) p5/p50/p95: 0.916 / 0.941 / 0.953; REST1-REST2 r: SN -0.014, FPCN -0.035, DMN -0.001
+  FC (Fisher z of Pearson r per 2,400-frame session): between-subject SD / REST1-REST2 r:
+    SN-FPCN   SD 0.157   r +0.502
+    SN-DMN    SD 0.228   r +0.541
+    FPCN-DMN  SD 0.159   r +0.374
+
+[fourier|N]  mean selected-coefficient r +0.020; mean FC REST1-REST2 r +0.488
+  Selected coefficient (frozen lag rule), REST1 vs REST2, Pearson r [95% CI]:
+    SN->FPCN   +0.000 [-0.066, +0.067]
+    SN->DMN    +0.060 [-0.007, +0.126]
+    FPCN->SN   +0.024 [-0.043, +0.090]
+    FPCN->DMN  -0.052 [-0.118, +0.015]
+    DMN->SN    +0.085 [+0.018, +0.151]
+    DMN->FPCN  +0.002 [-0.065, +0.069]
+    mean of six: +0.020 (paths with variance in both sessions: 6 of 6)
+    share of selected coefficients that are nonzero: 0.792
+  Raw MCI (partial correlation), six cross paths, both sessions:
+    lag 1: between-subject SD mean 0.135 (paths 0.131-0.138); REST1-REST2 r mean +0.023 (paths -0.028 to +0.061); share |value|>0.5: 0.000
+    lag 2: between-subject SD mean 0.119 (paths 0.107-0.145); REST1-REST2 r mean +0.016 (paths -0.020 to +0.060); share |value|>0.5: 0.000
+    lag 3: between-subject SD mean 0.087 (paths 0.070-0.124); REST1-REST2 r mean +0.017 (paths -0.031 to +0.076); share |value|>0.5: 0.000
+  Autoregressive MCI lag 1 (pooled networks and sessions) p5/p50/p95: 0.917 / 0.939 / 0.952; REST1-REST2 r: SN +0.003, FPCN -0.024, DMN +0.031
+  FC (Fisher z of Pearson r per 2,400-frame session): between-subject SD / REST1-REST2 r:
+    SN-FPCN   SD 0.161   r +0.510
+    SN-DMN    SD 0.241   r +0.563
+    FPCN-DMN  SD 0.158   r +0.390
+
+=== B. Series diagnostics per arm ===
+
+[raw|U]
+  run SD ratio (max/min over 4 runs, per network) p5/p50/p95: 1.09 / 1.27 / 1.61
+  excess kurtosis per session series p5/p50/p95: -0.454 / -0.0828 / 0.457
+  variance share of the top 1% of frames per session series p5/p50/p95: 0.0666 / 0.0808 / 0.102
+  edge ratio (first+last 20 frames vs run mean square, median of runs) p5/p50/p95: 0.557 / 0.923 / 1.51
+  lag-1 autocorrelation (run mean) p5/p50/p95: 0.747 / 0.844 / 0.905
+  N_eff from AR(1), of 2,400 frames, p5/p50/p95: 240 / 402 / 680; implied sampling SE 1/sqrt(N_eff) at the median: 0.050
+
+[raw|P]
+  run SD ratio (max/min over 4 runs, per network) p5/p50/p95: 1.06 / 1.17 / 1.36
+  excess kurtosis per session series p5/p50/p95: -0.461 / -0.0986 / 0.406
+  variance share of the top 1% of frames per session series p5/p50/p95: 0.0665 / 0.08 / 0.101
+  edge ratio (first+last 20 frames vs run mean square, median of runs) p5/p50/p95: 0.565 / 0.926 / 1.53
+  lag-1 autocorrelation (run mean) p5/p50/p95: 0.761 / 0.849 / 0.903
+  N_eff from AR(1), of 2,400 frames, p5/p50/p95: 243 / 390 / 641; implied sampling SE 1/sqrt(N_eff) at the median: 0.051
+
+[raw|N]
+  run SD ratio (max/min over 4 runs, per network) p5/p50/p95: 1 / 1 / 1
+  excess kurtosis per session series p5/p50/p95: -0.476 / -0.131 / 0.323
+  variance share of the top 1% of frames per session series p5/p50/p95: 0.066 / 0.0791 / 0.0971
+  edge ratio (first+last 20 frames vs run mean square, median of runs) p5/p50/p95: 0.557 / 0.923 / 1.51
+  lag-1 autocorrelation (run mean) p5/p50/p95: 0.747 / 0.844 / 0.905
+  N_eff from AR(1), of 2,400 frames, p5/p50/p95: 240 / 402 / 680; implied sampling SE 1/sqrt(N_eff) at the median: 0.050
+
+[wiener|U]
+  run SD ratio (max/min over 4 runs, per network) p5/p50/p95: 1.08 / 1.25 / 1.61
+  excess kurtosis per session series p5/p50/p95: -0.285 / 1.06 / 23.9
+  variance share of the top 1% of frames per session series p5/p50/p95: 0.0731 / 0.116 / 0.285
+  edge ratio (first+last 20 frames vs run mean square, median of runs) p5/p50/p95: 0.989 / 2.46 / 6.24
+  lag-1 autocorrelation (run mean) p5/p50/p95: 0.878 / 0.932 / 0.96
+  N_eff from AR(1), of 2,400 frames, p5/p50/p95: 98.4 / 168 / 310; implied sampling SE 1/sqrt(N_eff) at the median: 0.077
+
+[wiener|P]
+  run SD ratio (max/min over 4 runs, per network) p5/p50/p95: 1.08 / 1.2 / 1.42
+  excess kurtosis per session series p5/p50/p95: -0.369 / 0.332 / 7.77
+  variance share of the top 1% of frames per session series p5/p50/p95: 0.0697 / 0.0971 / 0.192
+  edge ratio (first+last 20 frames vs run mean square, median of runs) p5/p50/p95: 0.834 / 1.83 / 4.07
+  lag-1 autocorrelation (run mean) p5/p50/p95: 0.915 / 0.948 / 0.965
+  N_eff from AR(1), of 2,400 frames, p5/p50/p95: 85.3 / 129 / 212; implied sampling SE 1/sqrt(N_eff) at the median: 0.088
+
+[wiener|N]
+  run SD ratio (max/min over 4 runs, per network) p5/p50/p95: 1 / 1 / 1
+  excess kurtosis per session series p5/p50/p95: -0.318 / 0.975 / 17.8
+  variance share of the top 1% of frames per session series p5/p50/p95: 0.0721 / 0.114 / 0.262
+  edge ratio (first+last 20 frames vs run mean square, median of runs) p5/p50/p95: 0.985 / 2.44 / 6.18
+  lag-1 autocorrelation (run mean) p5/p50/p95: 0.878 / 0.932 / 0.96
+  N_eff from AR(1), of 2,400 frames, p5/p50/p95: 98.4 / 168 / 310; implied sampling SE 1/sqrt(N_eff) at the median: 0.077
+
+[fourier|U]
+  run SD ratio (max/min over 4 runs, per network) p5/p50/p95: 1.09 / 1.25 / 1.54
+  excess kurtosis per session series p5/p50/p95: -0.488 / -0.0858 / 0.526
+  variance share of the top 1% of frames per session series p5/p50/p95: 0.0644 / 0.0797 / 0.104
+  edge ratio (first+last 20 frames vs run mean square, median of runs) p5/p50/p95: 0.263 / 0.519 / 0.955
+  lag-1 autocorrelation (run mean) p5/p50/p95: 0.938 / 0.962 / 0.978
+  N_eff from AR(1), of 2,400 frames, p5/p50/p95: 53.8 / 93.4 / 153; implied sampling SE 1/sqrt(N_eff) at the median: 0.103
+
+[fourier|P]
+  run SD ratio (max/min over 4 runs, per network) p5/p50/p95: 1.07 / 1.19 / 1.42
+  excess kurtosis per session series p5/p50/p95: -0.502 / -0.0994 / 0.534
+  variance share of the top 1% of frames per session series p5/p50/p95: 0.0634 / 0.0792 / 0.104
+  edge ratio (first+last 20 frames vs run mean square, median of runs) p5/p50/p95: 0.249 / 0.513 / 0.957
+  lag-1 autocorrelation (run mean) p5/p50/p95: 0.944 / 0.966 / 0.982
+  N_eff from AR(1), of 2,400 frames, p5/p50/p95: 44 / 82.1 / 138; implied sampling SE 1/sqrt(N_eff) at the median: 0.110
+
+[fourier|N]
+  run SD ratio (max/min over 4 runs, per network) p5/p50/p95: 1 / 1 / 1
+  excess kurtosis per session series p5/p50/p95: -0.506 / -0.127 / 0.425
+  variance share of the top 1% of frames per session series p5/p50/p95: 0.0637 / 0.0783 / 0.1
+  edge ratio (first+last 20 frames vs run mean square, median of runs) p5/p50/p95: 0.264 / 0.522 / 0.963
+  lag-1 autocorrelation (run mean) p5/p50/p95: 0.938 / 0.962 / 0.978
+  N_eff from AR(1), of 2,400 frames, p5/p50/p95: 53.8 / 93.4 / 153; implied sampling SE 1/sqrt(N_eff) at the median: 0.103
+
+=== C. Parcel amplitude heterogeneity (parcels entering the unscaled network mean) ===
+[raw] participation ratio of parcel SD (SN has 39, FPCN 48, DMN 58 parcels) median per network: SN 37.8, FPCN 44.3, DMN 53.0; max/median parcel SD p5/p50/p95: 1.38 / 1.94 / 2.69
+[raw] per-parcel SD ratio between the largest and smallest run: subject median p5/p50/p95 1.15 / 1.22 / 1.37; subject 95th percentile p5/p50/p95 1.39 / 1.57 / 2.15
+[wiener] participation ratio of parcel SD (SN has 39, FPCN 48, DMN 58 parcels) median per network: SN 34.8, FPCN 43.2, DMN 51.5; max/median parcel SD p5/p50/p95: 1.75 / 2.66 / 6.28
+[wiener] per-parcel SD ratio between the largest and smallest run: subject median p5/p50/p95 1.41 / 1.62 / 1.8; subject 95th percentile p5/p50/p95 2.73 / 3.37 / 4.47
+[fourier] participation ratio of parcel SD (SN has 39, FPCN 48, DMN 58 parcels) median per network: SN 37.6, FPCN 43.6, DMN 52.3; max/median parcel SD p5/p50/p95: 1.4 / 2.06 / 3.01
+[fourier] per-parcel SD ratio between the largest and smallest run: subject median p5/p50/p95 1.22 / 1.28 / 1.37; subject 95th percentile p5/p50/p95 1.51 / 1.66 / 1.95
+
+=== D. Labels under the rules of Section 15.27 (descriptive) ===
+  wiener: U -0.005, P +0.005, N -0.003 -> S2 signal-driven (all three scalings < 0.05)
+  fourier: U +0.010, P +0.011, N +0.020 -> S2 signal-driven (all three scalings < 0.05)
+  raw: U +0.277, P +0.275, N +0.269 -> B1 not met
+

@@ -7,6 +7,10 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-28 (later) - Section 15.27 run (subset of 150, then all 864).** Result: scaling does not account for the loss of session-to-session reliability of the deconvolved EC features (labels S2 for Wiener and for
+Fourier; B1 not met). Recorded in 15.27 (Result), 15.26 (status row, departures 8 and 9) and the corrections under 15.18, 15.19, 15.23 and 15.25. The script that was run was not the version committed
+before the run (departure 9). No registered analysis was changed.
+
 **2026-11-28 - Scaling confound identified; diagnostic specified (Section 15.27).** A review of the reliability results found that the no-deconvolution arm of 15.19 and 15.23 z-scores each parcel
 within each run, whereas the Wiener (primary) and Fourier arms are not scaled, so those comparisons differ in scaling as well as in deconvolution. The size of the between-subject spread of the Wiener
 coefficients was also noted to exceed what the effective sample size of the series would give. The readings of 15.18, 15.19, 15.23 and 15.25 were corrected (marked "Correction 2026-11-28" in place), and
@@ -685,6 +689,19 @@ Fourier stage scripts (2026-11-07, SHA-256, hashed after the tests passed and be
 `cc1d998c0cf00e1b6620068fd712c4d1ad49c1c60673617e6d200389489a42fb`;
 `test_fourier_variant.py`
 `7e7477e41863f5cd97ec0c0ea60c2f2d9042c95e79d2106b44a743ecac547e2b`.
+Scaling and amplitude diagnostic (Section 15.27, 2026-11-28, SHA-256): `pipeline/run_diag27.py`, version committed before the runs (commit 089593c, not the version that ran)
+`bc2ccdbb917e60f6abadc69f9497c4f4799420fac321902bc693ca534fa2a6c2`;
+`pipeline/run_diag27.py`, version that produced the reports (hashed after the runs, committed afterwards; see departure 9 in 15.26)
+`2989f9d69fa1d9b49b072e64ff1c3071f523d1d4ef8c0b41c9750275690e0f9b`;
+`docs/diag27_subset_report.txt`
+`9651615f4d81c6e6d60cb5a4b3b5c3b37feb9c08c1c88cd90091eadf25b11664`;
+`docs/diag27_subset_subjects.csv` (local and gitignored)
+`6dcb82871dd3e322f2ea17ffd62e05335fd694d9da17e9a69b1a59b7149101dd`;
+`docs/diag27_all_report.txt`
+`4d6e8d205e120fa36adf0562b7ede6db587783f507a067e1848ddf2e7ec56a97`;
+`docs/diag27_all_subjects.csv` (local and gitignored)
+`f589a9c088235ee36766fd9c8d98271fa75cd9fa91781cd5338ef3f1cab62ec5`.
+Each mode was run once; the plots (`docs/diag27_plots/`, local and gitignored) are not hashed.
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
@@ -1699,7 +1716,7 @@ r of 0.030 lies inside its null distribution. A 1% threshold applied to 44,850 e
 `deconv` arm selected about 546 on average, close to that figure, and the `nodeconv` arm about 2,302, five times more, in line with the
 association found. These counts are descriptive and are not a test. Reading (ii) of 15.23 is that the deconvolved series differ from the no-deconvolution series in a way that removes between-subject information relevant to DCCS, so the primary null for FC and EC
 (15.17) is conditional on how those series were built. *Correction 2026-11-28:* the two arms differ in the deconvolution and in scaling (the `nodeconv` series are z-scored per parcel and run before the runs are concatenated,
-the `deconv` series are not, which changes the weight each run carries in a concatenated correlation). The comparison does not isolate deconvolution; a scaled deconvolved arm of the whole-connectome analysis was not run (15.27). The pipeline can recover a whole-connectome association of benchmark size in this sample from
+the `deconv` series are not, which changes the weight each run carries in a concatenated correlation). The comparison does not isolate deconvolution. 15.27 shows, for the network-level EC features, that scaling does not account for the difference; it did not test the parcel-level whole-connectome analysis, and a scaled deconvolved arm of that analysis was not run. The pipeline can recover a whole-connectome association of benchmark size in this sample from
 the series without deconvolution, which excludes "this sample, outcome and CPM code cannot detect FC prediction of DCCS" as the
 explanation of the primary nulls. Limits: two arms were run without a correction for two tests, the nodeconv p of 0.008 would remain
 below 0.05 after a Bonferroni factor of 2; pooled R2 is negative in both arms, so the CPM predictions are correlated with the outcome
@@ -1927,6 +1944,7 @@ one-tailed (1 + #)/1,001 from 1,000 permutations, unless stated.
 | Sex-stratified H3 | 15.22 | Female (N = 463): 0.0008 and 0.0011; male (N = 401): -0.0054 and -0.0027 | Run; criterion not met |
 | Wiener versus Fourier deconvolution, reliability | 15.25 | Fourier selected-coefficient reliability -0.015 to 0.043 on 864 subjects; Wiener -0.070 to 0.038; no deconvolution 0.085 to 0.497 | Run; outcome-blind |
 | Wiener versus Fourier deconvolution, H3 | 15.25 | delta R2 = -0.0027 (p = 0.966) incl., -0.0022 (p = 0.963) excl. | Run; criterion not met |
+| Scaling and amplitude diagnostic (3 signals x 3 scalings), reliability of EC features | 15.27 | Selected-coefficient reliability, mean of six paths: raw 0.269 to 0.277; Wiener -0.005 to 0.005; Fourier 0.010 to 0.020 | Run; post hoc; labels S2 (Wiener), S2 (Fourier), B1 not met |
 
 **Departures from the registration and its update, to be stated in the manuscript.**
 1. The H2/H3 run (15.17) was made before the REST1/REST2 test-retest and HRF-lag comparisons of 15.14 had been run, which reverses the order stated in 15.14 and 15.16. The reliability diagnostics
@@ -1940,12 +1958,13 @@ H6 items. None is confirmatory, and none can reopen the gate of 15.10.
 are not H2 tests and do not replace the H2 result of 15.17.
 6. The EC increment at parcel level was not run (15.21), because PCMCI on 21,025 directed pair-lag coefficients per subject was judged infeasible.
 7. The per-frame censoring threshold of 0.5 mm (0.25 mm tried first and disclosed) and the PCMCI choices left open by the registration are as recorded in the 2026-10-21 update and Sections 7 and 9.
-8. The no-deconvolution arms of 15.19 and 15.23 are z-scored per parcel and run whereas the deconvolved arms are not, so those comparisons do not isolate deconvolution (identified 2026-11-28; the diagnostic of 15.27 separates the factors). The manuscript describes the arms as differing in deconvolution and scaling, and does not attribute the difference to deconvolution alone unless 15.27 supports that.
+8. The no-deconvolution arms of 15.19 and 15.23 are z-scored per parcel and run whereas the deconvolved arms are not, so those comparisons do not isolate deconvolution (identified 2026-11-28). The diagnostic of 15.27 showed that, for the network-level EC features, scaling does not account for the difference (S2 for both deconvolution methods; the raw series keep their reliability without scaling). The manuscript describes the arms as differing in deconvolution and scaling; the parcel-level whole-connectome comparison of 15.23 was not rerun with a scaled deconvolved arm.
+9. The script of 15.27 that produced the reports (`pipeline/run_diag27.py`, SHA-256 2989f9d69fa1d9b49b072e64ff1c3071f523d1d4ef8c0b41c9750275690e0f9b) was not the version hashed and committed before the runs. The committed version (commit 089593c, SHA-256 bc2ccdbb917e60f6abadc69f9497c4f4799420fac321902bc693ca534fa2a6c2) looked for the frozen scripts in the repository root and for the stored arrays in the `combined` folder, which does not match the layout of the repository; the run version corrects those two paths and the repository-root default and is otherwise the same code (the self-test, the series and statistics code and the reproduction checks are unchanged). The run version was hashed after the runs and committed afterwards. Both hashes are in `docs/POST_REGISTRATION_CHECKSUMS.txt`. The reproduction checks of the report (below) pass, which is the evidence that the run version computes what 15.27 specifies.
 
 **Reading for the manuscript.** Across the primary run and 11 sensitivity variants (no deconvolution, REST1, REST2, halves A and B, H6(e), mean FD removed, female, male, FD-residualised, Fourier), adding the six EC coefficients to the three FC edges did not improve out-of-fold prediction of DCCS: delta R2 stayed
 between -0.0054 and 0.0011, far below the 0.02 criterion. The calibration of 15.16a applies throughout: a true delta R2 of 0.02 would meet the criterion in about half of datasets, so these results do not
 exclude effects below 0.02. The only association with DCCS found in any arm is the whole-connectome CPM without deconvolution (r about 0.11), which is present with FC from series that were not deconvolved
-and absent with deconvolved series (the two sets of series also differ in scaling, 15.27), and which is FC and not EC.
+and absent with deconvolved series (the two sets of series also differ in scaling, which 15.27 shows does not account for the difference in EC reliability), and which is FC and not EC.
 
 ### 15.27 Scaling confound and amplitude structure of the deconvolved series (specified 2026-11-28; post hoc, exploratory; no outcome, covariate or FC column read)
 
@@ -1988,7 +2007,7 @@ boundaries marked) and of the run SDs are written for 10 subjects drawn with see
 **Reproduction checks (the report is not interpreted if one fails).** (i) The unscaled network mean of the stored Wiener parcels equals the stored `network_averaged_SN_FPCN_DMN.npy` (atol 1e-8) for every
 subject. (ii) The selected-coefficient r of the six cross paths reproduces, to 0.0006, the values already recorded: `wiener|U` (15.18 on 864; 15.25 Stage 1 on the 150-subject subset), `fourier|U` (15.25 Stage 2
 on 864; Stage 1 on the subset) and `raw|P` (15.19 on 864). The script re-implements the frozen PCMCI call and the lag rule; it does not import `run_pcmci.py`, whose SHA-256 and that of `fourier_deconv.py` and
-`fourier_rho.json` it checks against `docs/POST_REGISTRATION_CHECKSUMS.txt`. A pass of (ii) is the evidence that the re-implementation equals the frozen code.
+`fourier_rho.json` it checks against `docs/POST_REGISTRATION_CHECKSUMS.txt` or `docs/FROZEN_CHECKSUMS.txt`. The script is kept in `pipeline/`, reads the stored arrays under `E:\HCP\<subject>\<subject>_Rest3TRecommended\rsHRF_Schaefer300_TR072\` (folders `bold`, `hrf`, `combined`) and is run from the repository root. A pass of (ii) is the evidence that the re-implementation equals the frozen code.
 
 **Labels, fixed before the run.** M = mean over the six cross paths of the REST1-REST2 r of the frozen selected coefficient. For each of `wiener` and `fourier`: S1 if M of `P` or of `N` is at least 0.15; S2
 if M of `U`, `P` and `N` are all below 0.05; S3 otherwise. B1 if `raw|U` has M below 0.05 while `raw|P` has M of at least 0.15. The values 0.05 and 0.15 are set from the recorded values (about 0 for the
@@ -2012,3 +2031,64 @@ subjects of 15.18, seed 20261030), then `--mode all` whatever the subset shows, 
 **Limits.** Reliability is not validity. The arms share the same subjects, so the r values of different arms are not independent, and the intervals ignore the dependence between paths. `raw|U` is defined with
 the per-run mean removed, which the task requires but which is itself a choice. N_eff from an AR(1) fit is approximate. rho = 0.1 was fixed on synthetic data (15.25). A sample of 150 gives intervals of about
 +-0.16 and is used for the first run only.
+
+#### 15.27 Result (run 2026-11-28; subset of 150, then all 864; outputs `docs/diag27_subset_report.txt`, `docs/diag27_all_report.txt`)
+
+**Run record.** Script SHA-256 of the run version 2989f9d69fa1d9b49b072e64ff1c3071f523d1d4ef8c0b41c9750275690e0f9b (the committed version before the run was bc2ccdbb917e60f6abadc69f9497c4f4799420fac321902bc693ca534fa2a6c2; see departure 9
+in 15.26). The subset run (150 subjects, 1,536 s on 6 workers) and the full run (864 subjects, about 9,700 s) used the same script. The report states that no outcome, covariate or FC column of the analysis table was read.
+
+**Reproduction checks.** Mapping (unscaled network mean of the stored Wiener parcels against the stored network series): maximum absolute difference 0, all subjects. Selected-coefficient r against recorded values, 864
+subjects: `wiener|U` against 15.18, maximum difference 0.0000; `fourier|U` against 15.25 Stage 2, 0.0002; `raw|P` against 15.19, 0.0005 (the recorded values have three decimals). Subset: `wiener|U` and `fourier|U`
+against 15.25 Stage 1, 0.0004 each. All within the 0.0006 tolerance.
+
+**A. Reliability (N = 864; selected coefficient, REST1 against REST2).**
+| Arm | Mean r of six paths | Mean FC r | Lag-1 MCI between-subject SD | Share of lag-1 values with abs > 0.5 | Lag-1 AR MCI p5 / p50 / p95 |
+|---|---|---|---|---|---|
+| raw U | 0.277 | 0.523 | 0.047 | 0.000 | 0.452 / 0.543 / 0.629 |
+| raw P | 0.275 | 0.521 | 0.046 | 0.000 | 0.464 / 0.550 / 0.632 |
+| raw N | 0.269 | 0.521 | 0.047 | 0.000 | 0.449 / 0.542 / 0.627 |
+| Wiener U | -0.005 | 0.344 | 0.412 | 0.262 | 0.345 / 0.846 / 0.969 |
+| Wiener P | 0.005 | 0.424 | 0.426 | 0.285 | 0.448 / 0.873 / 0.970 |
+| Wiener N | -0.003 | 0.357 | 0.418 | 0.274 | 0.371 / 0.851 / 0.971 |
+| Fourier U | 0.010 | 0.490 | 0.135 | 0.000 | 0.918 / 0.939 / 0.952 |
+| Fourier P | 0.011 | 0.472 | 0.157 | 0.000 | 0.916 / 0.941 / 0.953 |
+| Fourier N | 0.020 | 0.488 | 0.135 | 0.000 | 0.917 / 0.939 / 0.952 |
+For the Wiener arms the REST1-REST2 r of the lag-1 autoregressive value is 0.069, -0.005 and 0.047 (SN, FPCN, DMN) unscaled; for the Fourier arms -0.04 to 0.03; for the raw arms 0.54 to 0.63. In the raw arms 68-75% of the
+selected coefficients are nonzero; in the Wiener arms 97%.
+
+**B. Series diagnostics (unscaled arms; subject by network by session; median, with 5th to 95th percentile where stated).**
+| Signal | Run SD ratio (max/min) | Excess kurtosis | Variance share of top 1% of frames | Edge ratio | Lag-1 autocorrelation | N_eff of 2,400; implied SE |
+|---|---|---|---|---|---|---|
+| raw | 1.27 | -0.08 (p95 0.46) | 0.081 (p95 0.102) | 0.92 (0.56-1.51) | 0.844 | 402; 0.050 |
+| Wiener | 1.25 | 1.06 (p95 23.9) | 0.116 (p95 0.285) | 2.46 (0.99-6.24) | 0.932 | 168; 0.077 |
+| Fourier | 1.25 | -0.09 (p95 0.53) | 0.080 (p95 0.104) | 0.52 (0.26-0.96) | 0.962 | 93; 0.103 |
+Parcel amplitude (C): maximum over median parcel SD, 95th percentile: raw 2.69, Wiener 6.28, Fourier 3.01; per-parcel SD ratio between the largest and smallest run, subject median: raw 1.22, Wiener 1.62, Fourier 1.28.
+
+**Labels under the rules fixed before the run (D).** Wiener: S2 (M = -0.005, 0.005, -0.003 for U, P, N). Fourier: S2 (M = 0.010, 0.011, 0.020). Raw: B1 not met (M = 0.277, 0.275, 0.269).
+
+**Reading (descriptive; each statement is limited to what the report shows).**
+1. Scaling does not account for the loss of reliability. Neither parcel scaling nor network scaling restores any reliability of the Wiener or Fourier EC features, and the raw series keep theirs without scaling.
+Equalising the scale of the arms therefore does not remove the difference of 15.18 to 15.25 between the no-deconvolution and the deconvolved EC features.
+2. The figures of the review that prompted this section are reproduced for the Wiener arm: between-subject SD of lag-1 coefficients 0.41 (0.05 raw); 26% of lag-1 values above 0.5 in size (none raw); lag-1 autoregressive
+value 0.35 to 0.97 (5th to 95th percentile) with REST1-REST2 r near 0. The between-subject SD is about five times the sampling SE implied by the AR(1) effective sample (0.077), so ordinary sampling error with
+autocorrelation does not account for it. The run SD ratio of the Wiener series (1.25) equals that of the raw series (1.27), so unequal run weighting does not account for it either.
+3. The Wiener series differ from the raw series in tail and edge behaviour: excess kurtosis with a 95th percentile of 23.9, a top-1% variance share with a 95th percentile of 0.285, and an edge ratio with a median
+of 2.46 (raw 0.92). At the median subject the series are not dominated by a few frames (kurtosis 1.06, top-1% share 0.116). These properties are therefore present, strongly in a minority of subject-sessions, and are not
+shown to cause the spread of point 2.
+4. The Fourier spread (0.135) is of the size of the sampling SE implied by its effective sample (0.103; lag-1 autocorrelation 0.96, N_eff about 93). With that effective sample the REST1-REST2 r of about 0.01 to 0.02
+is what noise of that size would give if the stable between-subject variance is small; this was not tested separately.
+5. Both deconvolved series have higher lag-1 autocorrelation than the BOLD series they were computed from (Wiener 0.93, Fourier 0.96, raw 0.84), and fewer effective samples (168 and 93 against 402).
+6. FC survives deconvolution: session FC reliability is 0.31 to 0.40 (Wiener U), 0.35 to 0.48 (Wiener P), 0.39 to 0.57 (Fourier U) and 0.43 to 0.59 (raw U). Parcel scaling raises the Wiener FC reliability slightly.
+
+**What follows for the registered result and for the manuscript.**
+- The EC features of the registered pipeline had no session-stable between-subject differences (r between -0.07 and 0.04 on the six paths, and the same under the Fourier filter and under all three scalings). With features of that
+reliability a null for the EC increment in H3 is expected whatever the true relation between EC and DCCS, so the H3 null is uninformative about that relation. This is the attenuation argument; the size of the
+attenuation was not computed.
+- The registered H3 result is unchanged and stays as recorded in 15.17.
+- The raw (no-deconvolution) EC features have a reliability of about 0.27. That arm is a sensitivity analysis of the registered H6(a) item (15.19); this section makes no statement about its outcome.
+- The cause of the instability of the deconvolved EC features is not identified. Scaling and run weighting are excluded as the main cause; sampling error with autocorrelation does not account for the Wiener spread.
+Candidates not tested here: the session-specific HRF estimate and regularisation of the Wiener step; the low-pass character of both deconvolved outputs at a TR of 0.72 s with PCMCI lags 1 to 5; edge and tail
+behaviour in a minority of subject-sessions. A further diagnostic (for example the relation of the session autoregressive value to the stored HRF parameters, which are not outcomes) would need its own specification and
+hashing before it is run.
+- 15.19 and 15.23 are described in the manuscript as arms that differ in deconvolution and in scaling. For the network-level EC features scaling is excluded as the cause of the difference; for the parcel-level
+whole-connectome comparison (15.23) it is not tested.
