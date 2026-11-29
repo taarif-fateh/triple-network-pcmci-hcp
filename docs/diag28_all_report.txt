@@ -1,0 +1,51 @@
+Run-join diagnostic, Wiener network series, N = 864
+Script SHA-256: 66dd26c316398fdd0fb5cc4a270b01109466205cef9c16e6a1b6fb3859877a96
+
+Reproduction of wiener|U, arm A: max diff 0.0003 PASS
+
+[arm A] mean selected-coefficient retest r -0.005
+  SN->FPCN: r +0.026
+  SN->DMN: r -0.034
+  FPCN->SN: r -0.070
+  FPCN->DMN: r +0.038
+  DMN->SN: r +0.005
+  DMN->FPCN: r +0.007
+  share of selected cross coefficients nonzero: 0.970
+  lag 1 cross MCI: SD 0.412, retest r -0.006, share |v|>0.5 0.262
+  lag 2 cross MCI: SD 0.339, retest r -0.006, share |v|>0.5 0.157
+  lag 3 cross MCI: SD 0.288, retest r -0.002, share |v|>0.5 0.103
+  lag 4 cross MCI: SD 0.250, retest r +0.005, share |v|>0.5 0.070
+  lag 5 cross MCI: SD 0.188, retest r -0.023, share |v|>0.5 0.030
+  AR lag-1 p5/p50/p95: 0.345 / 0.846 / 0.969; retest r SN, FPCN, DMN: +0.069, -0.005, +0.047
+
+[arm B] mean selected-coefficient retest r -0.004
+  SN->FPCN: r +0.032
+  SN->DMN: r -0.034
+  FPCN->SN: r -0.048
+  FPCN->DMN: r +0.026
+  DMN->SN: r +0.018
+  DMN->FPCN: r -0.016
+  share of selected cross coefficients nonzero: 0.970
+  lag 1 cross MCI: SD 0.413, retest r -0.007, share |v|>0.5 0.262
+  lag 2 cross MCI: SD 0.340, retest r -0.004, share |v|>0.5 0.158
+  lag 3 cross MCI: SD 0.289, retest r -0.001, share |v|>0.5 0.105
+  lag 4 cross MCI: SD 0.250, retest r +0.003, share |v|>0.5 0.070
+  lag 5 cross MCI: SD 0.190, retest r -0.026, share |v|>0.5 0.032
+  AR lag-1 p5/p50/p95: 0.348 / 0.847 / 0.969; retest r SN, FPCN, DMN: +0.076, -0.005, +0.044
+
+[arm C] mean selected-coefficient retest r +0.023
+  SN->FPCN: r -0.062
+  SN->DMN: r +0.076
+  FPCN->SN: r +0.012
+  FPCN->DMN: r +0.054
+  DMN->SN: r +0.004
+  DMN->FPCN: r +0.056
+  share of selected cross coefficients nonzero: 0.903
+  lag 1 cross MCI: SD 0.120, retest r +0.055, share |v|>0.5 0.001
+  lag 2 cross MCI: SD 0.120, retest r +0.012, share |v|>0.5 0.001
+  lag 3 cross MCI: SD 0.117, retest r -0.011, share |v|>0.5 0.000
+  lag 4 cross MCI: SD 0.111, retest r -0.007, share |v|>0.5 0.000
+  lag 5 cross MCI: SD 0.105, retest r -0.012, share |v|>0.5 0.000
+  AR lag-1 p5/p50/p95: 0.994 / 0.996 / 0.997; retest r SN, FPCN, DMN: +0.042, -0.043, +0.012
+
+Label (descriptive cut points 0.05 and 0.15, as in 15.27): J2: removing join-crossing windows does not restore reliability (read SD and nonzero share separately)

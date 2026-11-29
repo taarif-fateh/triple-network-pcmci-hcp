@@ -84,7 +84,11 @@ a9b08c5190e0fab564f32c2357d0fb5d02a28f5552915c153b3de6bc86355150 E:\Projects\hcp
 6dcb82871dd3e322f2ea17ffd62e05335fd694d9da17e9a69b1a59b7149101dd E:\Projects\hcp-rshrf-network-dynamics\docs\diag27_subset_subjects.csv
 4d6e8d205e120fa36adf0562b7ede6db587783f507a067e1848ddf2e7ec56a97 E:\Projects\hcp-rshrf-network-dynamics\docs\diag27_all_report.txt
 f589a9c088235ee36766fd9c8d98271fa75cd9fa91781cd5338ef3f1cab62ec5 E:\Projects\hcp-rshrf-network-dynamics\docs\diag27_all_subjects.csv
-
+66dd26c316398fdd0fb5cc4a270b01109466205cef9c16e6a1b6fb3859877a96 E:\Projects\hcp-rshrf-network-dynamics\pipeline\run_diag28.py
+578e2c84b497f7639848c27011126e385f6cffa0b2156e4d02c45f8503a3927b E:\Projects\hcp-rshrf-network-dynamics\docs\diag28_trial10_report.txt
+257c68f3d49a37cadb0564b732f1db2c23a67524cadd0db6e31138407aeaf5a8 E:\Projects\hcp-rshrf-network-dynamics\docs\diag28_trial10_subjects.csv
+479fa828728fe56e57da52130a26b2cdf5833931bd727015415448f590d50d86 E:\Projects\hcp-rshrf-network-dynamics\docs\diag28_all_report.txt
+f3e33d72b2ea8c4fffc00e95a235ff2ff5aea2455ebcfff3665281ceeb0ffd99 E:\Projects\hcp-rshrf-network-dynamics\docs\diag28_all_subjects.csv
 
 
 
