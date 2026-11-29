@@ -7,12 +7,19 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-11-29 (latest) - Wording and disclosure corrections; no analysis run.** (i) The statement that a null result "does not exclude effects below 0.02" is replaced throughout by: the result sets no useful limit on the size of the true EC-DCCS
+relation (the 15.16a calibration gives about 50% pass at a true delta R2 of 0.02, and the features were unreliable). (ii) The simulation figures of 15.27 and 15.28 came from scripts that were not kept; they and the arguments that depended on them are
+removed. The real-data comparison of 15.28 (arms B and C) does not use them. The analytic nominal reference (1/sqrt(T - p), about 0.02) is stated as such. (iii) The scaling remark in the 15.26 reading, which concerned the whole-connectome analysis where scaling
+was not tested, is removed. (iv) Section 15 disclosure 2 and departures 12 to 19 now state that outcome ranges and two subjects' outcome values were seen before the primary analyses, that H1 was not blind, and the other implementation choices that differ from or
+add to the registration. (v) "21,025" is replaced by 20,880 directed pairs per lag (104,400 at lags 1 to 5; 21,025 counted one lag including self-pairs). (vi) 15.28 records that the spread condition of J1 passed and the nonzero condition failed. (vii) H1 is not
+interpreted as evidence of direction. (viii) The 15.26 reading now lists what the manuscript may and may not claim. The registered results are unchanged.
+
 **2026-11-29 (later) - Section 15.28 run (trial of 10, then all 864).** Result: joining the LR and RL runs before PCMCI inflates the spread of the Wiener EC coefficients about 3.4-fold and produces the very large
 coefficients, but keeping the runs separate does not restore session-to-session reliability (label J2; mean r 0.023). Recorded in 15.28 (Result), 15.26 (status row, departures 10 and 11) and the correction under
 15.27. The script that ran was hashed after the runs (departure 10). No registered analysis was changed.
 
-**2026-11-29 - Corrections to the 15.27 reading; join diagnostic specified (Section 15.28).** An external review of the 15.27 results led to these changes: (i) the effective-sample benchmark used in 15.27 is withdrawn
-(it does not apply to PCMCI coefficients, which are conditioned on the lags of all variables; independent series of this length give a lag-1 SD of 0.023 at any autocorrelation); (ii) the range of the six path
+**2026-11-29 - Corrections to the 15.27 reading; join diagnostic specified (Section 15.28).** Re-reading the 15.27 results led to these changes: (i) the effective-sample benchmark used in 15.27 is withdrawn
+(it does not apply to PCMCI coefficients, which are conditioned on the lags of all variables); it is replaced by the nominal standard error for independent rows, 1/sqrt(T - p), about 0.02 for T = 2,400, stated as an analytic reference and not as a simulation result; (ii) the range of the six path
 correlations across the deconvolved arms is corrected to -0.070 to +0.085; (iii) the wording about the H3 test is softened from "uninformative" to "very little ability to detect a stable relation"; (iv) Section 15.28
 specifies a post hoc, outcome-blind test of whether joining the LR and RL runs before PCMCI affects the Wiener results. No analysis was run in this entry. The registered results are unchanged.
 
@@ -20,7 +27,7 @@ specifies a post hoc, outcome-blind test of whether joining the LR and RL runs b
 Fourier; B1 not met). Recorded in 15.27 (Result), 15.26 (status row, departures 8 and 9) and the corrections under 15.18, 15.19, 15.23 and 15.25. The script that was run was not the version committed
 before the run (departure 9). No registered analysis was changed.
 
-**2026-11-28 - Scaling confound identified; diagnostic specified (Section 15.27).** A review of the reliability results found that the no-deconvolution arm of 15.19 and 15.23 z-scores each parcel
+**2026-11-28 - Scaling confound identified; diagnostic specified (Section 15.27).** Re-reading the reliability results showed that the no-deconvolution arm of 15.19 and 15.23 z-scores each parcel
 within each run, whereas the Wiener (primary) and Fourier arms are not scaled, so those comparisons differ in scaling as well as in deconvolution. The size of the between-subject spread of the Wiener
 coefficients was also noted to be many times that of the no-deconvolution coefficients. The readings of 15.18, 15.19, 15.23 and 15.25 were corrected (marked "Correction 2026-11-28" in place), and
 Section 15.27 specifies a post hoc, outcome-blind diagnostic (`run_diag27.py`) that separates signal from scaling. No analysis was run or changed in this entry; the registered results are unchanged.
@@ -174,7 +181,7 @@ implementation choices that the registration and the 2026-10-21 update leave ope
 age band 36+, zero coefficients, R², permutation inference, H1, H4 and H5 mechanics),
 each marked as registered or unspecified. It was written before any model was fitted to
 an outcome. `make_split.py` was added (Section 12). The section was revised the same
-day after review (λ grid, common outlier mask, H3 companion and claim wording, H4/H5 definitions).
+day after a re-read (λ grid, common outlier mask, H3 companion and claim wording, H4/H5 definitions).
 
 **2026-10-21 — OSF update submitted** (osf.io/fz42w; update dated Oct 21, 2026).
 The update added: exclusion criterion (e) for subjects with no Preprocessed package;
@@ -775,8 +782,11 @@ the means of the three FC edges (Fisher z: SN–FPCN +0.233, FPCN–DMN −0.043
 −0.421) were viewed. No outcome was involved, but H1 is therefore not blind at the level
 of group means. (2) During tooling checks the marginal ranges of the four outcome
 variables and the first rows of the candidate list, including outcome values for two
-subjects, were viewed in the working session while the scripts were built. No connectivity–outcome
-relation of any kind has been viewed.
+subjects, were viewed in the working session while the scripts were built. The date of these
+views is not recorded, so the record does not establish whether they came before or after the 2026-10-21
+update. Outcome values were therefore seen before the primary analyses, for the marginal ranges and for two
+subjects; no connectivity–outcome relation of any kind had been viewed. Statements in the manuscript or on
+OSF that no outcome values or scores had been seen are not correct and are corrected there.
 
 ### 15.1 Covariate residualisation (unspecified: timing within CV)
 
@@ -1169,7 +1179,7 @@ Outcomes under the rules of 15.9–15.10:
   (Half B, outliers excluded, p = 0.047) is below 0.05; it is a half-sample result without
   confirmatory status.
 - A true ΔR² of 0.02 would meet the registered criterion in about half of datasets
-  (15.16a), so the result does not exclude effects smaller than 0.02.
+  (15.16a), and the features were unreliable (15.18, 15.27), so the result sets no useful limit on the size of the true relation between EC and DCCS.
 - λ-edge and outlier-drop shares (fraction of outer folds over repeats; `docs/h2_h3_results.json`).
   Lower-edge share was 0 in every analysis. Upper-edge share of the Model 1 (FC) selected λ
   ranged 0.01–0.13 and of the Model 2 (FC + EC) selected λ 0.16–0.52 (full sample 0.09 and
@@ -1318,8 +1328,8 @@ enter it (0.201 and 0.208) in 15.14a; whether that dispersion difference account
 was not tested. The data do not identify what produces the group-level lag structure.
 
 *Correction 2026-11-28 (to the reading of the diagnostic above).* The sentence that the between-subject differences were "mostly estimation noise" describes the lack of agreement across
-sessions; it does not explain the size of the between-subject spread of the deconvolved coefficients, which a later review found to be many times that of the no-deconvolution coefficients and, as a later check showed (15.27, correction of 2026-11-29), many times the
-spread that independent series of this length give. The autoregressive positive control, which did not recover across sessions (r <= 0.07), should have prompted a check of the series themselves. That
+sessions; it does not explain the size of the between-subject spread of the deconvolved coefficients, which was later found to be many times that of the no-deconvolution coefficients and many times the
+nominal standard error for independent rows (about 0.02; 15.27, correction of 2026-11-29). The autoregressive positive control, which did not recover across sessions (r <= 0.07), should have prompted a check of the series themselves. That
 check is specified in 15.27. The results of this section are unchanged.
 
 ### 15.19 No-deconvolution variant (post hoc, exploratory; the without-deconvolution arm of H6(a))
@@ -1478,8 +1488,8 @@ predictive value beyond FC would require it below 0.05 in both runs, as in 15.10
 **Limits stated in advance.** 15.19 found the no-deconvolution coefficients strongly related to the FC of
 the same pair (r up to 0.86 for the SN–DMN sum), so Model 2 adds features that overlap Model 1; ridge regression
 handles the collinearity but the added ΔR² can be small. The calibration of 15.16a applies unchanged: a true ΔR² of 0.02
-would meet the criterion in about half of datasets, so a result that does not meet it does not exclude effects
-below 0.02. The no-deconvolution features were examined at group level and in reliability and FC analyses before
+would meet the criterion in about half of datasets, so a result that does not meet it sets no useful limit on the size of the
+true effect. The no-deconvolution features were examined at group level and in reliability and FC analyses before
 this section was written (15.19); no outcome column was read in those analyses.
 
 **Result (run 2026-10-30, once, N = 864; `docs/h6a_h3_results.json`).** 1,000 permutations per null,
@@ -1496,7 +1506,7 @@ predictive value beyond FC is not made. The predicted improvement did not emerge
 condition (deconvolved, 15.17; no deconvolution, this run). Model 1 R² of the no-deconvolution FC edges was
 about 0.002 in both variants; it is reported for completeness and is not an H2 test (15.20). The gate of 15.10 stays
 closed and H4 and H5 stay uninterpreted. The calibration of 15.16a applies: a true ΔR² of 0.02 would meet the
-criterion in about half of datasets, so the result does not exclude effects below 0.02.
+criterion in about half of datasets, so the result sets no useful limit on the size of the true effect.
 
 Reading: the no-deconvolution EC coefficients agreed across sessions (15.19) but did not predict DCCS
 beyond the three FC edges. Reliability of a feature across sessions was therefore not sufficient for it to add
@@ -1535,7 +1545,7 @@ a null result is expected, and the reliability finding is cited with it.
 
 **H6(b): scope and procedure.** The parcel-level FC arm only. The registration describes the parcel-level analysis
 as CPM with p < 0.01 thresholding inside the training fold, and gives no parcel-level EC procedure. A 145-node
-PCMCI (21,025 directed pair-lag coefficients per subject, 864 subjects) was judged infeasible and was not run; the
+PCMCI (145 x 144 = 20,880 directed pairs per lag, 104,400 directed pair-lag coefficients per subject at lags 1 to 5, 864 subjects) was judged infeasible and was not run; the
 parcel-level EC increment (the H3 analogue) is therefore not tested, which limits H6(b) to a comparison with the
 H2-type FC result (15.17). Features: the 10,440 Fisher-z edges of the 145 deconvolved parcel series over the 4,800
 frames, parcels ordered SN, FPCN, DMN and by mapping order within each network (`make_h6_features.py`, which first
@@ -1576,7 +1586,7 @@ The H3 criterion (p < 0.05 and delta R2 >= 0.02 in both outlier variants) is not
 delta R2 is 0.0009. The predicted improvement did not emerge in REST1-only, in REST2-only, or in the concatenated
 4-run series (15.17); the primary H3 result and the closed gate are unchanged, and H4 and H5 stay uninterpreted.
 Model 1 R2 is at or below zero in all four conditions, so delta R2 has almost no room to be positive; the 15.16a
-calibration applies and the result does not exclude effects below 0.02. This agrees with 15.18, which found
+calibration applies and the result sets no useful limit on the size of the true effect. This agrees with 15.18, which found
 session-level EC coefficients to have about zero test-retest reliability.
 
 *By-product.* The script's statistic function also returns the out-of-sample Pearson r of Model 1 and its permutation
@@ -1640,7 +1650,7 @@ training folds) changes the model code and is specified separately.
 **Reading rules.** A variant meeting the H3 criterion is described as "the result depends on this sample or adjustment choice",
 not as rescuing the primary H3. A variant not meeting it is described as agreeing with the primary result. A true delta R2 of
 0.02 meets the criterion in about half of datasets at N = 864 (15.16a) and in fewer at the smaller sample sizes here, so a null
-result in the sex strata and in the N = 820 sample does not exclude effects below 0.02. The H2-type r and p returned by the script
+result in the sex strata and in the N = 820 sample sets no useful limit on the size of the true effect. The H2-type r and p returned by the script
 are stored as a by-product and carry no claim.
 
 **Testing.** `test_h6_variants.py` uses synthetic subjects: sample selection and its count checks, flag parsing, the zero-column
@@ -1663,7 +1673,7 @@ R2 values are pooled out-of-fold, averaged over repeats; p-values are one-tailed
 The H3 criterion (p < 0.05 and delta R2 >= 0.02 in both outlier variants) is not met in any of the four variants; the largest
 delta R2 is 0.0011. Each variant agrees with the primary result (15.17). The gate of 15.10 stays closed and H4 and H5 stay
 uninterpreted. The 15.16a calibration applies, and with N = 401 to 463 per stratum the power to detect a delta R2 of 0.02 is
-lower than at N = 864, so the strata do not exclude effects below 0.02.
+lower than at N = 864, so the strata set no useful limit on the size of the true effect.
 
 *By-product.* The H2-type Model 1 correlation and its permutation p, stored by the script although H2 was not a test of these
 runs: H6(e) r = 0.004 (p = 0.149) and -0.005 (p = 0.201); mean FD removed r = 0.059 (p = 0.020) and 0.054 (p = 0.026); female
@@ -1977,7 +1987,7 @@ specified in 15.25. rsHRF 1.7.0 contains no such routine.
 H6 items. None is confirmatory, and none can reopen the gate of 15.10.
 5. No correction for multiplicity was applied across the sensitivity analyses (15.20 to 15.25). The by-product H2-type p-values stored by several of these runs (for example 0.020 to 0.031 in 15.22 and 15.25)
 are not H2 tests and do not replace the H2 result of 15.17.
-6. The EC increment at parcel level was not run (15.21), because PCMCI on 21,025 directed pair-lag coefficients per subject was judged infeasible.
+6. The EC increment at parcel level was not run (15.21), because PCMCI on 145 parcels (20,880 directed pairs per lag, 104,400 pair-lag coefficients per subject at lags 1 to 5) was judged infeasible.
 7. The per-frame censoring threshold of 0.5 mm (0.25 mm tried first and disclosed) and the PCMCI choices left open by the registration are as recorded in the 2026-10-21 update and Sections 7 and 9.
 8. The no-deconvolution arms of 15.19 and 15.23 are z-scored per parcel and run whereas the deconvolved arms are not, so those comparisons do not isolate deconvolution (identified 2026-11-28). The diagnostic of 15.27 showed that, for the network-level EC features, scaling does not account for the difference (S2 for both deconvolution methods; the raw series keep their reliability without scaling). The manuscript describes the arms as differing in deconvolution and scaling; the parcel-level whole-connectome comparison of 15.23 was not rerun with a scaled deconvolved arm.
 9. The script of 15.27 that produced the reports (`pipeline/run_diag27.py`, SHA-256 2989f9d69fa1d9b49b072e64ff1c3071f523d1d4ef8c0b41c9750275690e0f9b) was not the version hashed and committed before the runs. The committed version (commit 089593c, SHA-256 bc2ccdbb917e60f6abadc69f9497c4f4799420fac321902bc693ca534fa2a6c2) looked for the frozen scripts in the repository root and for the stored arrays in the `combined` folder, which does not match the layout of the repository; the run version corrects those two paths and the repository-root default and is otherwise the same code (the self-test, the series and statistics code and the reproduction checks are unchanged). The run version was hashed after the runs and committed afterwards. Both hashes are in `docs/POST_REGISTRATION_CHECKSUMS.txt`. The reproduction checks of the report (below) pass, which is the evidence that the run version computes what 15.27 specifies.
@@ -1987,24 +1997,49 @@ required. The script was the same file in the trial and the full run (the report
 11. The registered pipeline joins the LR and RL runs of a session before PCMCI. 15.28 shows that this inflates the spread of the Wiener EC coefficients about 3.4-fold and produces the large coefficients (share of lag-1
 values above 0.5 in size 0.262 joined, 0.001 with the runs kept separate). This is a limitation of the registered pipeline, not a departure from the registration. It did not restore reliability when removed, so it does
 not change the reading of H3 (15.27, 15.28). The Fourier, raw and H1 analyses were not tested for the join.
+12. H1 was not blind. The group means of the six EC coefficients and the three FC edges were viewed on 2026-10-22 (Section 15, disclosure 1). In addition, the marginal ranges of the four outcome variables and the outcome
+values of two subjects were seen during tooling checks; the date is not recorded and the record does not establish whether it was before or after the 2026-10-21 update (Section 15, disclosure 2). No connectivity-outcome relation was viewed.
+13. The registered H0 for the suppression test is FPCN to DMN >= 0, a directional hypothesis. It was implemented two-tailed, counted as supported only if the test is significant and the mean is negative, with Holm over the eight registered tests
+(15.11). The one-sample test of the FPCN to DMN coefficient and the suppression test are the same test and give the same p-value.
+14. The registration's "1,000 shuffles" under H2, H3 and H6(b) was implemented as 1,000 label permutations, each passed through the full pipeline (10 repeats of 10-fold CV, in-fold residualisation, tuning, both models). H5's "1,000 CV
+iterations" was implemented as 1,000 CV repeats on the observed models, with no permutations (15.4).
+15. A Freedman-Lane conditional null was added as a companion test of H3 (15.10). It is not in the registration. The statement that EC adds predictive value beyond FC requires it to be significant as well as the registered test.
+16. The registration reports the outlier-included and outlier-excluded analyses without saying what "H3 significant" means if they differ. The gate was set, before any outcome analysis, to require that both versions pass (p < 0.05 and
+delta R2 >= 0.02 in both on N = 864). This is stricter than the registration states (15.10).
+17. The outlier rule uses one common mask per training partition, applied to both models and every lambda, instead of separate Cook's-distance masks for the two models. The mask is computed from the adjusted outcome and the nine features
+(15.6).
+18. The motion check was a separate step after the candidate pool was fixed, and the registration did not define the per-frame censoring threshold. 0.25 mm was run first (456 of 972 passed) and 0.5 mm second (864 passed); both
+tables are kept (Section 11c, departure 7).
+19. The registered H6 motion covariate duplicated the primary adjustment, which already contains mean FD. After registration it was interpreted as fold-wise residualisation of all nine features on mean FD and its square (15.2, 15.24).
+A separate run removed mean FD from the outcome adjustment (15.2, 15.22).
 
 **Reading for the manuscript.** Across the primary run and 11 sensitivity variants (no deconvolution, REST1, REST2, halves A and B, H6(e), mean FD removed, female, male, FD-residualised, Fourier), adding the six EC coefficients to the three FC edges did not improve out-of-fold prediction of DCCS: delta R2 stayed
-between -0.0054 and 0.0011, far below the 0.02 criterion. The calibration of 15.16a applies throughout: a true delta R2 of 0.02 would meet the criterion in about half of datasets, so these results do not
-exclude effects below 0.02. The only association with DCCS found in any arm is the whole-connectome CPM without deconvolution (r about 0.11), which is present with FC from series that were not deconvolved
-and absent with deconvolved series (the two sets of series also differ in scaling, which 15.27 shows does not account for the difference in EC reliability), and which is FC and not EC.
+between -0.0054 and 0.0011, far below the 0.02 criterion. The calibration of 15.16a applies throughout: a true delta R2 of 0.02 would meet the criterion in about half of datasets, and the deconvolved EC features had near-zero retest reliability (15.18, 15.27), so these results set no useful limit on the size of the true relation between EC and DCCS. The only association with DCCS found in any arm is the whole-connectome CPM without deconvolution (r about 0.11), which is present with FC from series that were not deconvolved
+and absent with deconvolved series, and which is FC and not EC.
+
+**What the manuscript may claim.**
+- The registered EC increment did not meet its criterion (delta R2 below 0.02, p above 0.05, in both outlier versions); the gate for H4 and H5 stayed closed.
+- The deconvolved EC features showed near-zero test-retest reliability in the arms tested (Wiener and Fourier, three scalings each; 15.18, 15.25, 15.27).
+- In the Wiener series, joining the LR and RL runs before PCMCI inflated the spread of the coefficients (about 3.4-fold) and separating the runs did not restore reliability (15.28).
+- Scaling did not explain the loss of EC reliability (15.27).
+- The study cannot say whether directed connectivity relates to DCCS or adds to FC in predicting it: the null sets no useful limit on the size of the true relation.
+- H1 is reported with its registered numbers and is not interpreted as evidence of direction (15.28, H1 note).
+
+**What the manuscript may not claim.** That EC has no predictive value; that deconvolution in general destroys behavioural information; that the Fourier filter shares the run-join problem (not tested); that the cause of the
+instability of the deconvolved EC features is known; that any directional result of H1 is validated; that no outcome values were seen before the analyses.
 
 ### 15.27 Scaling confound and amplitude structure of the deconvolved series (specified 2026-11-28; post hoc, exploratory; no outcome, covariate or FC column read)
 
 **Why.** (1) The no-deconvolution series of 15.19 and 15.23 are z-scored per parcel within each run; the Wiener (primary) and Fourier series are not scaled (15.25: no scaling between the filter and the network
 average). The comparisons therefore differ in scaling as well as in deconvolution. A correlation or partial correlation does not depend on the scale of a whole series, so scaling can act only through (a) the
 weight each parcel carries in an unscaled network mean, (b) the weight each run carries in a concatenated series (2,400-frame sessions are two runs; the whole-connectome analysis concatenates four), and (c) the
-share of variance held by a few high-amplitude frames. (2) A review of the stored outputs reported that, for single-session cross-network coefficients at lags 1 to 3, the between-subject SD was 0.25-0.44 for
+share of variance held by a few high-amplitude frames. (2) A summary of the stored outputs of 15.18 to 15.25 reported that, for single-session cross-network coefficients at lags 1 to 3, the between-subject SD was 0.25-0.44 for
 Wiener, 0.07-0.14 for Fourier and 0.03-0.05 without deconvolution; that 25-31% of Wiener lag-1 values on three paths exceeded 0.5 in size and none did without deconvolution; that the Wiener lag-1 autoregressive
 value ranged from about 0.29 to 0.97 (5th to 95th percentile) and did not repeat across sessions; and that the Fourier lag-1 autoregressive value was about 0.94 for nearly everyone. These figures were not
 produced by a script in this repository and are to be reproduced by section A of the report, not accepted. *Correction 2026-11-29:* the orientation argument first given here (an effective sample of about 150 of 2,400 frames for an autoregressive value of 0.94, a sampling SE of about 0.08, and an implied
-effective sample of 5-16 frames for the Wiener spread) is withdrawn. It holds for marginal correlations, not for PCMCI coefficients, which are conditioned on the lags of all variables. In a simulation made after the
-run (independent AR(1) series with autocorrelation 0.84, 0.94 and 0.98, 3 variables, 2,400 frames, 50 sessions each, this PCMCI call; the script is not kept in the repository) the SD of the lag-1 cross-path
-coefficient was 0.023 at all three. The reference spread for independent noise at this length is therefore about 0.02.
+effective sample of 5-16 frames for the Wiener spread) is withdrawn. It holds for marginal correlations, not for PCMCI coefficients, which are conditioned on the lags of all variables. The reference used instead is analytic: for a partial correlation on T rows with p conditioning variables
+the nominal standard error under independent rows is about 1/sqrt(T - p), which is about 0.02 for T = 2,400 and p of about 14. It is a nominal value, not a simulation result, and it assumes independent rows; whether the autocorrelation of
+the series raises the sampling SD of the coefficients, and by how much, was not tested with a script kept in the repository. Simulation figures given in an earlier version of this paragraph and of readings 2 and 4 below are withdrawn.
 
 **Status.** Post hoc and exploratory, devised after the results of 15.17 to 15.25 were known. It changes no feature, exclusion, lag rule or registered analysis. The H3 results stand as recorded. No arm is
 chosen by its DCCS result; every arm is reported. Any later outcome analysis on a new arm would be a separate, labelled exploratory analysis, specified and hashed before it is run, and could not revise H3.
@@ -2099,16 +2134,14 @@ applied as written. The subset is small (intervals of about +-0.16 per path) and
 **Reading (descriptive; each statement is limited to what the report shows).**
 1. Scaling does not account for the loss of reliability. Neither parcel scaling nor network scaling restores any reliability of the Wiener or Fourier EC features, and the raw series keep theirs without scaling.
 Equalising the scale of the arms therefore does not remove the difference of 15.18 to 15.25 between the no-deconvolution and the deconvolved EC features.
-2. The figures of the review that prompted this section are reproduced for the Wiener arm: between-subject SD of lag-1 coefficients 0.41 (0.05 raw); 26% of lag-1 values above 0.5 in size (none raw); lag-1 autoregressive
-value 0.35 to 0.97 (5th to 95th percentile) with REST1-REST2 r near 0. The between-subject SD is about 18 times the SD that independent series of this length give (0.023; correction in the Why paragraph), so sampling error of the coefficients does not account for
-it. The run SD ratio of the Wiener series (1.25) equals that of the raw series (1.27), so unequal run weighting does not account for it either.
+2. The figures summarised in point 2 of the Why paragraph are reproduced for the Wiener arm: between-subject SD of lag-1 coefficients 0.41 (0.05 raw); 26% of lag-1 values above 0.5 in size (none raw); lag-1 autoregressive
+value 0.35 to 0.97 (5th to 95th percentile) with REST1-REST2 r near 0. The between-subject SD is about 20 times the nominal standard error for independent rows (about 0.02; correction in the Why paragraph). This is a reference only: whether autocorrelation could raise the sampling SD to this size was
+not tested, so the comparison does not by itself show that sampling error is not the cause. The run SD ratio of the Wiener series (1.25) equals that of the raw series (1.27), so unequal run weighting does not account for it either.
 3. The Wiener series differ from the raw series in tail and edge behaviour: excess kurtosis with a 95th percentile of 23.9, a top-1% variance share with a 95th percentile of 0.285, and an edge ratio with a median
 of 2.46 (raw 0.92). At the median subject the series are not dominated by a few frames (kurtosis 1.06, top-1% share 0.116). These properties are therefore present, strongly in a minority of subject-sessions, and are not
 shown to cause the spread of point 2.
-4. The Fourier spread (0.135) is about six times the SD that independent series give (0.023), and its REST1-REST2 r is 0.01 to 0.02, so it is neither the sampling noise of independent series nor a stable
-between-subject difference. In a simulation made after the run (40 sessions, no coupling, AR(0.84) latent series passed through an HRF and the Fourier filter of 15.25 per run, no real BOLD model; the script is not
-kept in the repository) the lag-1 SD was 0.131 with the runs kept separate and 0.405 with the runs joined. The real Fourier value (0.135) is of the size of the separate-run simulation. The simulation shows only that
-this filter followed by lags 1 to 5 can give a spread of this size without a join; it is not evidence about the cause in the data.
+4. The Fourier spread (0.135) is about six to seven times the nominal standard error for independent rows (about 0.02), and its REST1-REST2 r is 0.01 to 0.02, so it is not a stable between-subject difference.
+Whether it is sampling noise of autocorrelated series or session-specific structure was not tested.
 5. Both deconvolved series have higher lag-1 autocorrelation than the BOLD series they were computed from (Wiener 0.93, Fourier 0.96, raw 0.84), (descriptive; no benchmark is drawn from these).
 6. FC survives deconvolution: session FC reliability is 0.31 to 0.40 (Wiener U), 0.35 to 0.48 (Wiener P), 0.39 to 0.57 (Fourier U) and 0.43 to 0.59 (raw U). Parcel scaling raises the Wiener FC reliability slightly.
 
@@ -2118,7 +2151,7 @@ of that reliability had very little ability to detect a stable relation between 
 from 0.10 to 0.52 across paths.
 - The registered H3 result is unchanged and stays as recorded in 15.17.
 - The raw (no-deconvolution) EC features have a reliability of about 0.27. That arm is a sensitivity analysis of the registered H6(a) item (15.19); this section makes no statement about its outcome.
-- The cause of the instability of the deconvolved EC features is not identified. Scaling and run weighting are excluded as the main cause; sampling error of the coefficients does not account for the Wiener or the Fourier spread.
+- The cause of the instability of the deconvolved EC features is not identified. Scaling and run weighting are excluded as the main cause; both spreads are many times the nominal sampling standard error for independent rows (about 0.02); whether autocorrelation raises the sampling error to that size was not tested.
 Candidates not tested here: the join of the LR and RL runs before PCMCI (tested for the Wiener series in 15.28: it inflates the spread and the very large coefficients but does not account for the loss of reliability); the session-specific HRF estimate and regularisation of the Wiener step; the low-pass character of both deconvolved outputs at a TR of 0.72 s with PCMCI lags 1 to 5; edge and tail
 behaviour in a minority of subject-sessions. A further diagnostic (for example the relation of the session autoregressive value to the stored HRF parameters, which are not outcomes) would need its own specification and
 hashing before it is run.
@@ -2128,11 +2161,8 @@ whole-connectome comparison (15.23) it is not tested.
 ### 15.28 Run-join diagnostic for the Wiener network series (specified 2026-11-29; post hoc, exploratory; no outcome, covariate or FC value read)
 
 **Why.** The frozen pipeline passes each 2,400-frame session to PCMCI as one series made of the LR run followed by the RL run (2 x 1,200 frames). With lags 1 to 5, at most 15 of the 2,400 rows mix frames from the two
-runs. A simulation made by the reviewer of 15.27 (150 subjects, two sessions each, AR(0.84) latent series, a low-pass filter applied per run, this PCMCI call and lag rule; the script `sim4.py` is not in the
-repository) reported, for filtered data, retest r of the selected coefficient on a truly coupled path of 0.05 with the runs joined and 0.72 with the runs kept separate; lag-1 SD on an uncoupled path 0.366 against
-0.023; nonzero selections on that path 94% against 4%; with unfiltered data joined and separate gave the same. A check made after the 15.27 run with the Fourier filter of 15.25 (40 sessions, no coupling) gave a lag-1 SD of
-0.405 joined and 0.131 separate. These are simulations, not models of BOLD, and the mechanism was not traced. The Wiener series have an edge ratio with a median of 2.46 (15.27), which is compatible with such an
-effect. The real Wiener lag-1 SD (0.41) is of the size of the joined simulations; the real Fourier SD (0.135) is of the size of the separate-run simulation of 15.27. This section tests the Wiener series only.
+runs. The Wiener series have an edge ratio with a median of 2.46 (15.27), and the between-subject spread of their lag-1 coefficients (0.41) and the share of coefficients above 0.5 in size (26%) are large, so the join is a candidate contributor.
+That is a hypothesis; the mechanism was not traced. The test uses the real stored series only: arm B against arm C differs only in the handling of the join. No simulation is used or relied on. This section tests the Wiener series only.
 
 **Status.** Post hoc and exploratory, devised after the results of 15.27 were known. It changes no feature, exclusion, lag rule or registered analysis, and reads no outcome. The registered H3 and H1 results stand as
 recorded.
@@ -2157,11 +2187,10 @@ share 0.970).
 otherwise (cut points descriptive, as in 15.27). The label is read together with the spread and the nonzero share:
 - J1 counts as support for the join as a major cause only if, in arm C, the lag-1 cross-path SD is less than half that of arm A and the share of nonzero selections is below 0.5 (arm A: 0.970). Otherwise it is
 reported as a partial effect with the values.
-- J2 with a fall in spread and nonzero share: the join inflated the spread but removing it does not restore reliability; reported as such. The simulation had a stable signal built in; the real data may not.
+- J2 with a fall in spread and nonzero share: the join inflated the spread but removing it does not restore reliability; reported as such.
 - A and B alike and B and C different: the effect is in the lag windows that cross the join. A and B different: a step in the run means.
 - Whatever the result, the registered H3 and H1 stay as recorded. An H3 or H1 analysis on join-corrected series would be post hoc and would need its own specification and hash before any outcome is read.
 - The Fourier arm, the raw arm and H1 (whose full-series input contains three joins) are not covered; whether they need the same test is decided after this result and specified separately.
-- The simulation figures above are context, not results.
 
 **Procedure.** Hash `pipeline/run_diag28.py` and commit it with this section before any run, including the trial. Trial: `py pipeline\run_diag28.py --root E:\HCP --subjects docs\analysis_table_864_fc.csv --limit 10
 --workers 6`. Full run: the same without `--limit`. Hash the report and subject files after the run. Outputs are single use; a full run whose reproduction check fails writes nothing and is logged here.
@@ -2190,10 +2219,9 @@ Label of the script: J2.
 **Reading (descriptive).**
 1. A and B are alike on every statistic, so a step in the run means is not involved.
 2. B and C differ only in the handling of the join. Keeping the runs separate lowers the lag-1 cross SD from 0.413 to 0.120 (71% lower), the share of lag-1 values above 0.5 in size from 0.262 to 0.001, and the SD at
-lags 2 to 5 by similar amounts. The spread criterion of the reading rules for J1 (arm C below half of arm A) is met; the label J1 is not, because M(C) is 0.023, below 0.15.
+lags 2 to 5 by similar amounts. J1 has two conditions in the reading rules, and they gave different results: the spread condition passed (arm C lag-1 cross SD 0.120, below half of arm A, which is 0.206) and the nonzero condition failed (arm C share of nonzero selections 0.903; J1 requires below 0.5). The label J1 is also not reached, because M(C) is 0.023, below 0.15.
 3. Reliability does not return. The mean selected-coefficient r is +0.023 (paths -0.062 to +0.076) and the lag-1 retest r +0.055. The share of nonzero selections falls only to 0.903.
-4. The spread that remains with the runs separate (0.12) is about five times the SD that independent series give (0.023, 15.27) and is of the size of the Fourier arm of 15.27 (0.135) and of the separate-run Fourier
-simulation (0.131).
+4. The spread that remains with the runs separate (0.12) is about six times the nominal standard error for independent rows (about 0.02, 15.27) and is of the size of the Fourier arm of 15.27 (0.135).
 5. With the runs separate, the lag-1 autoregressive MCI is 0.994 to 0.997 in nearly every subject, against a median of 0.85 with the runs joined. Once the join is removed the Wiener network series are very smooth:
 the previous frame predicts the next almost exactly given lags 2 to 5. That leaves little residual for the cross-path coefficients to be estimated from. This is a candidate explanation for the remaining spread
 and was not tested.
@@ -2204,5 +2232,7 @@ between-subject differences with the join (r -0.005) and without it (r +0.023).
 - The registered H3 and H1 results stay as recorded. A join-corrected H3 would use features of the same (very low) reliability; it was not run. Any such analysis would be post hoc and would need its own specification
 and hash before an outcome is read.
 - The manuscript reports the join as a limitation of the registered pipeline with the figures above (departure 11 in 15.26).
+- H1 (15.11, 15.18) is reported with its registered numbers and is not interpreted as evidence of the direction of any influence: its full-series input contains three run joins, the effect of joins on the Wiener coefficients is shown above, and the test was not
+extended to H1. A directional claim would need a separately specified, join-corrected analysis; that analysis alone would still not validate direction, because reliability is not validity and no benchmark of direction was established in this study.
 - Not tested: the Fourier arm and the raw arm with the runs separate; H1 (full-series input with three joins); the smoothness candidate of point 5. Each would need its own specification.
 - The cause of the instability of the deconvolved EC features remains unidentified.
