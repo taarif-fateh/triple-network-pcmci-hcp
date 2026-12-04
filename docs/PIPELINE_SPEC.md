@@ -7,6 +7,9 @@ Repo: github.com/taarif-fateh/triple-network-pcmci-hcp (branch main, MIT license
 
 ## Document history
 
+**2026-12-04 - Figure script and outputs recorded.** `pipeline/make_figures.py` builds Figures 1 and 2 of the manuscript from stored result files (the reliability reports of 15.18, 15.19 and 15.25 and the H3 result files of 15.17 to 15.25); it
+reads no subject-level data and computes nothing new. Its values were checked against the figures recorded in this document (Wiener paths 15.28; ranges in 15.25; delta R2 in 15.17 and 15.20 to 15.25) and agree. Hashes are in Section 12. No registered or post hoc analysis was run or changed.
+
 **2026-11-29 (latest) - Wording and disclosure corrections; no analysis run.** (i) The statement that a null result "does not exclude effects below 0.02" is replaced throughout by: the result sets no useful limit on the size of the true EC-DCCS
 relation (the 15.16a calibration gives about 50% pass at a true delta R2 of 0.02, and the features were unreliable). (ii) The simulation figures of 15.27 and 15.28 came from scripts that were not kept; they and the arguments that depended on them are
 removed. The real-data comparison of 15.28 (arms B and C) does not use them. The analytic nominal reference (1/sqrt(T - p), about 0.02) is stated as such. (iii) The scaling remark in the 15.26 reading, which concerned the whole-connectome analysis where scaling
@@ -524,6 +527,7 @@ pipeline/
   run_fourier_h3.py          (Fourier arm: H3 on N = 864; writes docs/fourier_h3_results.json once)
   test_fourier_variant.py    (synthetic-data checks for the two scripts above)
   run_diag27.py              (scaling and amplitude diagnostic, 3 signals x 3 scalings, Section 15.27; modes selftest, subset, all -> docs/diag27_<mode>_report.txt, _subjects.csv local, docs/diag27_plots local)
+  make_figures.py            (Figures 1 and 2 of the manuscript from the stored reliability reports and H3 result files; reads no subject-level data -> docs/figures/fig1.png, fig2.png, fig1_values.json, fig2_values.json)
   run_pilot_batch.py          (runs all 3 stages, logs to CSV)
   inspect_rshrf_outputs.py / reconstruct_independent.py / validate_actual_vs_independent.py
 mapping/schaefer300_17network_mapping.csv
@@ -729,6 +733,17 @@ Run-join diagnostic (Section 15.28, 2026-11-29, SHA-256): `pipeline/run_diag28.p
 `docs/diag28_all_subjects.csv` (local and gitignored)
 `f3e33d72b2ea8c4fffc00e95a235ff2ff5aea2455ebcfff3665281ceeb0ffd99`.
 Each mode was run once.
+Manuscript figures (2026-12-04, SHA-256): `pipeline/make_figures.py`, hashed before the run
+`ce72c93338acfb5beb3f092f9a42d930b724df532d8ae5c93ce33b699d7a1b1e`;
+`docs/figures/fig1.png`
+`12cff78f9492008ee8ec6a4dc8497f921542a22f8978e02360bfb1bec60052f8`;
+`docs/figures/fig2.png`
+`707ad365f30d6c8654ca0fd7088e8fee729123035dd4e816e75513c944108c76`;
+`docs/figures/fig1_values.json`
+`ecd9b4d7c05a25aa431b00c7af3a55ec35359eaf65fa9f9ec682ce5e29b55f83`;
+`docs/figures/fig2_values.json`
+`f69d9f10be12152d6131bd40ffb125e2c788d1d1a2ed59fad084d5115a09d92b`.
+The script was run once. The PNG hashes depend on the plotting library version (matplotlib 3.11.0 on the run machine).
 `trim_subject_raw.py` and `delete_dtseries_after_parcellation.py` were only added to
 the checksum file on 2026-10-20, after they had been used for all subjects, so no
 earlier hash exists for them. The recorded hashes show what the files are now, not
